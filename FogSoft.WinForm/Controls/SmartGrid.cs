@@ -93,6 +93,7 @@ namespace FogSoft.WinForm.Controls
             dataGrid.CellContentClick += DataGrid_CellContentClick;
             dataGrid.KeyDown += DataGrid_KeyDown;
             dataGrid.CellFormatting += DataGrid_RowNumberCellFormatting;
+            dataGrid.CellFormatting += DataGrid_DateTimeCellFormatting;
             dataGrid.CellToolTipTextNeeded += DataGrid_SignalCellToolTip;
         }
 
@@ -116,6 +117,20 @@ namespace FogSoft.WinForm.Controls
             if (e.ColumnIndex != dataGrid.Columns[COL_RowNumber].Index) return;
 
             e.Value = GetRowNumberText(e.RowIndex);
+            e.FormattingApplied = true;
+        }
+
+        /// <summary>
+        /// Дата со временем — час двумя цифрами («09:30», не «9:30»): без формата грид берёт короткое
+        /// время культуры «H:mm», и при выравнивании дат вправо строки с часом до 10 съезжают.
+        /// Дата без времени — как раньше, только дата; явный формат колонки не трогаем.
+        /// </summary>
+        private void DataGrid_DateTimeCellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.FormattingApplied || !(e.Value is DateTime date)) return;
+            if (date.TimeOfDay == TimeSpan.Zero || !string.IsNullOrEmpty(e.CellStyle.Format)) return;
+
+            e.Value = date.ToString(System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern + " HH:mm");
             e.FormattingApplied = true;
         }
 
