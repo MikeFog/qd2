@@ -64,7 +64,8 @@ namespace Merlin.Forms
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            grdCampaign.ObjectsDeleted += grdCampaign_ObjectsDeleted;
+            grdCampaign.ObjectDeleted += grdCampaign_ObjectDeleted;   // Del по одной строке
+            grdCampaign.ObjectsDeleted += grdCampaign_ObjectsDeleted; // Del по нескольким
             grdCampaign.MultiSelect = true;
         }
 
@@ -174,6 +175,11 @@ namespace Merlin.Forms
             }
 		}
 
+		private void grdCampaign_ObjectDeleted(PresentationObject presentationObject)
+		{
+			grdCampaign_ObjectsDeleted(new[] { presentationObject });
+		}
+
 		private void grdCampaign_ObjectsDeleted(IList<PresentationObject> presentationObjects)
 		{
 			try
@@ -206,7 +212,7 @@ namespace Merlin.Forms
                     Application.DoEvents();
 
                     _action.Recalculate();
-                    grdCampaign.DeleteRow(presentationObject);
+                    grdCampaign.DeleteRow(presentationObject, false); // пересчёт уже сделан выше
 					RefreshActionStats(true);
                     LoadCampaigns();
 
