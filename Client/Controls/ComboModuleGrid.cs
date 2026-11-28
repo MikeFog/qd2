@@ -269,6 +269,9 @@ namespace Merlin.Controls
 
 		public void RefreshGrid()
 		{
+			DateTime oldStartDate = _startDate, oldFinishDate = _finishDate;
+			GridViewState state = SaveViewState();
+
 			ResolvePeriod();
 			LoadModules();
 
@@ -284,7 +287,57 @@ namespace Merlin.Controls
 			SetColumnWidths();
 			SetNavigationCaption();
 
+			// тот же период (выпуск добавлен, удалён, перенесён) - остаёмся там, где были;
+			// при листании на другую неделю/месяц - с начала периода
+			if (_startDate == oldStartDate && _finishDate == oldFinishDate)
+				RestoreViewState(state);
+
 			if (GridRefreshed != null) GridRefreshed();
+		}
+
+		/// <summary>
+		/// Прокрутка и текущая ячейка до перестройки сетки. RefreshGrid пересоздаёт колонки
+		/// и источник данных, и без этого в месячном режиме, где дни не помещаются по
+		/// ширине, после каждого выпуска сетка уезжала обратно к 1-му числу.
+		/// </summary>
+		private class GridViewState
+		{
+			public int FirstColumn;
+			public int FirstRow;
+			public int RowCount;
+			public int CurrentColumn = -1;
+			public int CurrentRow = -1;
+		}
+
+		private GridViewState SaveViewState()
+		{
+			GridViewState state = new GridViewState
+			{
+				FirstColumn = grid.FirstDisplayedScrollingColumnIndex,
+				FirstRow = grid.FirstDisplayedScrollingRowIndex,
+				RowCount = grid.RowCount
+			};
+			if (grid.CurrentCell != null)
+			{
+				state.CurrentColumn = grid.CurrentCell.ColumnIndex;
+				state.CurrentRow = grid.CurrentCell.RowIndex;
+			}
+			return state;
+		}
+
+		private void RestoreViewState(GridViewState state)
+		{
+			// текущую ячейку - только если строки не сдвинулись (последний выпуск модуля
+			// удалён - строка пропала): иначе курсор встал бы на чужой модуль
+			if (state.CurrentRow >= 0 && state.RowCount == grid.RowCount
+				&& state.CurrentColumn < grid.ColumnCount)
+				grid.CurrentCell = grid[state.CurrentColumn, state.CurrentRow];
+
+			// закреплённые строки и колонки прокрутке не подлежат, поэтому не меньше FIXED_*
+			if (state.FirstRow >= FIXED_ROWS && grid.RowCount > FIXED_ROWS)
+				grid.FirstDisplayedScrollingRowIndex = Math.Min(state.FirstRow, grid.RowCount - 1);
+			if (state.FirstColumn >= FIXED_COLS && grid.ColumnCount > FIXED_COLS)
+				grid.FirstDisplayedScrollingColumnIndex = Math.Min(state.FirstColumn, grid.ColumnCount - 1);
 		}
 
 		#region Период ----------------------------------------
