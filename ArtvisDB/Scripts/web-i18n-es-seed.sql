@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2363 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2366 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -2385,7 +2385,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Линейные', N'Lineales'),
 (N'Модульные', N'Modulares'),
 (N'Спонсорские', N'De patrocinio'),
-(N'Пакетные', N'De paquete');
+(N'Пакетные', N'De paquete'),
+(N'Слишком много неудачных попыток. Повторите через {0}.', N'Demasiados intentos fallidos. Vuelva a intentarlo en {0}.'),
+(N'{0} мин.', N'{0} min'),
+(N'{0} с', N'{0} s');
 GO
 
 BEGIN TRANSACTION;

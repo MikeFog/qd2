@@ -5,6 +5,7 @@ using FogSoft.Web.Infrastructure;
 using FogSoft.WinForm.Classes;
 using FogSoft.WinForm.DataAccess;
 using Microsoft.AspNetCore.Components.Server.Circuits;
+using Microsoft.AspNetCore.Server.Kestrel.Https;
 using Microsoft.Extensions.FileProviders;
 
 // Кодовые страницы Windows: выгрузка сетки для эфира (DJin) пишется в windows-1251
@@ -18,6 +19,24 @@ var builder = WebApplication.CreateBuilder(args);
 // Content root у службы — папка приложения: текущий каталог службы System32, и
 // хост в этом случае сам берёт AppContext.BaseDirectory.
 builder.Services.AddWindowsService();
+
+// Вход только с компьютеров с сертификатом (раздел ClientCertificate в appsettings.json,
+// docs/tasks/web-internet-access.md). Выключено — всё как раньше.
+ClientCertificateOptions certificateOptions =
+    builder.Configuration.GetSection(ClientCertificateOptions.Section).Get<ClientCertificateOptions>() ?? new();
+ClientCertificateGate? certificateGate = certificateOptions.Required
+    ? new ClientCertificateGate(certificateOptions, builder.Environment.ContentRootPath)
+    : null;
+if (certificateGate != null)
+{
+    builder.WebHost.ConfigureKestrel(kestrel => kestrel.ConfigureHttpsDefaults(https =>
+    {
+        https.ClientCertificateMode = ClientCertificateMode.RequireCertificate;
+        https.ClientCertificateValidation = (certificate, _, _) => certificateGate.Check(certificate) != null;
+    }));
+}
+// Задержка после неверных паролей — общая на процесс, а не на вкладку.
+builder.Services.AddSingleton(new LoginThrottle(TimeProvider.System));
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -75,6 +94,8 @@ log4net.Config.XmlConfigurator.Configure(
     log4net.LogManager.GetRepository(Assembly.GetEntryAssembly()),
     new FileInfo(Path.Combine(AppContext.BaseDirectory, "log4net.config")));
 
+certificateGate?.CheckConfiguration();
+
 // Метаданные называют сборку доменных классов "Merlin" (это Merlin.exe,
 // десктоп). В вебе те же классы лежат в FogSoft.Core — заявляем соответствие,
 // иначе Entity.CreateObject не поднимет класс сущности. Регистрировать нужно
@@ -112,6 +133,9 @@ DataAccessor.SetLanguageCodeProvider(() => translator.Current);
 DataAccessor.SetActionAuthorization(new WebActionAuthorization());
 
 // Configure the HTTP request pipeline.
+// Раньше всего остального: без принятого сертификата не отдаётся ничего, включая статику.
+ClientConnection.Use(app, certificateGate);
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);

@@ -1,4 +1,5 @@
 using FogSoft.WinForm.Classes;
+using log4net;
 
 namespace FogSoft.Web.Infrastructure;
 
@@ -7,8 +8,44 @@ namespace FogSoft.Web.Infrastructure;
 /// </summary>
 public static class WebLogin
 {
+	private static readonly ILog Log = LogManager.GetLogger(typeof(WebLogin));
+
+	/// <summary>
+	/// Вход из формы: с задержкой после неверных паролей (<see cref="LoginThrottle"/>) и записью в лог, кто и
+	/// откуда вошёл. <paramref name="wait"/> больше нуля — пароль не проверялся, нужно подождать.
+	/// </summary>
+	public static bool TryLogin(UserSession session, string login, string password,
+		LoginThrottle throttle, ClientConnection connection, out TimeSpan wait)
+	{
+		string from = connection.Certificate.Length == 0
+			? $"адрес {connection.Address}" // i18n-ok: лог
+			: $"адрес {connection.Address}, сертификат {connection.Certificate}"; // i18n-ok: лог
+
+		// Такой строкой можно обойти задержку (LoginThrottle.IsAcceptable): пароль не проверяется.
+		if (!LoginThrottle.IsAcceptable(login))
+		{
+			wait = TimeSpan.Zero;
+			Log.Warn($"Недопустимый логин: «{Printable(login)}», {from}");
+			return false;
+		}
+
+		wait = throttle.Attempt(login, connection.Address);
+		if (wait > TimeSpan.Zero)
+			return false;
+
+		if (!Login(session, login, password))
+		{
+			Log.Warn($"Неверный логин или пароль: «{Printable(login)}», {from}");
+			return false;
+		}
+
+		throttle.Succeeded(login, connection.Address);
+		Log.Info($"Вход: «{Printable(login)}», {from}");
+		return true;
+	}
+
 	/// <summary>Возвращает false при неверном логине или пароле.</summary>
-	public static bool Login(UserSession session, string login, string password)
+	private static bool Login(UserSession session, string login, string password)
 	{
 		SecurityManager.Login(login, password);
 		if (SecurityManager.LoggedUser == null)
@@ -21,6 +58,10 @@ public static class WebLogin
 		session.Language = WebLanguage.Normalize(UserSettings.Load(WebLanguage.SettingName));
 		return true;
 	}
+
+	// Логин вводит неизвестно кто: перевод строки в нём подделал бы запись лога.
+	private static string Printable(string login) =>
+		new(login.Take(64).Select(c => char.IsControl(c) ? ' ' : c).ToArray());
 
 	/// <summary>
 	/// Автологин для отладки — аналог TestMode в SplashLogginForm десктопа.

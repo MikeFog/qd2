@@ -3,6 +3,8 @@
 @using FogSoft.Web.Infrastructure
 @using FogSoft.WinForm.Classes
 @inject UserSession Session
+@inject LoginThrottle Throttle
+@inject Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider Authentication
 
 @*
     Вход и стартовый экран.
@@ -25,12 +27,12 @@
             <div class="mb-3">
                 <label class="form-label" for="login">@Tr.T("Пользователь")</label>
                 <input id="login" class="form-control" @bind="_login" @bind:event="oninput"
-                       @onkeydown="@(e => { if (e.Key == "Enter") DoLogin(); })" />
+                       @onkeydown="@(async e => { if (e.Key == "Enter") await DoLogin(); })" />
             </div>
             <div class="mb-4">
                 <label class="form-label" for="password">@Tr.T("Пароль")</label>
                 <input id="password" class="form-control" type="password" @bind="_password" @bind:event="oninput"
-                       @onkeydown="@(e => { if (e.Key == "Enter") DoLogin(); })" />
+                       @onkeydown="@(async e => { if (e.Key == "Enter") await DoLogin(); })" />
             </div>
 
             <button class="btn btn-primary w-100" @onclick="DoLogin" disabled="@_busy">
@@ -62,14 +64,17 @@ else
     private static string Title =>
         ConfigurationManager.AppSettings["Title"] is { Length: > 0 } title ? title : Tr.T("Система");
 
-    private void DoLogin()
+    private async Task DoLogin()
     {
         _busy = true;
         _error = null;
         try
         {
-            if (WebLogin.Login(Session, _login, _password))
+            ClientConnection connection = await ClientConnection.GetAsync(Authentication);
+            if (WebLogin.TryLogin(Session, _login, _password, Throttle, connection, out TimeSpan wait))
                 _password = "";
+            else if (wait > TimeSpan.Zero)
+                _error = string.Format(Tr.T("Слишком много неудачных попыток. Повторите через {0}."), WaitText(wait));
             else
                 _error = Tr.T("Неверный логин или пароль.");
         }
@@ -82,4 +87,9 @@ else
             _busy = false;
         }
     }
+
+    private static string WaitText(TimeSpan wait) =>
+        wait.TotalSeconds > 60
+            ? string.Format(Tr.T("{0} мин."), (int)Math.Ceiling(wait.TotalMinutes))
+            : string.Format(Tr.T("{0} с"), (int)Math.Ceiling(wait.TotalSeconds));
 }
