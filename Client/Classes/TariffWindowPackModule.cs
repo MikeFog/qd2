@@ -27,6 +27,21 @@ namespace Merlin.Classes
 			isLastBusy = (bool)row["isLastBusy"];
 		}
 
+		// Сетка после каждого добавления заменяет объект дня новым (PackModuleGrid.RefreshCurrentCell),
+		// а быстрый повторный щелчок может держать прежний (TariffGrid.FireCellClicked делает DoEvents).
+		// TariffGrid.GetCell ищет ячейку через Equals — сравниваем модуль и день, а не ссылки.
+		public override bool Equals(object obj)
+		{
+			return obj is TariffWindowPackModule other
+				&& other.packModuleId == packModuleId
+				&& other.windowDate == windowDate;
+		}
+
+		public override int GetHashCode()
+		{
+			return packModuleId ^ windowDate.GetHashCode();
+		}
+
 		public DateTime WindowDate
 		{
 			get { return windowDate; }
