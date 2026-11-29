@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2359 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2363 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -2381,7 +2381,11 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Максимальный процент прайма (%):', N'Porcentaje máximo de prime (%):'),
 (N'Максимальный процент прайма', N'Porcentaje máximo de prime'),
 (N'Прайм', N'Prime'),
-(N'Прайм, макс.', N'Prime, máx.');
+(N'Прайм, макс.', N'Prime, máx.'),
+(N'Линейные', N'Lineales'),
+(N'Модульные', N'Modulares'),
+(N'Спонсорские', N'De patrocinio'),
+(N'Пакетные', N'De paquete');
 GO
 
 BEGIN TRANSACTION;

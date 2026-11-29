@@ -230,6 +230,7 @@ else
         if (start > finish)
         {
             _error = Tr.T("Дата начала периода позже даты окончания.");
+            _filterPanel?.Open();
             return Task.CompletedTask;
         }
 

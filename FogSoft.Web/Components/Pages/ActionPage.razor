@@ -341,10 +341,12 @@ else
 
     private IEnumerable<(ActionWorkspace.PlaceKinds, string)> PlacementTabs => new[]
     {
-        (ActionWorkspace.PlaceKinds.Windows, Tr.T("Рекламные окна")),
-        (ActionWorkspace.PlaceKinds.Modules, Tr.T("Модули")),
-        (ActionWorkspace.PlaceKinds.Sponsorship, Tr.T("Спонсорство")),
-        (ActionWorkspace.PlaceKinds.Packs, Tr.T("Пакетные модули")),
+        // Вкладки по виду кампании, во множественном числе — как виды в справочнике iCampaignType и
+        // колонке «Тип» (Линейная, Модульная, Спонсорская, Пакетная): решение Миши 29.11.2026.
+        (ActionWorkspace.PlaceKinds.Windows, Tr.T("Линейные")),
+        (ActionWorkspace.PlaceKinds.Modules, Tr.T("Модульные")),
+        (ActionWorkspace.PlaceKinds.Sponsorship, Tr.T("Спонсорские")),
+        (ActionWorkspace.PlaceKinds.Packs, Tr.T("Пакетные")),
     };
 
     private string StateText => _action == null ? ""

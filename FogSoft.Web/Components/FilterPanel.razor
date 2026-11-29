@@ -319,6 +319,16 @@
         return false;
     }
 
+    /// <summary>
+    /// Раскрыть панель — владелец отказал в показе по значениям отбора, которые проверяет сам
+    /// (например, начало периода позже окончания): поля должны быть видны рядом с ошибкой.
+    /// </summary>
+    public void Open()
+    {
+        _filterOpen = true;
+        StateHasChanged();
+    }
+
     private void ResetClicked()
     {
         Filters.Reset(Screen!, Values);
@@ -330,8 +340,14 @@
 
     private async Task ApplyClicked()
     {
-        if (Validate())
-            await Apply.InvokeAsync();
+        if (!Validate())
+            return;
+        // Отбор применён — панель сворачивается, чтобы список был виден целиком (решение Миши
+        // 29.11.2026). Панель-форма операции (ApplyText, «Выгрузить в папку…») остаётся открытой:
+        // кроме неё на экране ничего нет.
+        if (ApplyText == null)
+            _filterOpen = false;
+        await Apply.InvokeAsync();
     }
 
     // Поля, у которых галочка означает «отобрать по значению». Булевы флажки
