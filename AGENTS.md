@@ -14,7 +14,7 @@ Primary stack:
 
 Before any non-trivial change, read:
 1. `docs/ARCHITECTURE.md`
-2. `docs/AI_AGENT_PLAYBOOK.md`
+2. `docs/AI_AGENT_PLAYBOOK.md` (including «Процесс задачи и ревью»: plan, review before commit, recording knowledge)
 3. `docs/business-logic.md` for domain meaning
 4. `docs/LOGGING.md` if the task touches diagnostics
 5. The most relevant file under `docs/scenarios/` for issue/template/campaign flows

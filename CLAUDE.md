@@ -23,6 +23,7 @@ Before making non-trivial changes:
 10. For UI grid changes, check event re-entrancy, rebinding, selection/check-all behavior and performance.
 11. For payment/campaign logic, check transaction boundaries and recalculation side effects.
 12. Before final answer, provide a concise validation checklist.
+13. Task process, independent review before commit (`qd2-reviewer`) and how to record knowledge: `docs/AI_AGENT_PLAYBOOK.md`, section «Процесс задачи и ревью».
 
 Important project documents:
 - Architecture map: `docs/ARCHITECTURE.md`
