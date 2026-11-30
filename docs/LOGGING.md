@@ -6,7 +6,7 @@
 - Конфигурация: `Client\app.config`, секция `<log4net>`
 - Лог-файл: `logs/qd2.log` (RollingFileAppender, 5 МБ × 5 файлов)
 - Веб (`FogSoft.Web/log4net.config`): `logs/qd2-web.log` — отдельное имя, чтобы копии логов не путались
-- Веб: предупреждения и ошибки самого ASP.NET (`Warning` и выше, в том числе необработанные исключения Blazor и отказ запуска) пишет в тот же файл `Infrastructure/AspNetLogBridge.cs`; такая запись начинается с имени класса (`Microsoft.AspNetCore.…: …`)
+- Веб: предупреждения и ошибки самого ASP.NET (`Warning` и выше, в том числе необработанные исключения Blazor и отказ запуска в `app.Run()`) пишет в тот же файл `Infrastructure/AspNetLogBridge.cs`; такая запись начинается с имени класса (`Microsoft.…: …`). Не попадает то, что случилось до настройки log4net в `Program.cs` (в том числе при `builder.Build()`), и исключения, брошенные мимо `ILogger`
 - Формат строки: `2026-06-05 14:32:01.123 INFO  [1] [user] [cid] - сообщение`
 
 ## Уровни (root по умолчанию)
@@ -232,4 +232,8 @@ FogSoft.WinForm\
 logs\
   qd2.log                    — текущий лог (в папке рядом с exe)
   qd2.log.1 … qd2.log.5     — ротированные копии
+  qd2-web.log (+ .1 … .5)   — то же у веба
+FogSoft.Web\
+  log4net.config             — log4net конфигурация веба
+  Infrastructure\AspNetLogBridge.cs — предупреждения и ошибки ASP.NET в тот же лог
 ```
