@@ -20,6 +20,10 @@ var builder = WebApplication.CreateBuilder(args);
 // хост в этом случае сам берёт AppContext.BaseDirectory.
 builder.Services.AddWindowsService();
 
+// Предупреждения и ошибки ASP.NET — в лог приложения (logs/qd2-web.log), см. AspNetLogBridge.
+builder.Logging.AddProvider(new AspNetLogBridge());
+builder.Logging.AddFilter<AspNetLogBridge>((string?)null, LogLevel.Warning);
+
 // Вход только с компьютеров с сертификатом (раздел ClientCertificate в appsettings.json,
 // docs/tasks/web-internet-access.md). Выключено — всё как раньше.
 ClientCertificateOptions certificateOptions =

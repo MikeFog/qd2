@@ -5,6 +5,8 @@
 - **log4net** — единственный логер в проекте
 - Конфигурация: `Client\app.config`, секция `<log4net>`
 - Лог-файл: `logs/qd2.log` (RollingFileAppender, 5 МБ × 5 файлов)
+- Веб (`FogSoft.Web/log4net.config`): `logs/qd2-web.log` — отдельное имя, чтобы копии логов не путались
+- Веб: предупреждения и ошибки самого ASP.NET (`Warning` и выше, в том числе необработанные исключения Blazor и отказ запуска) пишет в тот же файл `Infrastructure/AspNetLogBridge.cs`; такая запись начинается с имени класса (`Microsoft.AspNetCore.…: …`)
 - Формат строки: `2026-06-05 14:32:01.123 INFO  [1] [user] [cid] - сообщение`
 
 ## Уровни (root по умолчанию)
