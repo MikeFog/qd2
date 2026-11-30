@@ -1,0 +1,120 @@
+/* Страница ошибки: рисунок, текст и действия одной карточкой по центру окна. Цвета спокойные, из палитры
+   приложения: красный на весь экран пугает сильнее, чем помогает. */
+
+.error-screen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: var(--s-4);
+}
+
+.error-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    padding: var(--s-6) var(--s-6) var(--s-5);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+    text-align: center;
+}
+
+.error-title {
+    margin-bottom: var(--s-3);
+    font-size: 24px;
+    font-weight: 600;
+    outline: none;
+}
+
+.error-message {
+    margin-bottom: var(--s-2);
+    font-size: 15px;
+}
+
+.error-hint {
+    max-width: 400px;
+    margin: 0 auto var(--s-5);
+    color: var(--c-text-muted);
+}
+
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-3);
+}
+
+.error-actions .btn {
+    --bs-btn-padding-y: 8px;
+    --bs-btn-padding-x: var(--s-4);
+}
+
+.error-time {
+    margin-top: var(--s-5);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--c-border);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-text-muted);
+}
+
+.error-time .bi {
+    margin-right: 6px;
+}
+
+.error-time strong {
+    color: var(--c-text);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- Рисунок: приёмник, у которого пропадает сигнал ---------- */
+
+.error-art {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    margin: 0 auto var(--s-4);
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.art-backdrop { fill: var(--c-accent-soft); }
+.art-shadow { fill: rgba(15, 23, 42, .10); }
+
+.art-body {
+    fill: var(--c-accent);
+    stroke: var(--c-accent-hover);
+    stroke-width: 2;
+}
+
+.art-speaker { fill: var(--c-surface); }
+.art-grille { stroke: var(--c-accent); stroke-width: 3; }
+.art-dial { fill: var(--c-surface); }
+.art-scale { stroke: var(--c-border-strong); stroke-width: 2; }
+.art-needle { stroke: var(--c-danger); stroke-width: 2.5; }
+.art-knob { fill: var(--c-accent-soft); }
+.art-antenna { stroke: var(--c-accent-hover); stroke-width: 3; }
+.art-antenna-tip { fill: var(--c-accent-hover); }
+.art-wave { stroke: var(--c-accent); stroke-width: 3; }
+/* Помехи — янтарные: ярче служебного --c-warn, который рассчитан на текст. */
+.art-noise { stroke: #e39b2d; stroke-width: 3; }
+.art-noise-small { stroke-width: 2.5; opacity: .6; }
+
+/* Сигнал то появляется, то пропадает; кто отключил анимацию в системе, видит неподвижный рисунок. */
+@media (prefers-reduced-motion: no-preference) {
+    .art-wave { animation: art-signal 2.4s ease-in-out infinite; }
+    .art-wave-2 { animation-delay: .4s; }
+}
+
+@keyframes art-signal {
+    0%, 100% { opacity: .2; }
+    50% { opacity: 1; }
+}
+
+@media (max-width: 480px) {
+    .error-card { padding: var(--s-5) var(--s-4) var(--s-4); }
+}

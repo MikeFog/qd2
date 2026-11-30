@@ -27,6 +27,7 @@ action	Запретить внесение в окна (по шаблону)	Pro
 action	Изменить позиционирование	Modificar posicionamiento
 action	Изменить похожие тарифы	Modificar tarifas similares
 action	Клонировать массово	Clonar en lote
+code	Время сбоя	Hora del fallo
 code	Клонировать тариф массово	Clonar tarifa en lote
 action	Изменить предмет рекламы	Modificar rubro publicitario
 action,code	Клонировать	Clonar
@@ -552,7 +553,6 @@ code	Запрошенной страницы не существует.	La pági
 code	Значение не редактируется и не сохраняется.	El valor no se puede editar ni se guarda.
 code	Значение поля 'Начиная с' не должно быть меньше даты начала действия прайс-листа: {0}.	El valor del campo 'A partir de' no debe ser anterior a la fecha de inicio de la lista de precios: {0}.
 code	Значение поля 'Оканчивая' должно быть больше даты окончания действия прайс-листа: {0}.	El valor del campo 'Hasta' debe ser posterior a la fecha de fin de la lista de precios: {0}.
-code	Идентификатор запроса:	Identificador de la solicitud:
 code	Изменение цены: {0}	Cambio de precio: {0}
 code	Изменено тарифов: {0}, создано новых: {1}	Tarifas modificadas: {0}, nuevas creadas: {1}
 code	Изменено тарифов: {0}, создано новых: {1}, не обработано: {2}	Tarifas modificadas: {0}, nuevas creadas: {1}, sin procesar: {2}
@@ -596,6 +596,7 @@ code	Не отмечено станций: {0}	Emisoras sin marcar: {0}
 code	Не перенесено выпусков: {0} из {1}	Emisiones no trasladadas: {0} de {1}
 code	Не удалось возобновить сеанс.	No se pudo reanudar la sesión.
 code	Не удалось восстановить связь.	No se pudo restablecer la conexión.
+code	Не удалось обработать запрос — сбой на нашей стороне.	No se pudo procesar la solicitud: el fallo es nuestro.
 code	Не удалось удалить объект '{0}'.	No se pudo eliminar el objeto '{0}'.
 code	Неверный логин или пароль.	Nombre de usuario o contraseña incorrectos.
 code	Недостаточно прав: действие «{0}» для «{1}» вам не разрешено.	Permisos insuficientes: la acción «{0}» para «{1}» no le está permitida.
@@ -640,12 +641,12 @@ code	Отметьте хотя бы одну станцию.	Marque al menos una
 code	Отмечено: {0}	Marcados: {0}
 code	Очистить	Limpiar
 code,column,entity	Ошибка	Error
-code	Ошибка.	Error.
 code	Ошибки клонирования	Errores de clonación
 code	Ошибки массового удаления	Errores de eliminación masiva
 code,menu	Пакетные модули	Módulos en paquete
 code	Паспорт: {0}	Ficha: {0}
 code	Первый	Primera
+code	Перезагрузите страницу. Если не поможет, сообщите администратору и назовите время сбоя.	Recargue la página. Si no funciona, avise al administrador e indique la hora del fallo.
 code	Перезагрузить	Recargar
 code	Перейти к входу	Ir al inicio de sesión
 code	Перейти к дате	Ir a la fecha
@@ -671,10 +672,10 @@ code	Полная продолжительность — в виде мм:сс, 
 code,column,entity	Пользователь	Usuario
 code	Пометить все как прочтенное	Marcar todo como leído
 code	Пометить окна цветом	Marcar ventanas con color
+code	Помехи в эфире	Interferencias en la emisión
 code	Последний	Última
 code	Права на экраны выдаются вместе с пунктами меню — обратитесь к администратору системы.	Los permisos de las pantallas se otorgan junto con los elementos del menú — contacte al administrador del sistema.
 code	Предметы рекламы	Rubros publicitarios
-code	При обработке запроса произошла ошибка.	Se produjo un error al procesar la solicitud.
 code	Применить	Aplicar
 code,column	Причина	Motivo
 code	Проверить загрузку метаданных	Verificar la carga de metadatos

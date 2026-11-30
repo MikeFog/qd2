@@ -1,38 +1,58 @@
 ﻿@page "/Error"
-@using System.Diagnostics
+@layout BareLayout
 @using FogSoft.WinForm.Classes
 
 <PageTitle>@Tr.T("Ошибка")</PageTitle>
 
-<h1 class="text-danger">@Tr.T("Ошибка.")</h1>
-<h2 class="text-danger">@Tr.T("При обработке запроса произошла ошибка.")</h2>
+@*
+    Страница сбоя запроса (UseExceptionHandler). При настоящем сбое она отдаётся статической (интерактивна
+    только при прямом заходе на /Error), поэтому «Перезагрузить» и «На главную» — обычные средства браузера,
+    а не @@onclick. Время — по часам сервера: по нему запись находится в logs/qd2-web.log.
+    Рисунок — встроенный SVG: после сбоя странице не нужны дополнительные запросы к серверу.
+*@
+<div class="error-screen">
+    <div class="error-card">
+        <svg class="error-art" viewBox="0 0 280 170" aria-hidden="true" focusable="false">
+            <ellipse class="art-backdrop" cx="140" cy="92" rx="118" ry="72" />
+            <ellipse class="art-shadow" cx="140" cy="150" rx="82" ry="6" />
 
-@if (ShowRequestId)
-{
-    <p>
-        <strong>@Tr.T("Идентификатор запроса:")</strong> <code>@RequestId</code>
-    </p>
-}
+            <line class="art-antenna" x1="176" y1="68" x2="214" y2="24" />
+            <circle class="art-antenna-tip" cx="214" cy="24" r="4" />
+            <path class="art-wave art-wave-1" d="M226 17 q8 8 3 19" />
+            <path class="art-wave art-wave-2" d="M237 9 q15 15 6 36" />
+            <path class="art-noise" d="M40 62 l7 -8 5 11 7 -14 6 12 6 -6" />
+            <path class="art-noise art-noise-small" d="M34 104 l5 -5 4 7 5 -9 4 7 4 -3" />
 
-@* i18n-ok: блок ниже — пояснение для разработчиков, оставлен по-английски *@
-<h3>Development Mode</h3>
-<p>
-    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+            <rect class="art-body" x="70" y="66" width="140" height="82" rx="12" />
+            <circle class="art-speaker" cx="108" cy="107" r="26" />
+            <path class="art-grille" d="M91 97 h34 M87 107 h42 M91 117 h34" />
+            <rect class="art-dial" x="146" y="80" width="50" height="24" rx="4" />
+            <path class="art-scale" d="M153 86 v6 M162 86 v4 M171 86 v6 M180 86 v4 M189 86 v6" />
+            <line class="art-needle" x1="176" y1="83" x2="167" y2="101" />
+            <circle class="art-knob" cx="157" cy="126" r="9" />
+            <circle class="art-knob" cx="185" cy="126" r="9" />
+        </svg>
 
-@code{
-    [CascadingParameter]
-    private HttpContext? HttpContext { get; set; }
+        <div role="alert">
+            <h1 class="error-title">@Tr.T("Помехи в эфире")</h1>
+            <p class="error-message">@Tr.T("Не удалось обработать запрос — сбой на нашей стороне.")</p>
+            <p class="error-hint">@Tr.T("Перезагрузите страницу. Если не поможет, сообщите администратору и назовите время сбоя.")</p>
+        </div>
+        <div class="error-actions">
+            <button type="button" class="btn btn-primary" onclick="location.reload()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>@Tr.T("Перезагрузить")</button>
+            <a class="btn btn-outline-secondary" href="/" data-enhance-nav="false"><i class="bi bi-house" aria-hidden="true"></i>@Tr.T("На главную")</a>
+        </div>
+        <div class="error-time"><i class="bi bi-clock" aria-hidden="true"></i>@Tr.T("Время сбоя"): <strong>@_time</strong></div>
+    </div>
+</div>
 
-    private string? RequestId { get; set; }
-    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+@code {
+    private string _time = "";
 
-    protected override void OnInitialized() =>
-        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+    // С секундами: по ним запись отличается в логе от соседних.
+    protected override void OnInitialized()
+    {
+        DateTime now = DateTime.Now;
+        _time = DisplayFormat.Date(now) + " " + now.ToString("HH:mm:ss");
+    }
 }

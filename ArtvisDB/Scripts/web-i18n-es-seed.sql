@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2366 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2367 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -43,6 +43,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Изменить позиционирование', N'Modificar posicionamiento'),
 (N'Изменить похожие тарифы', N'Modificar tarifas similares'),
 (N'Клонировать массово', N'Clonar en lote'),
+(N'Время сбоя', N'Hora del fallo'),
 (N'Клонировать тариф массово', N'Clonar tarifa en lote'),
 (N'Изменить предмет рекламы', N'Modificar rubro publicitario'),
 (N'Клонировать', N'Clonar'),
@@ -513,10 +514,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Атрибутов: {0}', N'Atributos: {0}'),
 (N'В окне уже есть ролик «{0}».', N'La ventana ya contiene el spot «{0}».'),
 (N'В окне уже есть ролики фирмы «{0}».', N'La ventana ya contiene spots de la empresa «{0}».'),
-(N'Введите имя пользователя и пароль', N'Ingrese el nombre de usuario y la contraseña'),
-(N'Войти', N'Iniciar sesión');
+(N'Введите имя пользователя и пароль', N'Ingrese el nombre de usuario y la contraseña');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'Войти', N'Iniciar sesión'),
 (N'Восстанавливаем связь с сервером…', N'Restableciendo la conexión con el servidor…'),
 (N'Время', N'Hora'),
 (N'Время выхода', N'Hora de emisión'),
@@ -570,7 +571,6 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Значение не редактируется и не сохраняется.', N'El valor no se puede editar ni se guarda.'),
 (N'Значение поля ''Начиная с'' не должно быть меньше даты начала действия прайс-листа: {0}.', N'El valor del campo ''A partir de'' no debe ser anterior a la fecha de inicio de la lista de precios: {0}.'),
 (N'Значение поля ''Оканчивая'' должно быть больше даты окончания действия прайс-листа: {0}.', N'El valor del campo ''Hasta'' debe ser posterior a la fecha de fin de la lista de precios: {0}.'),
-(N'Идентификатор запроса:', N'Identificador de la solicitud:'),
 (N'Изменение цены: {0}', N'Cambio de precio: {0}'),
 (N'Изменено тарифов: {0}, создано новых: {1}', N'Tarifas modificadas: {0}, nuevas creadas: {1}'),
 (N'Изменено тарифов: {0}, создано новых: {1}, не обработано: {2}', N'Tarifas modificadas: {0}, nuevas creadas: {1}, sin procesar: {2}'),
@@ -614,6 +614,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Не перенесено выпусков: {0} из {1}', N'Emisiones no trasladadas: {0} de {1}'),
 (N'Не удалось возобновить сеанс.', N'No se pudo reanudar la sesión.'),
 (N'Не удалось восстановить связь.', N'No se pudo restablecer la conexión.'),
+(N'Не удалось обработать запрос — сбой на нашей стороне.', N'No se pudo procesar la solicitud: el fallo es nuestro.'),
 (N'Не удалось удалить объект ''{0}''.', N'No se pudo eliminar el objeto ''{0}''.'),
 (N'Неверный логин или пароль.', N'Nombre de usuario o contraseña incorrectos.'),
 (N'Недостаточно прав: действие «{0}» для «{1}» вам не разрешено.', N'Permisos insuficientes: la acción «{0}» para «{1}» no le está permitida.'),
@@ -658,12 +659,12 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Отмечено: {0}', N'Marcados: {0}'),
 (N'Очистить', N'Limpiar'),
 (N'Ошибка', N'Error'),
-(N'Ошибка.', N'Error.'),
 (N'Ошибки клонирования', N'Errores de clonación'),
 (N'Ошибки массового удаления', N'Errores de eliminación masiva'),
 (N'Пакетные модули', N'Módulos en paquete'),
 (N'Паспорт: {0}', N'Ficha: {0}'),
 (N'Первый', N'Primera'),
+(N'Перезагрузите страницу. Если не поможет, сообщите администратору и назовите время сбоя.', N'Recargue la página. Si no funciona, avise al administrador e indique la hora del fallo.'),
 (N'Перезагрузить', N'Recargar'),
 (N'Перейти к входу', N'Ir al inicio de sesión'),
 (N'Перейти к дате', N'Ir a la fecha'),
@@ -689,10 +690,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Пользователь', N'Usuario'),
 (N'Пометить все как прочтенное', N'Marcar todo como leído'),
 (N'Пометить окна цветом', N'Marcar ventanas con color'),
+(N'Помехи в эфире', N'Interferencias en la emisión'),
 (N'Последний', N'Última'),
 (N'Права на экраны выдаются вместе с пунктами меню — обратитесь к администратору системы.', N'Los permisos de las pantallas se otorgan junto con los elementos del menú — contacte al administrador del sistema.'),
 (N'Предметы рекламы', N'Rubros publicitarios'),
-(N'При обработке запроса произошла ошибка.', N'Se produjo un error al procesar la solicitud.'),
 (N'Применить', N'Aplicar'),
 (N'Причина', N'Motivo'),
 (N'Проверить загрузку метаданных', N'Verificar la carga de metadatos'),
@@ -1015,10 +1016,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Пользователь в группе', N'Usuario en grupo'),
 (N'Пользовательский коэффициент', N'Coeficiente de usuario'),
 (N'Пользовательский коэффициент (массовый)', N'Coeficiente de usuario (masivo)'),
-(N'Права группы', N'Permisos del grupo'),
-(N'Прайс-Лист (Пакетная скидка)', N'Lista de precios (descuento por paquete)');
+(N'Права группы', N'Permisos del grupo');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'Прайс-Лист (Пакетная скидка)', N'Lista de precios (descuento por paquete)'),
 (N'Прайс-лист', N'Lista de precios'),
 (N'Прайс-лист для Пакетных модулей', N'Lista de precios para módulos en paquete'),
 (N'Прайс-лист для модуля', N'Lista de precios para módulo'),
@@ -1517,10 +1518,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Вернуть значения отбора по умолчанию. В силу вступят по «Применить».', N'Restablecer los valores del filtro por defecto. Se aplicarán al pulsar «Aplicar».'),
 (N'График размещения по нескольким акциям № {0} для {1}.xlsx', N'Plan de colocación de varias campañas N.º {0} para {1}.xlsx'),
 (N'График размещения для рекламной акции № {0} для {1}.xlsx', N'Plan de colocación de la campaña publicitaria N.º {0} para {1}.xlsx'),
-(N'График размещения по нескольким акциям № {0}', N'Plan de colocación de varias campañas N.º {0}'),
-(N'График размещения для рекламной акции № {0}', N'Plan de colocación de la campaña publicitaria N.º {0}');
+(N'График размещения по нескольким акциям № {0}', N'Plan de colocación de varias campañas N.º {0}');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'График размещения для рекламной акции № {0}', N'Plan de colocación de la campaña publicitaria N.º {0}'),
 (N'Частичный график размещения для рекламной акции № {0}', N'Plan de colocación parcial de la campaña publicitaria N.º {0}'),
 (N'Программы:', N'Programas:'),
 (N'Всего трансляций: {0}', N'Total de emisiones: {0}'),
@@ -2019,10 +2020,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Модульная кампания этой акции ({0})', N'Pauta modular de esta campaña ({0})'),
 (N'Акция №{0} ({1})', N'Campaña n.º {0} ({1})'),
 (N'В этом окне:', N'En esta ventana:'),
-(N'Отсутствуют:', N'Faltan:'),
-(N'Отметить все линейные кампании акции — веер по всем станциям', N'Marcar todas las pautas lineales de la campaña: abanico por todas las emisoras');
+(N'Отсутствуют:', N'Faltan:');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'Отметить все линейные кампании акции — веер по всем станциям', N'Marcar todas las pautas lineales de la campaña: abanico por todas las emisoras'),
 (N'Одна кампания — неделя рекламных окон её радиостанции: ставить ролики, смотреть выпуски окна, переносить их. Несколько — веер: слоты по всем отмеченным станциям.', N'Una pauta: la semana de ventanas publicitarias de su emisora: colocar spots, ver las emisiones de la ventana y trasladarlas. Varias: abanico, con franjas de todas las emisoras marcadas.'),
 (N'Выпусков акции за день по отмеченным кампаниям', N'Emisiones de la campaña en el día, en las pautas marcadas'),
 (N'Рекламные окна, веер: отмечено кампаний — {0}', N'Ventanas publicitarias, abanico: pautas marcadas — {0}'),
