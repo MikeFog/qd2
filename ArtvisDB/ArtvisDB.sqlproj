@@ -595,6 +595,7 @@
     <Build Include="dbo\Stored Procedures\SayAdminThatIssuesDelete.sql" />
     <Build Include="dbo\Stored Procedures\RollerIUD.sql" />
     <Build Include="dbo\Stored Procedures\DeleteActionsInPast.sql" />
+    <Build Include="dbo\Stored Procedures\FirmAuditJournal.sql" />
     <Build Include="dbo\Stored Procedures\FirmIUD.sql" />
     <Build Include="dbo\Stored Procedures\sl_LookupSponsorProgram.sql" />
     <Build Include="dbo\Stored Procedures\IssueTransfer.sql" />

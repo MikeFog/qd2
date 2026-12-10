@@ -135,7 +135,8 @@
 		StatBonuses = 1269,
 		ComboModule = 1270,
 		ComboModuleContent = 1271,
-		BillRegister = 1272
+		BillRegister = 1272,
+		FirmAudit = 1273
     }
 
 	public struct RelationScenarios

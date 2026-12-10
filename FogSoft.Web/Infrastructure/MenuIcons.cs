@@ -58,6 +58,7 @@ public static class MenuIcons
 		["miPackageDiscounts"] = "bag",
 		["miManagerDiscountHistory"] = "person-badge",
 		["miManagerDiscountReason"] = "chat-square-text",
+		["miFirmAudit"] = "Firm.png",
 
 		// Справочники расчётов и документов.
 		["miAgencyTax"] = "briefcase",

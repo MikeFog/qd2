@@ -79,6 +79,7 @@ public static class MenuRoutes
 			{ "miLog", new JournalRoute(Entities.LogDeletedIssue) },
 			{ "miManagerDiscountHistory", new JournalRoute(Entities.ManagerDiscountHistory) },
 			{ "miManagerDiscountReason", new JournalRoute(Entities.ManagerDiscountReason) },
+			{ "miFirmAudit", new JournalRoute(Entities.FirmAudit) },
 			{ "miMassMedia", new JournalRoute(Entities.MassMedia) },
 			{ "miPaymentByManager", new JournalRoute(Entities.PaymentCommonAction, ManagerFilter: true,
 				FilterDefault: new FilterDefault("managerID", null)) },

@@ -250,6 +250,8 @@ namespace Merlin.Forms
                     Globals.ShowSimpleJournal(EntityManager.GetEntity((int)Entities.ManagerDiscountHistory), mi.Text);
                 else if (strMiName == "miManagerDiscountReason")
                     Globals.ShowSimpleJournal(EntityManager.GetEntity((int)Entities.ManagerDiscountReason), mi.Text);
+                else if (strMiName == "miFirmAudit")
+                    Globals.ShowSimpleJournal(EntityManager.GetEntity((int)Entities.FirmAudit), mi.Text);
                 else if (strMiName == "miBonusesStat")
                     Globals.ShowSimpleJournal(EntityManager.GetEntity((int)Entities.StatBonuses), mi.Text);
             }
