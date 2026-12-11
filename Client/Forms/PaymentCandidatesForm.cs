@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Windows.Forms;
 using FogSoft.WinForm.Classes;
+using FogSoft.WinForm.Controls;
 using Merlin.Classes;
 using Action = Merlin.Classes.Action;
 
@@ -46,15 +47,53 @@ namespace Merlin.Forms
 					distributedMoney = d;
 				else
 					distributedMoney = freeMoney;
+				// Акции ничего не достаётся (остаток распределён) — отметку не принимаем, как в вебе:
+				// иначе по «ОК» записалась бы оплата в 0 ₽. Снимаем после события: грид ещё внутри CommitEdit.
+				if (distributedMoney <= 0)
+				{
+					int actionId = Convert.ToInt32(presentationObject[Action.ParamNames.ActionId]);
+					BeginInvoke((MethodInvoker)(() => Uncheck(actionId)));
+					return;
+				}
 				freeMoney -= distributedMoney;
 				dicWithDistributedMoney[presentationObject] = distributedMoney;
 			}
-			else
+			else if (dicWithDistributedMoney.TryGetValue(presentationObject, out distributedMoney))
 			{
-				distributedMoney = dicWithDistributedMoney[presentationObject];
+				// Снятая отказом отметка в словарь не попадала — остаток не меняется.
+				dicWithDistributedMoney.Remove(presentationObject);
 				freeMoney += distributedMoney;
 			}
 			lblRest.Text = freeMoney.ToString("c");
+		}
+
+		/// <summary>
+		/// Снять отметку акции так же, как «отметить все» в SmartGrid (MultiSelectCheckAll): через
+		/// значение ячейки. Грид сам уберёт объект из Added2Checked и поднимет ObjectChecked(false).
+		/// </summary>
+		private void Uncheck(int actionId)
+		{
+			DataGridView grid = grdCandidates.InternalGrid;
+			DataGridViewColumn checkColumn = null;
+			foreach (DataGridViewColumn column in grid.Columns)
+				if (column.DataPropertyName == SmartGrid.COL_IsSelected)
+					checkColumn = column;
+			if (checkColumn == null)
+				return;
+
+			foreach (DataGridViewRow row in grid.Rows)
+			{
+				DataRowView rowView = row.DataBoundItem as DataRowView;
+				if (rowView == null || Convert.ToInt32(rowView[Action.ParamNames.ActionId]) != actionId)
+					continue;
+				DataGridViewCell cell = row.Cells[checkColumn.Index];
+				if (ParseHelper.GetBooleanFromObject(cell.Value, false))
+				{
+					cell.Value = false;
+					grid.RefreshEdit();
+				}
+				return;
+			}
 		}
 
 		private void btnOk_Click(object sender, EventArgs e)
@@ -66,9 +105,14 @@ namespace Merlin.Forms
 
 				List<KeyValuePair<int, decimal>> sums = new List<KeyValuePair<int, decimal>>();
 				foreach (PresentationObject presentationObject in grdCandidates.Added2Checked)
+				{
+					// Привязку на 0 ₽ не пишем, даже если отметка почему-то осталась.
+					decimal summa;
+					if (!dicWithDistributedMoney.TryGetValue(presentationObject, out summa) || summa <= 0)
+						continue;
 					sums.Add(new KeyValuePair<int, decimal>(
-						Convert.ToInt32(presentationObject[Action.ParamNames.ActionId]),
-						dicWithDistributedMoney[presentationObject]));
+						Convert.ToInt32(presentationObject[Action.ParamNames.ActionId]), summa));
+				}
 				payment.PayActions(sums);
 			}
 			catch (Exception ex)
