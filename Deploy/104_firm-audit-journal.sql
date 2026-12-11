@@ -1,6 +1,6 @@
 ﻿-- «Создание и изменение фирм» (10.12.2026, просьба Миши: менеджеры заводят лишние фирмы, меняя пару букв в названии).
--- Кто и когда создал и последним изменил фирму (Deploy/101) теперь видно только в отдельном журнале для контроля, а не в
--- журнале «Фирмы-заказчики» и не в карточке фирмы. Десктоп и веб.
+-- Кто и когда создал и последним изменил фирму (Deploy/101) видно в отдельном журнале для контроля и, как раньше, в журнале
+-- «Фирмы-заказчики», но не в карточке фирмы. Десктоп и веб.
 --
 --   1. Процедура FirmAuditJournal: фирмы, созданные и/или последний раз изменённые в периоде (текст —
 --      ArtvisDB/dbo/Stored Procedures/FirmAuditJournal.sql).
@@ -11,14 +11,14 @@
 --   3. Пункт меню miFirmAudit «Администрация → Создание и изменение фирм» после «Причин выдачи менеджерской скидки».
 --      Группам не выдаётся: видят только администраторы; кому ещё — дать в Протекторе.
 --   4. Журнал «Фирмы-заказчики» (набор колонок 1, Deploy/100–101): колонки «Дата создания», «Создатель», «Дата изменения»,
---      «Изменил» убраны.
+--      «Изменил» остаются (11.12.2026, Миша: это и была просьба заказчика); если их нет — добавляются в конец, как в 101.
 --   5. Карточка фирмы (паспорт сущности 16): блок «Создана / Создатель / Изменена / Изменил» с разделителем над ним убран.
 --      Запись аудита (FirmIUD) не меняется.
 --   6. Испанский: недостающие подписи и iMenu.name_es.
 --
 -- После 101. В любое время, на Artvis и Tumen. Нужны новые qd2 и веб (ветка miFirmAudit, маршрут): старый клиент на пункт
--- меню не отзовётся, журнал фирм и карточка у него без этих полей — без ошибок. После наката перезапустить qd2 и веб
--- (метаданные читаются при старте). Идемпотентен. После 104 не перезапускать 101 (вернёт поля в журнал фирм и карточку);
+-- меню не отзовётся, карточка у него без этих полей — без ошибок. После наката перезапустить qd2 и веб
+-- (метаданные читаются при старте). Идемпотентен. После 104 не перезапускать 101 (вернёт поля в карточку);
 -- если перезапустили — повторить 104. Ожидается «ГОТОВО».
 --   sqlcmd -S <сервер> -d <база> -E -f 65001 -I -b -i 104_firm-audit-journal.sql
 
@@ -164,10 +164,13 @@ IF NOT EXISTS (SELECT 1 FROM dbo.iMenu WHERE codeName = 'miFirmAudit')
 GO
 
 -- =====================================================================
--- 4. Журнал «Фирмы-заказчики» (набор 1): без колонок аудита
+-- 4. Журнал «Фирмы-заказчики» (набор 1): колонки аудита остаются (на базе, где их уже убрали, — вернуть, как в 101)
 -- =====================================================================
-DELETE FROM dbo.iEntityAttribute
-WHERE entityID = 16 AND selector = 1 AND name IN ('createDate', 'creator', 'modDate', 'modifier');
+INSERT INTO dbo.iEntityAttribute (entityID, alias, name, ordinal_position, selector, dataType)
+SELECT 16, v.alias, v.name, v.pos, 1, NULL
+FROM (VALUES (N'Дата создания', 'createDate', 35), (N'Создатель', 'creator', 40),
+             (N'Дата изменения', 'modDate', 45), (N'Изменил', 'modifier', 50)) v (alias, name, pos)
+WHERE NOT EXISTS (SELECT 1 FROM dbo.iEntityAttribute a WHERE a.entityID = 16 AND a.selector = 1 AND a.name = v.name);
 GO
 
 -- =====================================================================
@@ -219,9 +222,10 @@ IF OBJECT_ID(N'dbo.FirmAuditJournal') IS NOT NULL
    AND EXISTS (SELECT 1 FROM dbo.iModuleProcedure mp JOIN dbo.iStoredProcedure sp ON sp.storedProcedureID = mp.storedProcedureID
                WHERE mp.entityID = 1273 AND mp.moduleID = 118 AND mp.actionNameID = 4 AND sp.name = 'FirmAuditJournal')
    AND EXISTS (SELECT 1 FROM dbo.iMenu WHERE codeName = 'miFirmAudit')
-   AND NOT EXISTS (SELECT 1 FROM dbo.iEntityAttribute WHERE entityID = 16 AND name IN ('createDate', 'creator', 'modDate', 'modifier'))
+   AND (SELECT COUNT(*) FROM dbo.iEntityAttribute WHERE entityID = 16 AND selector = 1 AND name IN ('createDate', 'creator', 'modDate', 'modifier')) = 4
+   AND NOT EXISTS (SELECT 1 FROM dbo.iEntityAttribute WHERE entityID = 16 AND selector <> 1 AND name IN ('createDate', 'creator', 'modDate', 'modifier'))
    AND NOT EXISTS (SELECT 1 FROM dbo.iEntity WHERE entityID = 16 AND CAST(passport AS nvarchar(max)) LIKE N'%name="creator"%')
-    PRINT N'ГОТОВО: журнал «Создание и изменение фирм» (Администрация, сущность 1273); в журнале фирм и карточке полей аудита нет.';
+    PRINT N'ГОТОВО: журнал «Создание и изменение фирм» (Администрация, сущность 1273); в журнале фирм поля аудита есть, в карточке нет.';
 ELSE
     RAISERROR(N'104: проверка не прошла — см. выборку выше.', 16, 1);
 GO
