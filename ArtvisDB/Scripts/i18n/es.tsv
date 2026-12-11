@@ -2402,3 +2402,16 @@ code	Нет права «Изменить позиционирование» у 
 code	В выделенных окнах нечего менять.	En las ventanas seleccionadas no hay nada que modificar.
 code	Каким роликам изменить позиционирование в выделенных окнах («{0}»)?	¿A qué spots modificar el posicionamiento en las ventanas seleccionadas («{0}»)?
 code	Изменить позиционирование в выделенных окнах («{0}»)? ({1} шт.)	¿Modificar el posicionamiento en las ventanas seleccionadas («{0}»)? ({1} uds.)
+code	Установить пользовательский коэффициент	Establecer coeficiente de usuario
+code	Сменить пароль пользователя 'admin'	Cambiar la contraseña del usuario 'admin'
+code	Пересчитать остатки в окнах	Recalcular remanentes en las ventanas
+code	Отметьте пользователей, которым нужно установить коэффициент.	Marque los usuarios a los que se debe establecer el coeficiente.
+code	Коэффициент должен быть от 0 до 100.	El coeficiente debe estar entre 0 y 100.
+code	Выберите хотя бы одного пользователя.	Seleccione al menos un usuario.
+code	Коэффициент установлен пользователям: {0}	Coeficiente establecido a usuarios: {0}
+code	Коэффициент:	Coeficiente:
+code	Недостаточно прав: этот пункт доступен только администратору.	Permisos insuficientes: este elemento solo está disponible para el administrador.
+code	Введите новый пароль.	Ingrese la nueva contraseña.
+code	Пароль пользователя 'admin' изменён.	Se cambió la contraseña del usuario 'admin'.
+code	Пересчитать остатки во всех рекламных окнах?	¿Recalcular los remanentes en todas las ventanas publicitarias?
+code	Пока идёт пересчёт, размещение рекламы у всех пользователей ждёт его окончания. Заодно удаляются акции без кампаний и история старше срока хранения из «Системных настроек».	Mientras dura el recálculo, la colocación de publicidad de todos los usuarios espera a que termine. Además se eliminan las campañas sin pautas y el historial más antiguo que el plazo de conservación de la «Configuración del sistema».

@@ -1,6 +1,7 @@
 @using FogSoft.Web.Infrastructure
 @using FogSoft.WinForm.Classes
 @inject NavigationManager Nav
+@inject AdminCommands Commands
 
 @*
     Один узел дерева меню, рекурсивно рисующий своих детей. Компонент, а не
@@ -52,7 +53,7 @@ else
 
     private bool _expanded;
 
-    private void Navigate()
+    private async Task Navigate()
     {
         if (string.IsNullOrEmpty(Node.CodeName))
             return;
@@ -73,6 +74,9 @@ else
             Nav.NavigateTo($"/browser/{Uri.EscapeDataString(Node.CodeName)}");
         else if (ScreenRoutes.Screens.TryGetValue(Node.CodeName, out string? screen))
             Nav.NavigateTo(screen);
+        // Пункты администратора, открывающие окно поверх текущего экрана (AdminScreens.IsCommand).
+        else if (AdminScreens.IsCommand(Node.CodeName))
+            await Commands.RunAsync(Node.CodeName, Node.Name);
         else
             Nav.NavigateTo($"/todo/{Uri.EscapeDataString(Node.CodeName)}/{Uri.EscapeDataString(Node.Name)}");
     }

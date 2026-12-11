@@ -1,0 +1,13 @@
+.discount {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    margin-bottom: var(--s-3);
+}
+
+.discount label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    color: var(--c-text-muted);
+}

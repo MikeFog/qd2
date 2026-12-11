@@ -1,5 +1,8 @@
-﻿using System.Data;
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
 using FogSoft.WinForm.Classes;
+using FogSoft.WinForm.DataAccess;
 
 namespace Protector.Domain
 {
@@ -24,6 +27,43 @@ namespace Protector.Domain
 		public UserDiscount()
 			: base(EntityManager.GetEntity((int)Entities.UserDiscount))
 		{
+		}
+
+		/// <summary>
+		/// Один и тот же коэффициент на один период нескольким пользователям — по записи на каждого, как форма
+		/// Protector «Установить пользовательский коэффициент» (<c>SetUsersDiscount</c>). В отличие от неё — одной
+		/// транзакцией: отказ на одном пользователе не оставляет записанными остальных.
+		/// </summary>
+		public static void SetForUsers(IEnumerable<object> userIds, DateTime startDate, DateTime finishDate, decimal maxRatio)
+		{
+			DataAccessor.BeginTransaction();
+			try
+			{
+				foreach (object userId in userIds)
+				{
+					UserDiscount discount = new UserDiscount();
+					discount[User.ParamNames.UserID] = userId;
+					discount[ParamNames.StartDate] = startDate.Date;
+					discount[ParamNames.FinishDate] = finishDate.Date;
+					discount[ParamNames.MaxRatio] = maxRatio;
+					discount.IsNew = true;
+					discount.Update();
+				}
+				DataAccessor.CommitTransaction();
+			}
+			catch
+			{
+				// UserDiscountIUD при сбое сам делает rollback, и тогда откатить уже нечего: ошибка отката заслонила бы
+				// исходную, а показать надо её.
+				try
+				{
+					DataAccessor.RollbackTransaction();
+				}
+				catch
+				{
+				}
+				throw;
+			}
 		}
 	}
 }

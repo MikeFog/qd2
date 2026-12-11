@@ -68,6 +68,10 @@ public static class MenuIcons
 		// Пункты администратора, которых нет в iMenu (AdminScreens).
 		["miProtectorUsers"] = "User.png",
 		["miProtectorGroups"] = "Group.png",
+		["miProtectorUsersDiscount"] = "person-gear",
+		["miProtectorAdminPassword"] = "key",
+		["miProtectorRecalculateWindows"] = "arrow-repeat",
+		["miProtectorSysParams"] = "gear",
 	};
 
 	/// <summary>Класс значка Bootstrap Icons (<c>bi bi-…</c>) для пункта меню; null — значка нет.</summary>

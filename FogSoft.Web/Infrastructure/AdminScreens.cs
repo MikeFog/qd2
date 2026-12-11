@@ -29,12 +29,43 @@ public static class AdminScreens
 	/// <summary>«Группы пользователей» — дерево групп (сценарий связей «Group»: группа → участники / права группы).</summary>
 	public const string Groups = "miProtectorGroups";
 
-	/// <summary>Пункты в порядке показа: код и подпись (переводится при показе).</summary>
-	private static readonly (string Code, string Caption)[] Items =
+	/// <summary>«Установить пользовательский коэффициент» — один коэффициент на период нескольким пользователям.</summary>
+	public const string UsersDiscount = "miProtectorUsersDiscount";
+
+	/// <summary>«Сменить пароль пользователя 'admin'» — пароль главного администратора (userID = 0, в журнале его нет).</summary>
+	public const string AdminPassword = "miProtectorAdminPassword";
+
+	/// <summary>«Пересчитать остатки в окнах» — <c>job_DeleteEmptyActions</c>.</summary>
+	public const string RecalculateWindows = "miProtectorRecalculateWindows";
+
+	/// <summary>«Системные настройки» — карточка сущности 214.</summary>
+	public const string SysParams = "miProtectorSysParams";
+
+	/// <summary>
+	/// Пункты в порядке показа: код и подпись (переводится при показе); код <c>null</c> — разделитель. Порядок и
+	/// подписи — меню Protector («Пользователи», затем «Администрирование»), кроме «Настройки...» — там это
+	/// единственные настройки приложения, а в «Администрации» веба рядом другие пункты.
+	/// </summary>
+	private static readonly (string? Code, string Caption)[] Items =
 	{
 		(Users, "Пользователи"), // i18n-ok: переводится в AddToMenu
 		(Groups, "Группы пользователей"), // i18n-ok: переводится в AddToMenu
+		(UsersDiscount, "Установить пользовательский коэффициент"), // i18n-ok: переводится в AddToMenu
+		(AdminPassword, "Сменить пароль пользователя 'admin'"), // i18n-ok: переводится в AddToMenu
+		(null, "-"),
+		(RecalculateWindows, "Пересчитать остатки в окнах"), // i18n-ok: переводится в AddToMenu
+		(SysParams, "Системные настройки"), // i18n-ok: переводится в AddToMenu
 	};
+
+	/// <summary>
+	/// Пункты, которые не открывают экран, а выполняются на месте (окно поверх текущего экрана) —
+	/// <see cref="AdminCommands"/>.
+	/// </summary>
+	public static bool IsCommand(string? codeName) =>
+		codeName != null && (string.Equals(codeName, UsersDiscount, StringComparison.OrdinalIgnoreCase)
+			|| string.Equals(codeName, AdminPassword, StringComparison.OrdinalIgnoreCase)
+			|| string.Equals(codeName, RecalculateWindows, StringComparison.OrdinalIgnoreCase)
+			|| string.Equals(codeName, SysParams, StringComparison.OrdinalIgnoreCase));
 
 	/// <summary>
 	/// Сущности Protector (<c>Protector/Domain/Entities.cs</c>), действия над которыми разрешены только администратору:
@@ -49,7 +80,7 @@ public static class AdminScreens
 	public static bool IsAdmin => SecurityManager.LoggedUser?.IsAdmin == true;
 
 	public static bool IsAdminOnly(string? codeName) =>
-		codeName != null && Items.Any(i => string.Equals(i.Code, codeName, StringComparison.OrdinalIgnoreCase));
+		codeName != null && Items.Any(i => i.Code != null && string.Equals(i.Code, codeName, StringComparison.OrdinalIgnoreCase));
 
 	/// <summary>
 	/// Добавляет пункты в «Администрацию» администратору; остальным — ничего. Пункты — после разделителя, в конце
@@ -71,7 +102,7 @@ public static class AdminScreens
 		foreach (var (code, caption) in Items)
 			administration.Children.Add(new MenuNode
 			{
-				MenuId = id--, Name = Tr.T(caption), CodeName = code, Enabled = true, ImgResourcePath = null,
+				MenuId = id--, Name = code == null ? caption : Tr.T(caption), CodeName = code, Enabled = true, ImgResourcePath = null,
 			});
 	}
 
