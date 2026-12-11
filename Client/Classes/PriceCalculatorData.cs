@@ -16,6 +16,7 @@ namespace Merlin.Classes
 		/// <summary>
 		/// Станции группы (0 — все) с сегментами прайс-листов на период и периоды сезонного коэффициента менеджера —
 		/// <c>pc_GetStationsPriceModel</c>. Станции без прайс-листа с тарифами на период в модель не попадают, как в десктопе.
+		/// Станции — только «Свои» вошедшего (администратору все), Deploy/110; <paramref name="userId"/> — менеджер коэффициента.
 		/// </summary>
 		public static PcModel LoadModel(int massmediaGroupId, DateTime dateFrom, DateTime dateTo, int userId)
 		{
@@ -25,6 +26,7 @@ namespace Merlin.Classes
 			p["DateFrom"] = dateFrom.Date;
 			p["DateTo"] = dateTo.Date;
 			p["userID"] = userId;
+			p["checkCanAdd"] = true;
 			DataSet ds = DataAccessor.LoadDataSet("pc_GetStationsPriceModel", p);
 
 			var model = new PcModel

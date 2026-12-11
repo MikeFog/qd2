@@ -3,11 +3,20 @@
     @MassmediaGroupID  int = null,
     @DateFrom          date,
     @DateTo            date,
-    @userID            int = null   -- чьи периоды коэффициента отдать третьей выборкой; NULL — всех, как раньше
+    @userID            int = null,  -- чьи периоды коэффициента отдать третьей выборкой; NULL — всех, как раньше
+    @loggedUserID      int = null,  -- вошедший пользователь, подставляет DataAccessor
+    @checkCanAdd       bit = 0      -- 1 — калькулятор цены: только станции, отмеченные у вошедшего «Свои» (UserMassmedia.canAdd),
+                                    -- администратору все; 0 — без отбора (оценка цены Шаблона №3 по станциям своей кампании)
 )
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- «Чужие» (canWork) станцию калькулятору не дают — решение 11.12.2026; без вошедшего — ни одной станции
+    DECLARE @ownMassmedia TABLE (massmediaID smallint PRIMARY KEY);
+    IF @checkCanAdd = 1
+        INSERT INTO @ownMassmedia (massmediaID)
+        SELECT u.massmediaID FROM dbo.fn_GetMassmediasForUser(@loggedUserID) u WHERE u.myMassmedia = 1;
 
     IF OBJECT_ID('tempdb..#Segments') IS NOT NULL DROP TABLE #Segments;
     IF OBJECT_ID('tempdb..#SegPrices') IS NOT NULL DROP TABLE #SegPrices;
@@ -47,6 +56,7 @@ BEGIN
         FROM dbo.vMassmedia m
         WHERE m.isActive = 1
           AND m.massmediaGroupID = IsNull(@MassmediaGroupID, m.massmediaGroupID)
+          AND (@checkCanAdd = 0 OR EXISTS (SELECT 1 FROM @ownMassmedia o WHERE o.massmediaID = m.massmediaID))
     )
     INSERT INTO #Segments(massmediaID, [name], pricelistID, SegmentStart, SegmentEnd, extraChargeFirstRoller, extraChargeSecondRoller, extraChargeLastRoller)
     SELECT

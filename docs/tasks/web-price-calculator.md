@@ -47,7 +47,15 @@ SQL: `pc_GetStationsPriceModel`, `pc_PackageDiscountCalculateModel`, тип `pc_
 
 ## 2. Как считается цена
 
-### 2.1 Данные — `pc_GetStationsPriceModel(@MassmediaGroupID|NULL, @DateFrom, @DateTo, @userID|NULL)`
+### 2.1 Данные — `pc_GetStationsPriceModel(@MassmediaGroupID|NULL, @DateFrom, @DateTo, @userID|NULL, @loggedUserID, @checkCanAdd)`
+
+- **Станции по правам (Deploy/110, решение Миши 11.12.2026).** `@checkCanAdd = 1` — только станции, отмеченные у вошедшего
+  (`@loggedUserID`, подставляет `DataAccessor`) «Свои радиостанции» (`fn_GetMassmediasForUser.myMassmedia` = `UserMassmedia.canAdd`;
+  «Чужие» не дают), администратору все. Флаг передают калькулятор qd2 (`PriceCalculatorGrid.LoadData`, по умолчанию
+  `onlyOwnMassmedia = true`: «Рассчитать» и «Редактировать» варианта) и ядро веба (`PriceCalculatorData.LoadModel`);
+  оценка Шаблона №3 передаёт `onlyOwnMassmedia: false` — ей нужны станции редактируемой кампании, в том числе чужой акции.
+  Станции нет в модели — нет и в строках, «Итог:», Excel, вариантах и КП. Список «Группа:» не отбирается: в группе без своих
+  станций — «На период нет станций с прайс-листом».
 
 - **RS1** — строка на станцию; цены — `MAX` по сегментам **каждой колонки отдельно**; расчёт по ним не идёт, но они
   показываются в таблице и уходят в Excel (К-30). Станция без прайс-листа с тарифами в выдачу не попадает (молча).

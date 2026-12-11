@@ -939,7 +939,9 @@ namespace Merlin.Controls
 
         /// <param name="userId">Чьи периоды коэффициента читать (третья выборка); без него процедура отдаёт периоды всех
         /// пользователей (К-17).</param>
-        public void LoadData(int massmediaGroupId, DateTime dateFrom, DateTime dateTo, int? userId = null)
+        /// <param name="onlyOwnMassmedia">true (калькулятор цены) — только «Свои» станции вошедшего, администратору все
+        /// (Deploy/110); false — только оценка Шаблона №3: ей нужны станции кампании, в том числе чужой акции.</param>
+        public void LoadData(int massmediaGroupId, DateTime dateFrom, DateTime dateTo, int? userId = null, bool onlyOwnMassmedia = true)
         {
             // 0) Закоммитить возможное редактирование (особенно чекбокс). Без пересчёта строки: модель сейчас перечитается и
             // пересчитается целиком, а отложенный пересчёт по номеру строки пришёлся бы уже на новую таблицу
@@ -961,6 +963,8 @@ namespace Merlin.Controls
             p["DateTo"] = dateTo.Date;
             if (userId.HasValue)
                 p["userID"] = userId.Value;
+            if (onlyOwnMassmedia)
+                p["checkCanAdd"] = true;
 
             DataSet ds = DataAccessor.LoadDataSet("pc_GetStationsPriceModel", p);
 

@@ -392,7 +392,7 @@ namespace Merlin.Forms
 
             using (var calcGrid = new PriceCalculatorGrid())
             {
-                calcGrid.LoadData(0, selectedDates.Min(), selectedDates.Max());
+                calcGrid.LoadData(0, selectedDates.Min(), selectedDates.Max(), onlyOwnMassmedia: false); // станции кампании — и по праву на чужие акции
 
                 // Позиция ролика (наценка первый/второй/последний) — берём из тарифного грида формы кампании
                 foreach (DataRow row in calcGrid.SummaryTable.Rows)
