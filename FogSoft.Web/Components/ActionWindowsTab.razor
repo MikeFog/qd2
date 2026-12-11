@@ -8,6 +8,7 @@
 @inject DialogService Dialogs
 @inject TableDialog Tables
 @inject PlacementUndo Undo
+@inject ActionMenuService Menu
 
 @*
     Вкладка «Рекламные окна» страницы акции (docs/tasks/web-action-forms.md, этап 2): линейные
@@ -20,7 +21,7 @@
 
     Клик по окну: в «Режиме добавления» ставит ролик кисти с позицией «Позиционирования», иначе
     выбирает окно (Shift/Ctrl — несколько) и показывает его выпуски. По выделенным окнам —
-    «Разместить ролик», «Удалить выпуски», «Заменить ролики» (десктоп — Insert, Del, Ctrl+R);
+    «Разместить ролик», «Удалить выпуски», «Заменить ролики», «Изменить позиционирование» (десктоп — Insert, Del, Ctrl+R, Ctrl+P);
     перенос выпусков — «Перенести в окно» из панели (десктоп — перетаскивание). Запись и права —
     в ядре (WindowsSource), одно действие — одна транзакция и один пересчёт акции; после записи
     страница перечитывает шапку (Changed). Запись на «Модулях» меняет те же окна — скрытая вкладка
@@ -197,7 +198,7 @@
                             }
                             @if (Scope is { } selectionScope)
                             {
-                                @* Операции над выделенными окнами (десктоп — Insert, Del, Ctrl+R): всегда на месте, без выделения — серые,
+                                @* Операции над выделенными окнами (десктоп — Insert, Del, Ctrl+R, Ctrl+P): всегда на месте, без выделения — серые,
                                    чтобы панель не меняла высоту и сетка не прыгала. Счётчик выделенного — в подписи под панелью. *@
                                 bool selecting = Selecting;
                                 <span class="selection-tools" role="group">
@@ -216,6 +217,15 @@
                                             @onclick="() => Exclusive(ReplaceSelection)">
                                         <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
                                     </button>
+                                    @if (!Sponsorship)
+                                    {
+                                        @* У бонусных роликов спонсорской смены позиции по окнам нет (как в десктопе): позиция меняет расход бонуса. *@
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(!selecting || !CanChangePositions)" aria-haspopup="menu"
+                                                title="@Titled(Tr.T("Изменить позиционирование"), selecting && !CanChangePositions ? NoPositionRightText : Tr.T("Изменить позиционирование выпусков в выделенных окнах"))"
+                                                aria-label="@(Tr.T("Изменить позиционирование"))" @onclick="e => Exclusive(() => ChangePositionSelection(e))">
+                                            <i class="bi bi-list-ol" aria-hidden="true"></i>
+                                        </button>
+                                    }
                                     @if (IsRange)
                                     {
                                         <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(!selecting || !CanFixRollers)"
@@ -639,6 +649,13 @@
     private Task ReplaceSelection() => IsRange ? ReplaceSelectedSlots() : ReplaceSelected();
 
     private bool CanReplace => CanBrush && _showNumbers;
+
+    /// <summary>«Изменить позиционирование» — линейная кампания или веер, с правом на одноимённый пункт кампании.</summary>
+    private bool CanChangePositions => IsRange ? _range!.CanChangePositions : _open is { CanChangePositions: true };
+
+    private string NoPositionRightText => Scope is not { CanEdit: true }
+        ? NoRightText
+        : Tr.T("Нет права «Изменить позиционирование» у рекламной кампании.");
 
     private string? ReplaceHint =>
         !_showNumbers ? Tr.T("Замена роликов доступна только при включённом показе номеров роликов (кнопка \"Номера роликов\") — так видно, что вы меняете.")
@@ -1340,6 +1357,97 @@
                 _panel = WindowsSource.LoadWindowIssues(_open!, _selected, _view.ShowUnconfirmed);
         });
         await AfterBatch(result, done => Tr.Format("Заменено роликов: {0}, не заменено: {1}", done, result!.Failed), "Выпуск"); // i18n-ok: заголовок колонки переводит ObjectList при выводе
+    }
+
+    /// <summary>
+    /// «Изменить позиционирование» (десктоп — Ctrl+P) по выделенным окнам: список «Сделать первым» … «Убрать порядок» у кнопки,
+    /// затем, как у «Удалить выпуски» и «Заменить ролики», — выпуски окон без тех, у кого позиция уже такая; роликов несколько —
+    /// чек-лист, один — вопрос. Отказы (позиция уже занята роликом акции, прошлое, закрытый день, запрет позиции у типа ролика)
+    /// — таблицей, остальные выпуски меняются; акция пересчитывается один раз.
+    /// </summary>
+    private async Task ChangePositionSelection(MouseEventArgs e)
+    {
+        if (!CanChangePositions || _week == null || _selection.Count == 0)
+            return;
+
+        var commands = WindowsSource.PositionCommands();
+        string? picked = await Menu.ShowAsync(commands.Select(c => new ActionMenuItem
+        {
+            Name = ((int)c.Key).ToString(),
+            Text = c.Value,
+            Enabled = true,
+            Ported = true,
+        }).ToList(), e.ClientX, e.ClientY, fromButton: true);
+        if (picked == null || !int.TryParse(picked, out int code))
+            return;
+        Merlin.RollerPositions position = (Merlin.RollerPositions)code;
+        string command = commands.First(c => c.Key == position).Value;
+        string title = Tr.T("Изменить позиционирование");
+        IReadOnlyList<PlacementCell> cells = _selection.Selected(_week);
+
+        if (_range is { } range)
+        {
+            RangeSource.SlotContent? content = null;
+            await Run(() => content = RangeSource.ReadSlots(range, cells).WithoutPosition(position));
+            if (content == null)
+                return;
+            if (content.Count == 0)
+            {
+                await ShowInfo(title, Tr.T("В выделенных окнах нечего менять."));
+                return;
+            }
+            if (content.RollerIds.Count > 1)
+            {
+                IReadOnlyCollection<int>? chosen = await ChooseRollers(title,
+                    Tr.Format("Каким роликам изменить позиционирование в выделенных окнах («{0}»)?", command), content.RollerIds, Tr.T("Изменить"));
+                if (chosen == null)
+                    return;
+                content = content.Only(chosen);
+            }
+            else if (!await Confirm(title, Tr.Format("Изменить позиционирование в выделенных окнах («{0}»)? ({1} шт.)", command, content.Count), Tr.T("Изменить")))
+                return;
+
+            WindowsSource.BatchResult? rangeResult = null;
+            RangeSource.SlotContent toChange = content;
+            await Run(() =>
+            {
+                rangeResult = RangeSource.ChangeSlotPositions(range, toChange, position);
+                ReloadWeekCore();
+            });
+            await AfterBatch(rangeResult, done => Tr.Format("Изменено выпусков: {0}, не изменено: {1}", done, rangeResult!.Failed), "Выпуск"); // i18n-ok: заголовок колонки переводит ObjectList при выводе
+            return;
+        }
+
+        WindowsSource.CampaignIssues? issues = null;
+        await Run(() => issues = WindowsSource.IssuesInWindows(_open!, cells).WithoutPosition(position));
+        if (issues == null)
+            return;
+        if (issues.Count == 0)
+        {
+            await ShowInfo(title, Tr.T("В выделенных окнах нечего менять."));
+            return;
+        }
+        if (issues.RollerIds.Count > 1)
+        {
+            IReadOnlyCollection<int>? chosen = await ChooseRollers(title,
+                Tr.Format("Каким роликам изменить позиционирование в выделенных окнах («{0}»)?", command), issues.RollerIds, Tr.T("Изменить"));
+            if (chosen == null)
+                return;
+            issues = issues.Only(chosen);
+        }
+        else if (!await Confirm(title, Tr.Format("Изменить позиционирование в выделенных окнах («{0}»)? ({1} шт.)", command, issues.Count), Tr.T("Изменить")))
+            return;
+
+        WindowsSource.BatchResult? result = null;
+        WindowsSource.CampaignIssues toUpdate = issues;
+        await Run(() =>
+        {
+            result = WindowsSource.ChangePositions(_open!, toUpdate, position);
+            ReloadWeekCore();
+            if (_selected != null)
+                _panel = WindowsSource.LoadWindowIssues(_open!, _selected, _view.ShowUnconfirmed);
+        });
+        await AfterBatch(result, done => Tr.Format("Изменено выпусков: {0}, не изменено: {1}", done, result!.Failed), "Выпуск"); // i18n-ok: заголовок колонки переводит ObjectList при выводе
     }
 
     /// <summary>

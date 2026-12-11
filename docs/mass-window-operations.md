@@ -9,15 +9,35 @@
 
 | Форма / грид | Включение | Операции |
 |---|---|---|
-| Простая линейная кампания, `CampaignForm` + `RollerIssuesGrid3` (`IsSimplelCampaign`, в т.ч. спонсорская с роликовой сеткой) | `EnableWindowSelectionActions()` в `CampaignForm_Load` | Del, Insert, Ctrl+R, PgUp/PgDn |
-| Веер, `EditIssuesForm` + `TariffWithRangeGrid` | `EnableWindowSelectionActions()` в `EditIssuesForm.OnLoad` | Del, Insert, Ctrl+R, «Удалить дубли», «Добавить до полного пересечения», PgUp/PgDn |
+| Простая линейная кампания, `CampaignForm` + `RollerIssuesGrid3` (`IsSimplelCampaign`, в т.ч. спонсорская с роликовой сеткой) | `EnableWindowSelectionActions()` в `CampaignForm_Load` | Del, Insert, Ctrl+R, Ctrl+P (кроме спонсорской), PgUp/PgDn |
+| Веер, `EditIssuesForm` + `TariffWithRangeGrid` | `EnableWindowSelectionActions()` в `EditIssuesForm.OnLoad` | Del, Insert, Ctrl+R, Ctrl+P, «Удалить дубли», «Добавить до полного пересечения», PgUp/PgDn |
 | Модульная кампания | `EnableWeekNavigationKeys()` | только PgUp/PgDn (выпуск модуля — по всем окнам столбца, другая семантика) |
 | Спонсорская (`ProgramIssuesGrid2`), пакетная (`PackModuleGrid`) | — | не сделано |
 
 Клавиши ловит `CampaignForm.TariffGrid_KeyDown`; операции — `protected virtual` в
 `CampaignForm` (линейка), override в `EditIssuesForm` (веер):
-`DeleteIssuesInSelectedWindows`, `AddIssuesInSelectedWindows`, `ReplaceRollerInSelectedWindows`.
+`DeleteIssuesInSelectedWindows`, `AddIssuesInSelectedWindows`, `ReplaceRollerInSelectedWindows`,
+`ChangePositionInSelectedWindows`.
 Окна выделения — `TariffGrid.GetSelectedTariffWindows()`.
+
+## «Изменить позиционирование» (Ctrl+P, 11.12.2026)
+
+Кнопка тулбара `tbbChangePosition` — выпадающий список сразу за «Заменить ролики»: «Сделать
+первым», «Сделать вторым», «Сделать последним», «Убрать порядок» (подписи одиночных команд выпуска,
+`Issue.PositionCommands()`). Ctrl+P раскрывает этот список. В линейке кнопка видна только у простой
+(не спонсорской) кампании: у бонусных роликов спонсорской позиционирования нет.
+
+- Права — как у одиночной команды: действие `ChangePositions` кампании (`Campaign.CanChangePositions`);
+  в веере — по одной кампании: в десктопе первого выпуска выделения, в вебе первой отмеченной кампании
+  (`RangeSource.Open` → `CampaignRight`, как остальные права веба-веера).
+- Выпуски, у которых позиция уже такая, пропускаются; позиция «до переноса» (−15, −5, 5) считается той же,
+  как у одиночных команд (`Issue.HasPosition`). Нечего менять — «В выделенных окнах нечего менять.»
+- Запись одна на все места — `Issue.WritePosition` (бывший `CampaignPositionChange.WriteIssue`): отказ без
+  вызова SQL, если у окна выхода нет тарифа или в нём уже стоит выпуск этой акции с той же позицией
+  (`IssueIUD` UpdateItem правило `PositionErrorForTheSameAction`, в отличие от AddItem, не проверяет); затем
+  `Issue.SetPosition` → `IssueIUD` UpdateItem с `@positionId`.
+- Отказы копятся в таблицу «Ошибки изменения позиционирования», остальное меняется; при успехе без
+  отказов — «Изменено выпусков: N.» Пересчёт акции один раз в конце.
 
 ## Общие правила (линейка и веер одинаково)
 
@@ -44,6 +64,7 @@
 | Del | `IssueIUD` Delete на выпуск; рефреш напрямую, **без** `ObjectsDeleted` (иначе `RefreshCurrentCell` красит окно под курсором) | `MasterIssueDelete` (синие, по всем выбранным кампаниям) + `DeleteSlotIssueGroup` (красные, несколько проходов `SplitIntoDeletePasses`); завершение через `ObjectsDeleted` → `ProcessCurrentCampaignIssuesDelete` |
 | Ctrl+R | `CampaignRoller.ApplyRollerSubstitutionForIssue` — `RollerSubstitute` **на выпуск** (`@issueID` + `@originalWindowID`, `#days` процедура строит сама) | `CampaignRoller.ApplyRollerSubstitutionForDays` — `RollerSubstitute` на пару (кампания, старый ролик) с таблицей `#days (windowID, issueDate)` |
 | Insert | `RollerIssuesGrid3.AddIssueToWindow` (транзакция на окно, П-1: пересчёт на каждое окно) | `AddIssuesRange(date, false, recalculate:false)` в цикле |
+| Ctrl+P | `LoadCurrentCampaignIssueRows` → `Issue.WritePosition` на выпуск, `RecalculateAction` | `GetSlotIssueRows` (issueID из `RangeSlotIssues`, синие и красные одинаково) → `Issue.WritePosition`, `RebuildAddedIssues`, `_action.Recalculate()` |
 
 **Почему линейка меняет по выпуску, а не по дням, как веер.** Для `campaignTypeID` 1/2
 `RollerSubstitute` находит выпуски по `#days`: `tw.dayOriginal = d.issueDate AND d.windowID =
@@ -59,6 +80,12 @@ i.originalWindowID`, где `tw` — **исходное** окно выпуск�
 одна транзакция и один пересчёт на пачку (у Insert десктоп пересчитывает на каждое окно), об успехе
 отдельно не сообщается, отказы — таблицей со счётчиком в заголовке; перетаскивание — «Перенести в окно»
 из панели окна (та же запись: удалить + добавить одной транзакцией).
+
+«Изменить позиционирование» (11.12.2026): кнопка со значком списка за «Заменить ролики», меню из тех же
+четырёх пунктов; линейка — `WindowsSource.ChangePositions`, веер — `RangeSource.ChangeSlotPositions`. Каждый
+выпуск — шаг с точкой сохранения (`RangeSource.Step`): `IssueIUD` UpdateItem уменьшает счётчики окна до
+проверок, и отказ без отката шага испортил бы их в общей транзакции. На «Спонсорстве» кнопки нет. Испанские
+строки — `Deploy/112`.
 
 ## Связанное
 

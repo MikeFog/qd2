@@ -515,6 +515,13 @@ namespace Merlin.Classes
 				return base.IsActionEnabled(actionName, type);
 		}
 
+		/// <summary>
+		/// «Изменить позиционирование» в выделенных окнах сетки — права те же, что у пункта дерева кампании
+		/// (Constants.Actions.ChangePositions): права группы, правило своих / чужих акций, удалённая кампания.
+		/// </summary>
+		internal bool CanChangePositions =>
+			IsActionEnabled(Constants.Actions.ChangePositions, ViewType.Journal) && !IsActionHidden(Constants.Actions.ChangePositions, ViewType.Journal);
+
 		public Issue AddIssue(PresentationObject roller, ITariffWindow tariffWindow, RollerPositions rollerPosition, int? grantorID)
 		{
 			using (OperationScope.Start("CampaignAddIssue"))

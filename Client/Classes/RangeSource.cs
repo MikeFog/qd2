@@ -56,6 +56,12 @@ namespace Merlin.Classes
 			/// <summary>Право «Редактировать» кампании на момент открытия — права группы на сущность, от строки кампании не зависят.</summary>
 			internal bool CampaignRight { get; set; }
 
+			/// <summary>
+			/// «Изменить позиционирование» в выделенных окнах: право править размещение и право на одноимённый пункт кампании
+			/// (<see cref="Campaign.CanChangePositions"/>, тоже от строки кампании не зависит) на момент открытия.
+			/// </summary>
+			public bool CanChangePositions { get; internal set; }
+
 			/// <summary>День самого раннего выпуска отмеченных кампаний; null — выпусков нет. С этой недели открывается сетка.</summary>
 			public DateTime? FirstIssueDate { get; internal set; }
 
@@ -90,14 +96,17 @@ namespace Merlin.Classes
 					first = start.Date;
 			}
 
-			bool campaignRight = CampaignRight(campaigns.First().Key);
+			Campaign firstCampaign = Campaign.GetCampaignById(campaigns.First().Key);
+			bool campaignRight = CampaignRight(firstCampaign);
+			bool canEdit = ActionWorkspace.CanEdit(action) && campaignRight;
 			return new OpenRange
 			{
 				ActionId = action.ActionId,
 				FirmId = action.FirmID,
 				CampaignIds = campaigns.Select(c => c.Key).ToList(),
-				CanEdit = ActionWorkspace.CanEdit(action) && campaignRight,
+				CanEdit = canEdit,
 				CampaignRight = campaignRight,
+				CanChangePositions = canEdit && firstCampaign.CanChangePositions,
 				FirstIssueDate = first,
 				Titles = titles,
 				MassmediaOf = massmediaOf,
@@ -119,11 +128,8 @@ namespace Merlin.Classes
 		/// чужих акций (по акции — его перепроверяет фасад на свежей акции перед записью) и прав группы на
 		/// сущность — те не зависят от строки кампании, поэтому читается одна кампания и один раз, при открытии.
 		/// </summary>
-		private static bool CampaignRight(int campaignId)
-		{
-			Campaign campaign = Campaign.GetCampaignById(campaignId);
-			return campaign != null && campaign.IsActionEnabled(Constants.EntityActions.Edit, ViewType.Journal);
-		}
+		private static bool CampaignRight(Campaign campaign) =>
+			campaign != null && campaign.IsActionEnabled(Constants.EntityActions.Edit, ViewType.Journal);
 
 		/// <summary>
 		/// Свежая акция для записи; без права или с исчезнувшей отмеченной кампанией — отказ. Исчезнувшую
@@ -846,6 +852,10 @@ namespace Merlin.Classes
 
 			/// <summary>Без выпусков этого ролика — «Заменить ролики» не трогает выпуски нового ролика.</summary>
 			public SlotContent Without(int rollerId) => new SlotContent(Groups.Where(g => g.RollerId != rollerId).ToList());
+
+			/// <summary>Без выпусков, у которых позиция уже такая, — «Изменить позиционирование» их не трогает.</summary>
+			public SlotContent WithoutPosition(RollerPositions position) =>
+				new SlotContent(Groups.Where(g => !Issue.HasPosition(g.PositionId, position)).ToList());
 		}
 
 		/// <summary>Содержимое выделенных окон — RangeSlotIssues одним вызовом, как делает десктоп перед Del и Ctrl+R.</summary>
@@ -1316,6 +1326,30 @@ namespace Merlin.Classes
 					}
 				}
 				if (durationChanged)
+					action.Recalculate(false);
+			});
+			return result;
+		}
+
+		/// <summary>
+		/// «Изменить позиционирование» в выделенных окнах веера (десктоп — Ctrl+P, EditIssuesForm.ChangePositionInSelectedWindows):
+		/// IssueIUD UpdateItem на каждый выпуск отмеченных кампаний (<see cref="Issue.WritePosition(int, int, RollerPositions)"/>),
+		/// шаг с откатом к точке (UpdateItem уменьшает счётчики окна до своих проверок); отказы — в итог, остальное меняется.
+		/// Один пересчёт акции — наценки за позицию меняют цену. Done — число изменённых выпусков.
+		/// </summary>
+		public static WindowsSource.BatchResult ChangeSlotPositions(OpenRange r, SlotContent content, RollerPositions position)
+		{
+			ActionOnMassmedia action = LoadForWrite(r);
+			if (!r.CanChangePositions)
+				throw new InvalidOperationException(Tr.T(Properties.Resources.OperationNotAllowed));
+			WindowsSource.BatchResult result = new WindowsSource.BatchResult();
+			WindowsSource.RunInTransaction(() =>
+			{
+				foreach (SlotGroup group in content.Groups.OrderBy(g => g.Slot).ThenBy(g => g.RollerId).ThenBy(g => g.PositionId))
+					foreach (SlotIssue issue in group.Issues)
+						Step(result, SlotName(group.Slot) + " — " + r.Titles[issue.CampaignId] + " — " + group.RollerName, 1,
+							() => Issue.WritePosition(r.ActionId, issue.IssueId, position));
+				if (result.Done > 0)
 					action.Recalculate(false);
 			});
 			return result;

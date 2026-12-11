@@ -159,6 +159,12 @@ namespace Merlin.Classes
 			/// <summary>Спонсорская кампания — её бонусные ролики (вкладка «Спонсорство»); иначе линейная.</summary>
 			public bool IsSponsor { get; internal set; }
 
+			/// <summary>
+			/// «Изменить позиционирование» в выделенных окнах: только у линейной, при праве править размещение и праве на
+			/// одноимённый пункт кампании (<see cref="Campaign.CanChangePositions"/>).
+			/// </summary>
+			public bool CanChangePositions { get; internal set; }
+
 			/// <summary>День первого выпуска; null — выпусков нет. С этой недели открывается сетка.</summary>
 			public DateTime? FirstIssueDate { get; internal set; }
 
@@ -184,6 +190,7 @@ namespace Merlin.Classes
 				FirmId = action.FirmID,
 				CanEdit = CanEdit(action, campaign),
 				IsSponsor = campaign.CampaignType == Campaign.CampaignTypes.Sponsor,
+				CanChangePositions = campaign.CampaignType == Campaign.CampaignTypes.Simple && CanEdit(action, campaign) && campaign.CanChangePositions,
 				FirstIssueDate = campaign.StartDate == DateTime.MinValue ? (DateTime?)null : campaign.StartDate.Date,
 			};
 		}
@@ -886,6 +893,10 @@ namespace Merlin.Classes
 			}
 
 			public CampaignIssues Without(int rollerId) => new CampaignIssues(Rows.Where(r => RollerIdOf(r) != rollerId).ToList());
+
+			/// <summary>Без выпусков, у которых позиция уже такая, — «Изменить позиционирование» их не трогает.</summary>
+			public CampaignIssues WithoutPosition(RollerPositions position) =>
+				new CampaignIssues(Rows.Where(r => !Issue.HasPosition(IntOrZero(r[Issue.ParamNames.PositionId]), position)).ToList());
 		}
 
 		public static CampaignIssues IssuesInWindows(OpenCampaign c, IEnumerable<PlacementCell> cells)
@@ -973,6 +984,32 @@ namespace Merlin.Classes
 						campaign.RecalculateAction(false);
 				}
 				if (durationChanged && !perStep)
+					campaign.RecalculateAction(false);
+			});
+			return result;
+		}
+
+		/// <summary>Пункты «Изменить позиционирование» — «Сделать первым» … «Убрать порядок», как в десктопе.</summary>
+		public static IReadOnlyList<KeyValuePair<RollerPositions, string>> PositionCommands() => Issue.PositionCommands();
+
+		/// <summary>
+		/// «Изменить позиционирование» в выделенных окнах (десктоп — Ctrl+P, CampaignForm.ChangePositionInSelectedWindows):
+		/// IssueIUD UpdateItem на выпуск (<see cref="Issue.WritePosition(int, int, RollerPositions)"/>), одна транзакция и один
+		/// пересчёт акции — наценки за позицию меняют цену. UpdateItem уменьшает счётчики окна до своих проверок, поэтому
+		/// выпуск — шаг с точкой сохранения (RangeSource.Step): отказ откатывает только его. Только линейная кампания.
+		/// </summary>
+		public static BatchResult ChangePositions(OpenCampaign c, CampaignIssues issues, RollerPositions position)
+		{
+			Campaign campaign = LoadForWrite(c);
+			if (campaign.CampaignType != Campaign.CampaignTypes.Simple || !campaign.CanChangePositions)
+				throw new InvalidOperationException(Tr.T(Properties.Resources.OperationNotAllowed));
+			BatchResult result = new BatchResult();
+			RunInTransaction(() =>
+			{
+				foreach (DataRow row in InLockOrder(issues.Rows))
+					RangeSource.Step(result, IssueName(row), 1,
+						() => Issue.WritePosition(c.ActionId, Convert.ToInt32(row[Issue.ParamNames.IssueId]), position));
+				if (result.Done > 0)
 					campaign.RecalculateAction(false);
 			});
 			return result;

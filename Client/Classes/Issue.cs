@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using FogSoft.WinForm;
 using FogSoft.WinForm.Classes;
 using FogSoft.WinForm.DataAccess;
@@ -143,6 +144,70 @@ namespace Merlin.Classes
                 default:
                     return Tr.T("Не опеределен");
             }
+        }
+
+        /// <summary>
+        /// «Изменить позиционирование» в выделенных окнах сетки (десктоп и веб): пункты и подписи — как у одиночных
+        /// «Сделать первым» … «Убрать порядок» выпуска (iEntityAction SetFirst…SetUnknow).
+        /// </summary>
+        public static IReadOnlyList<KeyValuePair<RollerPositions, string>> PositionCommands() => new List<KeyValuePair<RollerPositions, string>>
+        {
+            new KeyValuePair<RollerPositions, string>(RollerPositions.First, Tr.T("Сделать первым")),
+            new KeyValuePair<RollerPositions, string>(RollerPositions.Second, Tr.T("Сделать вторым")),
+            new KeyValuePair<RollerPositions, string>(RollerPositions.Last, Tr.T("Сделать последним")),
+            new KeyValuePair<RollerPositions, string>(RollerPositions.Undefined, Tr.T("Убрать порядок")),
+        };
+
+        /// <summary>
+        /// Позиция выпуска уже <paramref name="position"/> — менять нечего. Позиция «до переноса» считается той же, как у
+        /// одиночных «Сделать первым» … (IsActionEnabled выше гасит их по тому же правилу).
+        /// </summary>
+        public static bool HasPosition(int current, RollerPositions position)
+        {
+            switch (position)
+            {
+                case RollerPositions.First:
+                    return current == (int)RollerPositions.First || current == (int)RollerPositions.FirstTransferred;
+                case RollerPositions.Second:
+                    return current == (int)RollerPositions.Second || current == (int)RollerPositions.SecondTransferred;
+                case RollerPositions.Last:
+                    return current == (int)RollerPositions.Last || current == (int)RollerPositions.LastTransferred;
+                default:
+                    return current == (int)position;
+            }
+        }
+
+        private const string PositionErrorForTheSameAction = "PositionErrorForTheSameAction";
+
+        /// <summary>
+        /// Позиция выпуска ролика (IssueIUD UpdateItem) по свежей строке <see cref="LoadRow"/>; причина отказа или null. Отказы
+        /// процедуры (прошлое, дедлайн, запрет позиции у типов 4/5…) приходят исключением. Две проверки, которых у UpdateItem
+        /// нет: окно выхода без тарифа и та же позиция у другого выпуска этой акции в окне (условие AddItem). Общая для
+        /// «Изменить позиционирование» веба (CampaignPositionChange) и смены позиции в выделенных окнах (десктоп и веб).
+        /// UpdateItem уменьшает счётчики окна до своих проверок: в общей транзакции звать только шагом с точкой сохранения.
+        /// </summary>
+        internal static string WritePosition(int actionId, DataRow row, int position)
+        {
+            // IssueIUD берёт наценки через INNER JOIN Tariff окна выхода: у окна без тарифа цена выпуска стала бы 0.
+            if (row[Tariff.ParamNames.TariffId] == DBNull.Value)
+                return Tr.T("У окна выхода нет тарифа: позиция не меняется, иначе цена выпуска станет нулевой.");
+            int issueId = Convert.ToInt32(row[ParamNames.IssueId]);
+            int windowId = Convert.ToInt32(row[ActualWindowIdParam]);
+            if (position != 0 && TariffWindowWithRollerIssues.LoadIssues(true, windowId).Rows.Cast<DataRow>().Any(r =>
+                    Convert.ToInt32(r[ParamNames.IssueId]) != issueId
+                    && Convert.ToInt32(r[Action.ParamNames.ActionId]) == actionId
+                    && Convert.ToInt32(r[ParamNames.PositionId]) == position))
+                return MessageAccessor.GetMessage(PositionErrorForTheSameAction) ?? PositionErrorForTheSameAction;
+
+            ((Issue)EntityManager.GetEntity((int)Entities.Issue).CreateObject(row)).SetPosition((RollerPositions)position);
+            return null;
+        }
+
+        /// <summary>То же по номеру выпуска: строка читается заново; выпуска нет — отказ.</summary>
+        internal static string WritePosition(int actionId, int issueId, RollerPositions position)
+        {
+            DataRow row = LoadRow(issueId);
+            return row == null ? Tr.T("Выпуска уже нет.") : WritePosition(actionId, row, (int)position);
         }
     }
 }

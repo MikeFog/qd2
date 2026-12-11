@@ -451,6 +451,7 @@
     <EmbeddedResource Include="Icons\bank.png" />
     <EmbeddedResource Include="Icons\about.png" />
     <EmbeddedResource Include="Icons\substitution.png" />
+    <EmbeddedResource Include="Icons\position.png" />
     <EmbeddedResource Include="Icons\build.png" />
     <EmbeddedResource Include="Icons\delete2.png" />
     <EmbeddedResource Include="Icons\backward.png" />

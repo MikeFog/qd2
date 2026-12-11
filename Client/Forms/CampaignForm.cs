@@ -22,6 +22,7 @@ namespace Merlin.Forms
 		protected TariffGrid _tariffGrid;
 		private bool changeFlag;
 		private bool _selectionActionsEnabled;
+		protected ToolStripDropDownButton tbbChangePosition;
 		private IssueTemplate _template;
 		private List<PresentationObject> _lastTemplateAddedIssues;
 		private RollerIssue _draggingIssue;
@@ -46,7 +47,41 @@ namespace Merlin.Forms
 			tbbReplaceRoller.Image = Globals.GetIcon("substitution.png");
 			Icon = Globals.MdiParent.Icon;
 			toolStripButtonGrantor.Visible = false;
+			AddChangePositionButton();
         }
+
+		/// <summary>
+		/// «Изменить позиционирование» выделенных окон — список «Сделать первым» … «Убрать порядок» (подписи одиночных
+		/// команд выпуска, Issue.PositionCommands) сразу за «Заменить ролики»; Ctrl+P открывает этот же список. Создаётся
+		/// кодом, как кнопки веера (EditIssuesForm.AddRollerMismatchButtons); видимость — ProcessToolbar.
+		/// </summary>
+		private void AddChangePositionButton()
+		{
+			tbbChangePosition = new ToolStripDropDownButton("Изменить позиционирование")
+			{
+				// Значком, как соседи по кластеру веера (тулбар значками — пожелание Миши 19.09.2026); название — в подсказке.
+				DisplayStyle = ToolStripItemDisplayStyle.Image,
+				Image = Globals.GetIcon("position.png"),
+				ToolTipText = "Изменить позиционирование выпусков в выделенных окнах (Ctrl+P)",
+				Visible = false
+			};
+			foreach (KeyValuePair<RollerPositions, string> command in Issue.PositionCommands())
+				tbbChangePosition.DropDownItems.Add(new ToolStripMenuItem(command.Value) { Tag = command.Key });
+			tbbChangePosition.DropDownItemClicked += (s, e) =>
+			{
+				try
+				{
+					// Список закрывается после щелчка — вопросы и чек-лист не должны всплывать поверх него.
+					tbbChangePosition.HideDropDown();
+					ChangePositionInSelectedWindows((RollerPositions)e.ClickedItem.Tag, e.ClickedItem.Text);
+				}
+				catch (Exception ex)
+				{
+					ErrorManager.PublishError(ex);
+				}
+			};
+			tsCampaign.Items.Insert(tsCampaign.Items.IndexOf(tbbReplaceRoller) + 1, tbbChangePosition);
+		}
 
 		internal CampaignForm(Campaign campaign, TariffGrid tariffGrid)	: this()
 		{
@@ -138,6 +173,12 @@ namespace Merlin.Forms
                 return _campaign != null && (_campaign.CampaignType == Campaign.CampaignTypes.Simple 
 					|| (_campaign.CampaignType == Campaign.CampaignTypes.Sponsor && _tariffGrid is RollerIssuesGrid3)) ; 
 			}
+		}
+
+		/// <summary>Линейная кампания — без бонусных роликов спонсорской, которые идут в той же форме (IsSimplelCampaign).</summary>
+		private bool IsLinearCampaign
+		{
+			get { return _campaign != null && _campaign.CampaignType == Campaign.CampaignTypes.Simple; }
 		}
 
 		private bool IsSponsorCampaign
@@ -245,6 +286,8 @@ namespace Merlin.Forms
             tbMarkPrimeWindows.Visible = btnShowDisabled.Visible = btnShowMarked.Visible = IsSimplelCampaign;
             btnShowRollerNumbers.Visible = IsSimplelCampaign || IsRangeCampaign;
             tbbReplaceRoller.Visible = IsSimplelCampaign;
+            // У бонусных роликов спонсорской (та же форма) смены позиции по окнам нет: позиция меняет расход бонуса.
+            tbbChangePosition.Visible = IsLinearCampaign;
             tsbMuteRoller.Enabled = IsSimplelCampaign;
 			tsbMuteRoller.Visible = tbbPosition.Visible = tbbPlay.Visible = tsbStop.Visible = toolStripSeparator3.Visible = !(_tariffGrid is ProgramIssuesGrid2);
             tbbAdvertType.Visible = !(_tariffGrid is ProgramIssuesGrid2) && !(_tariffGrid is PackModuleGrid);
@@ -939,6 +982,11 @@ namespace Merlin.Forms
 					if (!_selectionActionsEnabled || !e.Control)
 						return;
 					break;
+				case Keys.P:
+					// Ctrl+P — список «Изменить позиционирование»; там, где кнопки нет (бонусные ролики), клавиша не работает.
+					if (!_selectionActionsEnabled || !e.Control || !tbbChangePosition.Available || !tbbChangePosition.Enabled || !tsCampaign.Enabled)
+						return;
+					break;
 				default:
 					return;
 			}
@@ -953,6 +1001,7 @@ namespace Merlin.Forms
 					case Keys.Delete: DeleteIssuesInSelectedWindows(); break;
 					case Keys.Insert: AddIssuesInSelectedWindows(); break;
 					case Keys.R: ReplaceRollerInSelectedWindows(); break;
+					case Keys.P: tbbChangePosition.ShowDropDown(); break;
 					case Keys.PageUp: _tariffGrid.GoToPreviousPeriod(); break;
 					case Keys.PageDown: _tariffGrid.GoToNextPeriod(); break;
 				}
@@ -1276,6 +1325,101 @@ namespace Merlin.Forms
 				SmartGrid.ShowDeleteErrors(issueErrors, "Ошибки массовой замены роликов");
 			else if (unsubstituted == null || unsubstituted.Rows.Count == 0)
 				UserMessage.ShowInformation(string.Format("Заменено роликов: {0}.", processedCount));
+		}
+
+		/// <summary>
+		/// «Изменить позиционирование» выделенных окон (Ctrl+P / кнопка) — простая линейная кампания; веер — override в
+		/// EditIssuesForm. Выпуски кампании в окнах — как у Del и Ctrl+R, без тех, у кого позиция уже такая; несколько
+		/// роликов — чек-лист вместо вопроса. Запись — IssueIUD UpdateItem на выпуск (Issue.WritePosition, та же, что у
+		/// «Изменить позиционирование» в вебе), каждый выпуск — своя транзакция, отказы копятся. Наценки за позицию меняют
+		/// цену выпуска — акция пересчитывается один раз в конце. Права — как у пункта «Изменить позиционирование» в дереве.
+		/// </summary>
+		/// <param name="command">Подпись выбранного пункта списка — для вопросов.</param>
+		protected virtual void ChangePositionInSelectedWindows(RollerPositions position, string command)
+		{
+			if (!IsLinearCampaign)
+				return;
+
+			IList<ITariffWindow> windows = _tariffGrid.GetSelectedTariffWindows();
+			if (windows.Count == 0)
+				return;
+
+			Entity issueEntity = _tariffGrid.IssueEntity;
+			if (issueEntity == null || issueEntity.Id != (int)Entities.Issue)
+			{
+				UserMessage.ShowInformation("Массовое изменение позиционирования поддерживается только для простых кампаний без модулей.");
+				return;
+			}
+
+			if (!_campaign.CanChangePositions)
+			{
+				UserMessage.ShowExclamation(Properties.Resources.OperationNotAllowed);
+				return;
+			}
+
+			List<DataRow> issueRows = LoadCurrentCampaignIssueRows(windows, issueEntity);
+			issueRows.RemoveAll(row => Issue.HasPosition(ParseHelper.GetInt32FromObject(row[Issue.ParamNames.PositionId], 0), position));
+			if (issueRows.Count == 0)
+			{
+				UserMessage.ShowInformation("В выделенных окнах нечего менять.");
+				return;
+			}
+
+			List<int> rollerIds = new List<int>(new HashSet<int>(issueRows.ConvertAll(GetRollerId)));
+			if (rollerIds.Count > 1)
+			{
+				List<int> chosenIds = SelectRollers(rollerIds,
+					string.Format("Каким роликам изменить позиционирование в выделенных окнах («{0}»)?", command));
+				if (chosenIds == null)
+					return;
+				issueRows.RemoveAll(row => !chosenIds.Contains(GetRollerId(row)));
+			}
+			else if (UserMessage.ShowQuestion(string.Format(
+					"Изменить позиционирование в выделенных окнах («{0}»)? ({1} шт.)", command, issueRows.Count)) != DialogResult.Yes)
+				return;
+
+			int actionId = _campaign.Action.ActionId;
+			int changedCount = 0;
+			DataTable issueErrors = SmartGrid.CreateDeleteErrorsTable();
+			int errorRowNumber = 1;
+			try
+			{
+				Cursor = Cursors.WaitCursor;
+				foreach (DataRow row in issueRows)
+				{
+					string issueName = string.Format("{0:dd.MM.yyyy HH:mm} — {1}",
+						row[Issue.ParamNames.IssueDate], row[Constants.Parameters.Name]);
+					try
+					{
+						string refusal = Issue.WritePosition(actionId, Convert.ToInt32(row[Issue.ParamNames.IssueId]), position);
+						if (refusal == null)
+							changedCount++;
+						else
+							SmartGrid.AddDeleteError(issueErrors, errorRowNumber++, issueName, refusal);
+					}
+					catch (Exception ex)
+					{
+						SmartGrid.AddDeleteError(issueErrors, errorRowNumber++, issueName, ErrorManager.GetErrorMessage(ex));
+					}
+				}
+			}
+			finally
+			{
+				Cursor = Cursors.Default;
+			}
+
+			if (changedCount > 0)
+			{
+				_campaign.RecalculateAction();
+				RefreshGrid();
+				ShowWindowIssues(_tariffGrid.CurrentTariffWindow);
+				CampaignStatusChanged();
+			}
+
+			if (issueErrors.Rows.Count > 0)
+				SmartGrid.ShowDeleteErrors(issueErrors, "Ошибки изменения позиционирования");
+			else
+				UserMessage.ShowInformation(string.Format("Изменено выпусков: {0}.", changedCount));
 		}
 
 		/// <summary>

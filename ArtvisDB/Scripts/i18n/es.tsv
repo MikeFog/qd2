@@ -2397,3 +2397,8 @@ action	Эфирные справки	Certificados de emisión
 code	У кампаний акции нет выходов — справки печатать не за что.	Las pautas de la campaña no tienen emisiones: no hay nada que certificar.
 code	Архив готов, справок в нём: {0}. Выберите, куда сохранить архив.	El archivo comprimido está listo, certificados incluidos: {0}. Elija dónde guardarlo.
 code	{0} к акции {1} для {2}	{0} de la campaña {1} para {2}
+code	Изменить позиционирование выпусков в выделенных окнах	Modificar el posicionamiento de las emisiones en las ventanas seleccionadas
+code	Нет права «Изменить позиционирование» у рекламной кампании.	No tiene el permiso «Modificar posicionamiento» para la pauta.
+code	В выделенных окнах нечего менять.	En las ventanas seleccionadas no hay nada que modificar.
+code	Каким роликам изменить позиционирование в выделенных окнах («{0}»)?	¿A qué spots modificar el posicionamiento en las ventanas seleccionadas («{0}»)?
+code	Изменить позиционирование в выделенных окнах («{0}»)? ({1} шт.)	¿Modificar el posicionamiento en las ventanas seleccionadas («{0}»)? ({1} uds.)

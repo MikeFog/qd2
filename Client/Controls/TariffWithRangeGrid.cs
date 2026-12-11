@@ -436,6 +436,7 @@ namespace Merlin.Controls
 		public class SlotIssueRow
 		{
 			public DateTime WindowDate;
+			public int IssueId;
 			public int CampaignId;
 			public int RollerId;
 			public string RollerName;
@@ -466,6 +467,7 @@ namespace Merlin.Controls
 				result.Add(new SlotIssueRow
 				{
 					WindowDate = ParseHelper.GetDateTimeFromObject(row["requestedIssueDate"], DateTime.MinValue),
+					IssueId = ParseHelper.GetInt32FromObject(row[Issue.ParamNames.IssueId], 0),
 					CampaignId = ParseHelper.GetInt32FromObject(row[Campaign.ParamNames.CampaignId], 0),
 					RollerId = ParseHelper.GetInt32FromObject(row[Roller.ParamNames.RollerId], 0),
 					RollerName = StringUtil.GetStringOrEmpty(row["rollerName"]),

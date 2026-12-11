@@ -248,6 +248,7 @@ namespace Merlin.Forms.CreateActionMaster
 			tsbMuteRoller.Enabled = true;
 			tbMarkPrimeWindows.Visible = true;
 			tbbReplaceRoller.Visible = true;
+			tbbChangePosition.Visible = true;
         }
 
         protected override void ShowWindowIssues(ITariffWindow tariffWindow)
@@ -784,11 +785,111 @@ namespace Merlin.Forms.CreateActionMaster
         }
 
         /// <summary>
+        /// «Изменить позиционирование» выделенных окон (Ctrl+P / кнопка) в веере: выпуски отмеченных кампаний в окнах, включая
+        /// частичные «красные» (RangeSlotIssues одним вызовом, как Ctrl+R), без тех, у кого позиция уже такая; несколько
+        /// роликов — чек-лист вместо вопроса. Запись — IssueIUD UpdateItem на выпуск (Issue.WritePosition), отказы копятся,
+        /// один пересчёт акции в конце, «Добавленные выпуски» пересобираются из базы (в них есть позиция). Права — как у
+        /// «Изменить позиционирование» кампании; права группы и правило чужих акций у линейных кампаний одной акции одни,
+        /// поэтому проверяется одна кампания.
+        /// </summary>
+        protected override void ChangePositionInSelectedWindows(RollerPositions position, string command)
+        {
+            TariffWithRangeGrid rangeGrid = _tariffGrid as TariffWithRangeGrid;
+            if (rangeGrid == null)
+                return;
+
+            IList<ITariffWindow> windows = _tariffGrid.GetSelectedTariffWindows();
+            if (windows.Count == 0)
+                return;
+
+            List<TariffWithRangeGrid.SlotIssueRow> slotRows = rangeGrid.GetSlotIssueRows(windows.Select(w => w.WindowDate).ToList())
+                .Where(row => !Issue.HasPosition(row.PositionId, position))
+                .ToList();
+            if (slotRows.Count == 0)
+            {
+                UserMessage.ShowInformation("В выделенных окнах нечего менять.");
+                return;
+            }
+
+            Campaign anyCampaign = Campaign.GetCampaignById(slotRows[0].CampaignId);
+            if (anyCampaign == null || !anyCampaign.CanChangePositions)
+            {
+                UserMessage.ShowExclamation(Properties.Resources.OperationNotAllowed);
+                return;
+            }
+
+            List<int> rollerIds = slotRows.Select(row => row.RollerId).Distinct().ToList();
+            if (rollerIds.Count > 1)
+            {
+                List<int> chosenIds = SelectRollers(rollerIds,
+                    string.Format("Каким роликам изменить позиционирование в выделенных окнах («{0}»)?", command));
+                if (chosenIds == null)
+                    return;
+                slotRows.RemoveAll(row => !chosenIds.Contains(row.RollerId));
+            }
+            else if (UserMessage.ShowQuestion(string.Format(
+                    "Изменить позиционирование в выделенных окнах («{0}»)? ({1} шт.)", command, slotRows.Count)) != DialogResult.Yes)
+                return;
+
+            Dictionary<int, string> massmediaNames = new Dictionary<int, string>();
+            int changedCount = 0;
+            System.Data.DataTable issueErrors = FogSoft.WinForm.Controls.SmartGrid.CreateDeleteErrorsTable();
+            int errorRowNumber = 1;
+            try
+            {
+                Cursor = Cursors.WaitCursor;
+                foreach (TariffWithRangeGrid.SlotIssueRow row in slotRows)
+                {
+                    string refusal;
+                    try
+                    {
+                        refusal = Issue.WritePosition(_action.ActionId, row.IssueId, position);
+                        if (refusal == null)
+                        {
+                            changedCount++;
+                            continue;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        refusal = ErrorManager.GetErrorMessage(ex);
+                    }
+
+                    if (!massmediaNames.TryGetValue(row.CampaignId, out string massmediaName))
+                    {
+                        Campaign campaign = Campaign.GetCampaignById(row.CampaignId);
+                        massmediaName = campaign == null ? "" : Convert.ToString(campaign[Campaign.ParamNames.MassmediaName]);
+                        massmediaNames[row.CampaignId] = massmediaName;
+                    }
+                    FogSoft.WinForm.Controls.SmartGrid.AddDeleteError(issueErrors, errorRowNumber++,
+                        string.Format("{0:dd.MM.yyyy HH:mm} — {1} — {2}", row.WindowDate, massmediaName, row.RollerName), refusal);
+                }
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+
+            if (changedCount > 0)
+            {
+                // Позиция у уже отрисованных ячеек (AddedIssues) поменялась — пересобираем из базы, как после замены роликов.
+                rangeGrid.RebuildAddedIssues();
+                _action.Recalculate();
+                rangeGrid.RefreshGrid();
+            }
+
+            if (issueErrors.Rows.Count > 0)
+                FogSoft.WinForm.Controls.SmartGrid.ShowDeleteErrors(issueErrors, "Ошибки изменения позиционирования");
+            else
+                UserMessage.ShowInformation(string.Format("Изменено выпусков: {0}.", changedCount));
+        }
+
+        /// <summary>
         /// «Добавить до полного пересечения» и «Удалить дубли» создаются здесь, а не в дизайнере
         /// базовой формы, — они есть только в веере; тулбар приватный у CampaignForm — берём его
         /// через соседнюю кнопку. Заодно раскладывает тулбар на два кластера, разделённых одинарной
-        /// чертой: три шаблона и четыре действия над выделенными окнами
-        /// («Заменить ролики», «Добавить до полного пересечения», «Удалить дубли», «Отменить»).
+        /// чертой: три шаблона и пять действий над выделенными окнами («Заменить ролики», «Изменить
+        /// позиционирование», «Добавить до полного пересечения», «Удалить дубли», «Отменить»).
         /// «Отменить» в базовой форме стоит сразу за шаблонами (там она относится к ним же) —
         /// здесь переносится в кластер действий, обычная кампания остаётся как была.
         /// </summary>
@@ -811,6 +912,7 @@ namespace Merlin.Forms.CreateActionMaster
             _tbbDeleteDuplicates.Click += (s, e) => RunToolbarAction(DeleteDuplicatesInSelectedWindows);
 
             ToolStrip toolbar = tbbReplaceRoller.Owner;
+            // «Изменить позиционирование» база уже поставила сразу за «Заменить ролики» — кластер продолжается за ней.
 
             // Слева от шаблонов черта уже есть (toolStripSeparator3), справа от кластера —
             // тоже (toolStripSeparator2); не хватает только черты между шаблонами и кластером.
@@ -819,7 +921,7 @@ namespace Merlin.Forms.CreateActionMaster
             tbbTemplateUndo.DisplayStyle = ToolStripItemDisplayStyle.Image;
             tbbTemplateUndo.Image = Globals.GetIcon("backward.png");
             toolbar.Items.Remove(tbbTemplateUndo);
-            int index = toolbar.Items.IndexOf(tbbReplaceRoller);
+            int index = toolbar.Items.IndexOf(tbbChangePosition);
             toolbar.Items.Insert(index + 1, _tbbFillToIntersection);
             toolbar.Items.Insert(index + 2, _tbbDeleteDuplicates);
             toolbar.Items.Insert(index + 3, tbbTemplateUndo);

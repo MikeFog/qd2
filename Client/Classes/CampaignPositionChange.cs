@@ -35,7 +35,6 @@ namespace Merlin.Classes
 		public const string CurrentPositionField = "lookupCurrentPosition";
 		public const string FuturePositionField = "lookupFuturePosition";
 		public const string DaysField = "days";
-		private const string PositionErrorForTheSameAction = "PositionErrorForTheSameAction";
 
 		private readonly Campaign campaign;
 		private readonly object objectId;
@@ -257,29 +256,10 @@ namespace Merlin.Classes
 				}
 				// Порядок блокировок — по окну выхода, как у пачек вкладки «Рекламные окна».
 				foreach (KeyValuePair<Planned, DataRow> x in rows.OrderBy(x => Convert.ToInt32(x.Value[Issue.ActualWindowIdParam])))
-					if (RangeSource.Step(work, x.Key.Name, 1, () => WriteIssue(actionId, x.Value, position)) && perStep)
+					if (RangeSource.Step(work, x.Key.Name, 1, () => Issue.WritePosition(actionId, x.Value, position)) && perStep)
 						action.Recalculate(false);
 			});
 			return work;
-		}
-
-		/// <summary>Позиция выпуска ролика; причина отказа или null.</summary>
-		private static string WriteIssue(int actionId, DataRow row, int position)
-		{
-			// IssueIUD берёт наценки через INNER JOIN Tariff окна выхода: у окна без тарифа цена выпуска стала бы 0.
-			if (row[Tariff.ParamNames.TariffId] == DBNull.Value)
-				return Tr.T("У окна выхода нет тарифа: позиция не меняется, иначе цена выпуска станет нулевой.");
-			int issueId = Convert.ToInt32(row[Issue.ParamNames.IssueId]);
-			int windowId = Convert.ToInt32(row[Issue.ActualWindowIdParam]);
-			// Условие PositionErrorForTheSameAction у AddItem; UpdateItem его не проверяет.
-			if (position != 0 && TariffWindowWithRollerIssues.LoadIssues(true, windowId).Rows.Cast<DataRow>().Any(r =>
-					Convert.ToInt32(r[Issue.ParamNames.IssueId]) != issueId
-					&& Convert.ToInt32(r[Action.ParamNames.ActionId]) == actionId
-					&& Convert.ToInt32(r[Issue.ParamNames.PositionId]) == position))
-				return MessageAccessor.GetMessage(PositionErrorForTheSameAction) ?? PositionErrorForTheSameAction;
-
-			((Issue)EntityManager.GetEntity((int)Entities.Issue).CreateObject(row)).SetPosition((RollerPositions)position);
-			return null;
 		}
 	}
 }
