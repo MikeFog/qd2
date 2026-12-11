@@ -431,6 +431,8 @@ public sealed partial class ObjectActions
 			[Merlin.Classes.Action.ActionNames.Restore] = (s, t) => s.RestoreAction((Merlin.Classes.ActionOnMassmedia)t),
 			[Merlin.Classes.Action.ActionNames.ChangePaymentTypeMass] = (s, t) => s.ChangePaymentTypeMass((Merlin.Classes.ActionOnMassmedia)t),
 			[Merlin.Classes.Action.ActionNames.ChangeAgencyMass] = (s, t) => s.ChangeAgencyMass((Merlin.Classes.ActionOnMassmedia)t),
+			// «Эфирные справки» по всем кампаниям акции, один zip-архив (ObjectActions.Documents.cs).
+			[Merlin.Classes.Action.ActionNames.PrintOnAirInquireMass] = (s, t) => s.PrintOnAirInquireMass((Merlin.Classes.ActionOnMassmedia)t),
 			[Merlin.Classes.Action.ActionNames.Activate] = (s, t) => s.ActivateAction((Merlin.Classes.ActionOnMassmedia)t, isTest: false),
 			[Merlin.Classes.Action.ActionNames.ActivateTest] = (s, t) => s.ActivateAction((Merlin.Classes.ActionOnMassmedia)t, isTest: true),
 		},

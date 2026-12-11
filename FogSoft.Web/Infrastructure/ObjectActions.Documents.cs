@@ -1,4 +1,5 @@
 using System.Data;
+using System.IO.Compression;
 using FogSoft.Web.Components;
 using FogSoft.WinForm.Classes;
 using Merlin.Classes;
@@ -231,6 +232,121 @@ public sealed partial class ObjectActions
 			error = BuildDocuments(agencyName, files, jobs);
 		});
 		return await ShowDocumentsOrError(caption, files, error);
+	}
+
+	/// <summary>
+	/// «Эфирные справки» акции: месяцы (объединение месяцев кампаний) и «Включать цену» — одним окном, затем справка каждой
+	/// кампании, у которой одиночная «Эфирная справка» доступна, — как одиночная (шаблон и подпись по её агентству и станции,
+	/// у пакетной — по каждой станции) за отмеченные месяцы, в которых у неё есть выходы. Все файлы — одним zip-архивом.
+	/// </summary>
+	private async Task<ActionEffect> PrintOnAirInquireMass(ActionOnMassmedia action)
+	{
+		string caption = Tr.T("Эфирные справки");
+		if (await _saver.UnsupportedReasonAsync() is { } unsupported)
+		{
+			await ShowInfo(caption, unsupported);
+			return ActionEffect.None;
+		}
+
+		IList<ActionOnMassmedia.OnAirInquireCampaign>? campaigns = null;
+		var massmedias = new Dictionary<PresentationObject, IList<Massmedia>>();
+		await _busy.RunAsync(() =>
+		{
+			campaigns = action.OnAirInquireCampaigns();
+			foreach (ActionOnMassmedia.OnAirInquireCampaign campaign in campaigns)
+				massmedias[campaign.Campaign] = ClientDocuments.OnAirMassmedias(campaign.Campaign);
+		});
+		if (campaigns!.Count == 0)
+		{
+			await ShowInfo(caption, Tr.T("У кампаний акции нет выходов — справки печатать не за что."));
+			return ActionEffect.None;
+		}
+
+		var model = new OnAirInquireForm.Model
+		{
+			Months = ActionOnMassmedia.OnAirInquireMonths(campaigns).Select(m => new DocumentBillForm.MonthItem { Date = m }).ToList(),
+		};
+		while (true)
+		{
+			DialogOutcome outcome = await _dialogs.ShowAsync(caption, builder =>
+			{
+				builder.OpenComponent<OnAirInquireForm>(0);
+				builder.AddComponentParameter(1, nameof(OnAirInquireForm.Value), model);
+				builder.CloseComponent();
+			}, okText: Tr.T("Сформировать"));
+			if (outcome != DialogOutcome.Ok)
+				return ActionEffect.None;
+			model.Message = model.Months.Any(m => m.Checked) ? null : Tr.T("Отметьте хотя бы один месяц.");
+			if (model.Message == null)
+				break;
+		}
+
+		var picked = model.Months.Where(m => m.Checked).Select(m => m.Date).ToHashSet();
+		var built = new List<(DocumentFile Document, string Kind)>();
+		string? error = null;
+		await _busy.RunAsync(() =>
+		{
+			foreach (ActionOnMassmedia.OnAirInquireCampaign campaign in campaigns!)
+			{
+				Agency agency = ClientDocuments.CampaignAgency(campaign.Campaign);
+				var jobs = from month in campaign.Months.Where(picked.Contains)
+						   from massmedia in massmedias[campaign.Campaign]
+						   select (Func<ExportFile>)(() => ClientDocuments.OnAirInquireFile(campaign.Campaign, massmedia, month,
+							   model.WithPrice, model.WithSignature));
+				var documents = new List<DocumentFile>();
+				error = BuildDocuments(agency.Name, documents, jobs);
+				if (error != null)
+					return;
+				built.AddRange(documents.Select(d => (d, Tr.T(campaign.KindName))));
+			}
+		});
+		if (error != null)
+		{
+			await ShowInfo(caption, error);
+			return ActionEffect.None;
+		}
+		// Одноимённые справки — две кампании акции на одной станции: в имя добавляется вид кампании, а если и он один —
+		// вид и агентство (UniqueNames, дальше номер).
+		HashSet<string> kindIsEnough = built.GroupBy(b => b.Document.File.Name, StringComparer.CurrentCultureIgnoreCase)
+			.Where(g => g.Select(b => b.Kind).Distinct().Count() == g.Count()).Select(g => g.Key)
+			.ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+		var files = built.Select(b => b.Document with
+		{
+			Agency = kindIsEnough.Contains(b.Document.File.Name) ? b.Kind : b.Kind + ", " + b.Document.Agency
+		}).ToList();
+		if (files.Count == 0)
+		{
+			await ShowInfo(caption, Tr.T("У кампаний акции нет выходов — справки печатать не за что."));
+			return ActionEffect.None;
+		}
+
+		ExportFile archive = new()
+		{
+			Name = Path.GetInvalidFileNameChars().Aggregate(
+				Tr.Format("{0} к акции {1} для {2}", caption, action.ActionId, action.FirmName), (name, c) => name.Replace(c, '_')) + ".zip",
+			Content = Zip(UniqueNames(files)),
+		};
+		Func<Task<bool>> askToSave = async () => await _dialogs.ShowAsync(caption,
+			b => b.AddContent(0, Tr.Format("Архив готов, справок в нём: {0}. Выберите, куда сохранить архив.", files.Count)),
+			okText: Tr.T("Сохранить…")) == DialogOutcome.Ok;
+		// Окно «Сохранить как» браузер открывает только сразу после щелчка, а справки строятся долго — место выбирается
+		// по щелчку в этом окне.
+		if (await askToSave())
+			await _saver.SaveAsAsync(archive, askToSave);
+		return ActionEffect.None;
+	}
+
+	/// <summary>Zip-архив из готовых файлов; имена в архиве — UTF-8.</summary>
+	private static byte[] Zip(IEnumerable<ExportFile> files)
+	{
+		using var stream = new MemoryStream();
+		using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+			foreach (ExportFile file in files)
+			{
+				using Stream entry = zip.CreateEntry(file.Name, CompressionLevel.Optimal).Open();
+				entry.Write(file.Content);
+			}
+		return stream.ToArray();
 	}
 
 	/// <summary>Строит документы; ошибка шаблона агентства — текст для пользователя, иначе null.</summary>

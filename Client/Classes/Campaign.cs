@@ -647,6 +647,24 @@ namespace Merlin.Classes
 			return DataAccessor.LoadDataSet("OnAirInquireReport", procParameters);
 		}
 
+		/// <summary>Месяцы, в которых у кампании есть выходы, — месяцы эфирной справки (<c>sl_Months</c>), по порядку.</summary>
+		internal IList<DateTime> OnAirInquireMonths()
+		{
+			Dictionary<string, object> procParameters = new Dictionary<string, object>(StringComparer.CurrentCultureIgnoreCase)
+			{
+				[ParamNames.CampaignId] = CampaignId
+			};
+			List<DateTime> months = new List<DateTime>();
+			foreach (DataRow row in DataAccessor.LoadDataSet("sl_Months", procParameters).Tables[0].Rows)
+			{
+				int month = ParseHelper.ParseToInt32(row["MonthDate"].ToString(), -1);
+				int year = ParseHelper.ParseToInt32(row["MonthYear"].ToString(), -1);
+				if (month > 0 && year > 0)
+					months.Add(new DateTime(year, month, 1));
+			}
+			return months;
+		}
+
 		// Виртуальная заглушка PrintOnAirInquire(Form) переехала в Campaign.WinForms.cs.
 
         internal bool IsChangePossible

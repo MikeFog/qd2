@@ -52,6 +52,7 @@ namespace Merlin.Classes
             public const string ChangeCreator = "ChangeCreator";
             public const string ChangePaymentTypeMass = "ChangePaymentTypeMass";
             public const string ChangeAgencyMass = "ChangeAgencyMass";
+            public const string PrintOnAirInquireMass = "PrintOnAirInquireMass";
             public const string ChangeOwner = "ChangeOwner";
             public const string ImportCampaign = "ImportCampaignMediaPlus";
 

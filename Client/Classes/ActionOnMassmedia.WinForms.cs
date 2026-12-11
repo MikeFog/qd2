@@ -57,6 +57,8 @@ namespace Merlin.Classes
 				ChangePaymentTypeMass(owner);
 			else if (actionName == ActionNames.ChangeAgencyMass)
 				ChangeAgencyMass(owner);
+			else if (actionName == ActionNames.PrintOnAirInquireMass)
+				PrintOnAirInquireMass(owner);
 			else if (actionName == ActionNames.Restore)
 				Restore(owner);
 			else
@@ -349,6 +351,49 @@ namespace Merlin.Classes
 					UserMessage.ShowInformation(string.Format("Изменено кампаний: {0}", changed));
 
 				FireContainerRefreshed();
+			}
+			finally
+			{
+				Cursor.Current = Cursors.Default;
+			}
+		}
+
+		/// <summary>
+		/// «Эфирные справки»: месяцы (объединение месяцев кампаний) и «Включать цену» — одним окном FrmMonths, затем окна
+		/// справок кампаний подряд, как у одиночной «Эфирной справки»; месяц, в котором у кампании нет выходов, пропускается.
+		/// </summary>
+		private void PrintOnAirInquireMass(IWin32Window owner)
+		{
+			IList<OnAirInquireCampaign> campaigns;
+			try
+			{
+				Cursor.Current = Cursors.WaitCursor;
+				campaigns = OnAirInquireCampaigns();
+			}
+			finally
+			{
+				Cursor.Current = Cursors.Default;
+			}
+			if (campaigns.Count == 0)
+			{
+				UserMessage.ShowInformation("У кампаний акции нет выходов — справки печатать не за что.");
+				return;
+			}
+
+			Dictionary<object, object> months = new Dictionary<object, object>();
+			foreach (DateTime month in OnAirInquireMonths(campaigns))
+				months.Add(month, month.ToString("MMMM yyy"));
+			FrmMonths f = new FrmMonths(months);
+			if (f.ShowDialog(owner) == DialogResult.Cancel) return;
+
+			Dictionary<object, object> checkedMonths = f.CheckedItems;
+			try
+			{
+				Cursor.Current = Cursors.WaitCursor;
+				foreach (OnAirInquireCampaign campaign in campaigns)
+					foreach (DateTime month in campaign.Months)
+						if (checkedMonths.ContainsKey(month))
+							((Campaign)campaign.Campaign).ShowOnAirInquireReports(month, f.IsOptionChecked);
 			}
 			finally
 			{

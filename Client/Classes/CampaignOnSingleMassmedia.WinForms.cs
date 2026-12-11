@@ -55,21 +55,24 @@ namespace Merlin.Classes
 				if (f.ShowDialog(owner) == DialogResult.Cancel) return;
 
 				foreach (object dm in f.CheckedItems.Keys)
-				{
-					DataSet rs = GetOnAirInquireReport(MassmediaId, CampaignId, (DateTime)dMonths[dm], ((DateTime)dMonths[dm]).AddMonths(1).AddDays(-1));
-					OnAirInquireReport report = new OnAirInquireReport(this, Agency, rs, f.IsOptionChecked, Massmedia, (DateTime)dMonths[dm]);
-					string fileName = string.Format("{0} для {1} к акции {2} для {3}.rtf",
-						"Эфирная справка",
-						MassmediaName,
-						ActionId,
-						Action.FirmName);
-					report.Show("Эфирная справка", fileName);
-				}
+					ShowOnAirInquireReports((DateTime)dMonths[dm], f.IsOptionChecked);
 			}
 			finally
 			{
 				owner.Cursor = Cursors.Default;
 			}
+		}
+
+		internal override void ShowOnAirInquireReports(DateTime month, bool showPrice)
+		{
+			DataSet rs = GetOnAirInquireReport(MassmediaId, CampaignId, month, month.AddMonths(1).AddDays(-1));
+			OnAirInquireReport report = new OnAirInquireReport(this, Agency, rs, showPrice, Massmedia, month);
+			string fileName = string.Format("{0} для {1} к акции {2} для {3}.rtf",
+				"Эфирная справка",
+				MassmediaName,
+				ActionId,
+				Action.FirmName);
+			report.Show("Эфирная справка", fileName);
 		}
 	}
 }

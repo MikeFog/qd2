@@ -61,11 +61,7 @@ namespace Merlin.Classes.Documents
 		/// <summary>Месяцы кампании для эфирной справки (<c>sl_Months</c>, как в десктопе).</summary>
 		public static IList<DateTime> OnAirMonths(PresentationObject campaign)
 		{
-			var parameters = new Dictionary<string, object>(StringComparer.CurrentCultureIgnoreCase)
-			{
-				[Campaign.ParamNames.CampaignId] = ((Campaign)campaign).CampaignId
-			};
-			return Months(DataAccessor.LoadDataSet("sl_Months", parameters).Tables[0]);
+			return ((Campaign)campaign).OnAirInquireMonths();
 		}
 
 		private static IList<DateTime> Months(DataTable table)

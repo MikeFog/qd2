@@ -257,6 +257,60 @@ namespace Merlin.Classes
             return filteredCampaigns;
         }
 
+        // ---- «Эфирные справки» (PrintOnAirInquireMass, Deploy/111): справки по всем кампаниям акции. Месяцы и «Включать
+        // цену» спрашиваются один раз; справка каждой кампании — как одиночная «Эфирная справка» (шаблон и подпись по её
+        // агентству и станции, у пакетной — по каждой станции пакета). Диалоги — ActionOnMassmedia.WinForms.cs и веб
+        // (ObjectActions.Documents.cs).
+
+        /// <summary>Кампания акции для эфирных справок и месяцы, в которых у неё есть выходы.</summary>
+        public sealed class OnAirInquireCampaign
+        {
+            internal OnAirInquireCampaign(Campaign campaign, IList<DateTime> months)
+            {
+                Campaign = campaign;
+                Months = months;
+            }
+
+            /// <summary>Кампания своего вида (линейная, модульная, спонсорская, пакетная); класс Campaign внутренний.</summary>
+            public PresentationObject Campaign { get; }
+
+            /// <summary>Вид кампании, как в колонке «Тип» (iCampaignType).</summary>
+            public string KindName => ((Campaign)Campaign).CampaignTypeName;
+
+            /// <summary>Месяцы с выходами (sl_Months), первые числа, по порядку.</summary>
+            public IList<DateTime> Months { get; }
+        }
+
+        /// <summary>
+        /// Кампании акции, у которых есть одиночная «Эфирная справка» и она доступна (то же, что решает меню кампании:
+        /// действие у её сущности, IsActionHidden, IsActionEnabled), с месяцами выходов. Кампании без выходов не входят.
+        /// Порядок — как в списке кампаний акции.
+        /// </summary>
+        public IList<OnAirInquireCampaign> OnAirInquireCampaigns()
+        {
+            List<OnAirInquireCampaign> result = new List<OnAirInquireCampaign>();
+            foreach (Campaign campaign in GetCampaigns(Campaigns(true)))
+            {
+                if (!campaign.Entity.TryGetActionRight(Campaign.ActionNames.PrintOnAirInquire, out _)
+                    || campaign.IsActionHidden(Campaign.ActionNames.PrintOnAirInquire, ViewType.Tree)
+                    || !campaign.IsActionEnabled(Campaign.ActionNames.PrintOnAirInquire, ViewType.Tree))
+                    continue;
+                IList<DateTime> months = campaign.OnAirInquireMonths();
+                if (months.Count > 0)
+                    result.Add(new OnAirInquireCampaign(campaign, months));
+            }
+            return result;
+        }
+
+        /// <summary>Месяцы для выбора — объединение месяцев кампаний, по порядку.</summary>
+        public static IList<DateTime> OnAirInquireMonths(IEnumerable<OnAirInquireCampaign> campaigns)
+        {
+            SortedSet<DateTime> months = new SortedSet<DateTime>();
+            foreach (OnAirInquireCampaign campaign in campaigns)
+                months.UnionWith(campaign.Months);
+            return new List<DateTime>(months);
+        }
+
         // Clone переехал в ActionOnMassmedia.WinForms.cs.
         // ChangePaymentTypeMass (диалог) — тоже там; здесь только применение.
 
@@ -1080,6 +1134,9 @@ namespace Merlin.Classes
 		public override bool IsActionEnabled(string actionName, ViewType type)
 		{
 			if (!CheckLoggedUserRight(actionName, this))
+				return false;
+			// Как одиночная «Эфирная справка» кампании: только у активированной акции.
+			if (actionName == ActionNames.PrintOnAirInquireMass && !IsConfirmed)
 				return false;
 
 			return base.IsActionEnabled(actionName, type);

@@ -2393,3 +2393,7 @@ code	У отмеченных кампаний нет общих рекламны
 code	Выберите рекламное агентство.	Seleccione la agencia publicitaria.
 code	Изменено кампаний: {0}	Pautas modificadas: {0}
 code	Изменено кампаний: {0}, не изменено: {1}	Pautas modificadas: {0}, no modificadas: {1}
+action	Эфирные справки	Certificados de emisión
+code	У кампаний акции нет выходов — справки печатать не за что.	Las pautas de la campaña no tienen emisiones: no hay nada que certificar.
+code	Архив готов, справок в нём: {0}. Выберите, куда сохранить архив.	El archivo comprimido está listo, certificados incluidos: {0}. Elija dónde guardarlo.
+code	{0} к акции {1} для {2}	{0} de la campaña {1} para {2}

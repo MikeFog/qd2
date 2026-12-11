@@ -66,55 +66,50 @@ namespace Merlin.Classes
 
 
 				foreach (object dm in f.CheckedItems.Keys)
-				{
-					if (parameters.ContainsKey("packmodulemassmediaID") && parameters["packmodulemassmediaID"] != null)
-					{
-						int mmId = ParseHelper.ParseToInt32(parameters["packmodulemassmediaID"].ToString(), -1);
-						if (mmId > 0)
-						{
-							Massmedia massmedia = Massmedia.GetMassmediaByID(mmId);
-							DataSet rs = GetOnAirInquireReport(mmId, CampaignId, (DateTime)dMonths[dm], ((DateTime)dMonths[dm]).AddMonths(1).AddDays(-1));
-							OnAirInquireReport report = new OnAirInquireReport(this, Agency, rs, f.IsOptionChecked, massmedia, (DateTime)dMonths[dm]);
-							string fileName = string.Format("{0} {1} {2} к акции {3} для {4}.doc",
-								"Эфирная справка",
-								massmedia.Name,
-								((DateTime)dMonths[dm]).ToString("MMMM yyyy"),
-								ActionId,
-								Action.FirmName);
-							report.Show("Эфирная справка", fileName);
-						}
-					}
-					else
-					{
-						DataSet dsMM = Massmedias;
-						if (dsMM != null)
-						{
-							DataTable table = dsMM.Tables[Constants.TableNames.Data];
-							foreach (DataRow row in table.Rows)
-							{
-								int mmId = ParseHelper.ParseToInt32(row["packmodulemassmediaID"].ToString(), -1);
-								if (mmId > 0)
-								{
-									Massmedia massmedia = Massmedia.GetMassmediaByID(mmId);
-									DataSet rs = GetOnAirInquireReport(mmId, CampaignId, (DateTime)dMonths[dm], ((DateTime)dMonths[dm]).AddMonths(1).AddDays(-1));
-									OnAirInquireReport report = new OnAirInquireReport(this, Agency, rs, f.IsOptionChecked, massmedia, (DateTime)dMonths[dm]);
-									string fileName = string.Format("{0} {1} {2} к акции {3} для {4}.doc",
-										"Эфирная справка",
-										massmedia.Name,
-										((DateTime)dMonths[dm]).ToString("MMMM yyyy"),
-										ActionId,
-										Action.FirmName);
-									report.Show("Эфирная справка", fileName);
-								}
-							}
-						}
-					}
-				}
+					ShowOnAirInquireReports((DateTime)dMonths[dm], f.IsOptionChecked);
 			}
 			finally
 			{
 				owner.Cursor = Cursors.Default;
 			}
+		}
+
+		internal override void ShowOnAirInquireReports(DateTime month, bool showPrice)
+		{
+			if (parameters.ContainsKey("packmodulemassmediaID") && parameters["packmodulemassmediaID"] != null)
+			{
+				int mmId = ParseHelper.ParseToInt32(parameters["packmodulemassmediaID"].ToString(), -1);
+				if (mmId > 0)
+					ShowOnAirInquireReport(mmId, month, showPrice);
+			}
+			else
+			{
+				DataSet dsMM = Massmedias;
+				if (dsMM != null)
+				{
+					DataTable table = dsMM.Tables[Constants.TableNames.Data];
+					foreach (DataRow row in table.Rows)
+					{
+						int mmId = ParseHelper.ParseToInt32(row["packmodulemassmediaID"].ToString(), -1);
+						if (mmId > 0)
+							ShowOnAirInquireReport(mmId, month, showPrice);
+					}
+				}
+			}
+		}
+
+		private void ShowOnAirInquireReport(int mmId, DateTime month, bool showPrice)
+		{
+			Massmedia massmedia = Massmedia.GetMassmediaByID(mmId);
+			DataSet rs = GetOnAirInquireReport(mmId, CampaignId, month, month.AddMonths(1).AddDays(-1));
+			OnAirInquireReport report = new OnAirInquireReport(this, Agency, rs, showPrice, massmedia, month);
+			string fileName = string.Format("{0} {1} {2} к акции {3} для {4}.doc",
+				"Эфирная справка",
+				massmedia.Name,
+				month.ToString("MMMM yyyy"),
+				ActionId,
+				Action.FirmName);
+			report.Show("Эфирная справка", fileName);
 		}
 	}
 

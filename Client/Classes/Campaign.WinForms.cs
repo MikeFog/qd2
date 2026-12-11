@@ -243,5 +243,11 @@ namespace Merlin.Classes
 		}
 
 		public virtual void PrintOnAirInquire(Form owner) {}
+
+		/// <summary>
+		/// Окна эфирной справки за месяц (первое число): у кампании на станции — одно, у пакетной — по станциям.
+		/// Общая часть одиночной «Эфирной справки» и «Эфирных справок» акции.
+		/// </summary>
+		internal virtual void ShowOnAirInquireReports(DateTime month, bool showPrice) {}
 	}
 }
