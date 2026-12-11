@@ -58,10 +58,15 @@ $commit = git rev-parse --short HEAD          # или нужный тег/ко�
 $src = "C:\Work\AdvertAg\publish\src-$commit"
 $out = "C:\Work\AdvertAg\publish\web-$commit"
 New-Item -ItemType Directory -Force $src | Out-Null
-git archive $commit FogSoft.Web FogSoft.Core FogSoft.WinForm Client ConnectionStringsProtector Lib Microsoft.ApplicationBlocks.Data | tar -x -C $src
+git archive $commit FogSoft.Web FogSoft.Core FogSoft.WinForm Client ConnectionStringsProtector Protector/Domain Lib Microsoft.ApplicationBlocks.Data | tar -x -C $src
 dotnet publish "$src\FogSoft.Web\FogSoft.Web.csproj" -c Release -r win-x64 --self-contained true -o $out
 Compress-Archive "$out\*" "$out.zip"
 ```
+
+`Protector/Domain` — с 11.12.2026 (`544e0e4`, перенос Protector, `docs/tasks/web-protector.md`): `FogSoft.Core`
+подключает оттуда классы пользователей и групп; без этой папки сборка падает с CS2001 «Не удалось найти исходный файл
+…\Protector\Domain\Entities.cs» (проверено 11.12.2026 на `c56c00b`; с папкой — `dotnet build -c Release` из выгрузки
+без ошибок). Если в `FogSoft.Core.csproj` появится ссылка на новую папку вне списка — добавить её сюда.
 
 Проверено 2026-09-28 на `8c27f59`: публикация проходит, ~135 МБ; опубликованный `FogSoft.Web.exe` в режиме
 Production стартует, отдаёт страницу, стили и `blazor.web.js`, пишет лог в `logs\qd2.log` (с 30.11.2026 — `qd2-web.log`) рядом с exe
