@@ -55,6 +55,8 @@ namespace Merlin.Classes
 				SplitAction();
 			else if (actionName == ActionNames.ChangePaymentTypeMass)
 				ChangePaymentTypeMass(owner);
+			else if (actionName == ActionNames.ChangeAgencyMass)
+				ChangeAgencyMass(owner);
 			else if (actionName == ActionNames.Restore)
 				Restore(owner);
 			else
@@ -320,6 +322,31 @@ namespace Merlin.Classes
 					Globals.ShowSimpleJournal(EntityManager.GetEntity((int)Entities.ErrTmplGen), "Ошибки смены типа оплаты", tableErrors);
 				else
 					UserMessage.ShowInformation(Properties.Resources.PaymentTypeChangeSuccess);
+
+				FireContainerRefreshed();
+			}
+			finally
+			{
+				Cursor.Current = Cursors.Default;
+			}
+		}
+
+		private void ChangeAgencyMass(IWin32Window owner)
+		{
+			try
+			{
+				ChangeAgencyMassForm form = new ChangeAgencyMassForm(this);
+				if (form.ShowDialog(owner) != DialogResult.OK) return;
+
+				Cursor.Current = Cursors.WaitCursor;
+				int changed = ApplyAgencyChangeMass(form.SelectedAgencyId, form.SelectedCampaigns, out DataTable tableErrors);
+				Cursor.Current = Cursors.Default;
+
+				if (tableErrors.Rows.Count > 0)
+					Globals.ShowSimpleJournal(EntityManager.GetEntity((int)Entities.ErrTmplGen),
+						string.Format("Изменено кампаний: {0}, не изменено: {1}", changed, tableErrors.Rows.Count), tableErrors);
+				else
+					UserMessage.ShowInformation(string.Format("Изменено кампаний: {0}", changed));
 
 				FireContainerRefreshed();
 			}

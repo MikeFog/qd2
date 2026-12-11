@@ -268,15 +268,21 @@ namespace Merlin.Classes
             return DataAccessor.LoadDataSet("PaymentTypesLoad", procParameters).Tables[0];
         }
 
+        /// <summary>Колонки чек-листа кампаний массовой смены типа оплаты (mass-change-payment-type-seed.sql).</summary>
+        public const int PaymentTypeMassListSelector = 3;
+
+        /// <summary>Колонки чек-листа кампаний массовой смены агентства (Deploy/109).</summary>
+        public const int AgencyMassListSelector = 5;
+
         /// <summary>
-        /// Кампании акции для чек-листа массовой смены: сущность 91 с селектором 3
-        /// (mass-change-payment-type-seed.sql). Клон — чтобы не менять селектор у
+        /// Кампании акции для чек-листа массовой смены: сущность 91 с селектором
+        /// <paramref name="attributeSelector"/>. Клон — чтобы не менять селектор у
         /// общей закэшированной сущности.
         /// </summary>
-        public static Entity CampaignListEntity()
+        public static Entity CampaignListEntity(int attributeSelector = PaymentTypeMassListSelector)
         {
             Entity entity = (Entity)EntityManager.GetEntity((int)Entities.GeneralCampaign).Clone();
-            entity.AttributeSelector = 3;
+            entity.AttributeSelector = attributeSelector;
             return entity;
         }
 
@@ -386,6 +392,107 @@ namespace Merlin.Classes
             {
                 ErrorManager.AddErrorRow(tableErrors, DateTime.Now,
                     string.Format("{0}: {1}", label, ErrorManager.GetErrorMessage(ex)));
+            }
+        }
+
+        // ---- Массовая смена агентства (ChangeAgencyMass, Deploy/109). Правила — одиночной
+        // смены у кампании: Campaign.IsChangePossible, Campaign.AgencyCandidates, отказ
+        // CannotChangeAgency_PaymentExists в CampaignIUD. Диалог — в ActionOnMassmedia.WinForms.cs.
+
+        /// <summary>
+        /// Массово меняет агентство у выбранных кампаний акции: по одной кампании, каждая своей
+        /// транзакцией (CampaignIUD), best-effort. Кампании, у которых агентство уже это,
+        /// пропускаются молча; отказы попадают в <paramref name="tableErrors"/> (пустая, если
+        /// ошибок не было).
+        /// </summary>
+        /// <returns>Сколько кампаний изменено.</returns>
+        public int ApplyAgencyChangeMass(int agencyId, IEnumerable<PresentationObject> campaigns, out DataTable tableErrors)
+        {
+            tableErrors = ErrorManager.CreateErrorsTable();
+            int changed = 0;
+
+            foreach (PresentationObject checkedCampaign in campaigns)
+            {
+                int campaignId = int.Parse(checkedCampaign.IDs[0].ToString());
+                string label = string.IsNullOrEmpty(checkedCampaign.Name)
+                    ? checkedCampaign[Campaign.ParamNames.MassmediaName].ToString()
+                    : checkedCampaign.Name;
+
+                try
+                {
+                    Campaign campaign = Campaign.GetCampaignById(campaignId);
+                    if (campaign == null) continue;
+                    if (Convert.ToString(campaign[Campaign.ParamNames.AgencyID]) == agencyId.ToString()) continue;
+
+                    if (!campaign.IsChangePossible)
+                    {
+                        ErrorManager.AddErrorRow(tableErrors, DateTime.Now,
+                            string.Format("{0}: {1}", label, Tr.T(Properties.Resources.ChangeAgencyIsForbidden)));
+                        continue;
+                    }
+
+                    campaign.ApplyAgencyChange(agencyId);
+                    changed++;
+                }
+                catch (Exception ex)
+                {
+                    ErrorManager.AddErrorRow(tableErrors, DateTime.Now,
+                        string.Format("{0}: {1}", label, ErrorManager.GetErrorMessage(ex)));
+                }
+            }
+
+            return changed;
+        }
+
+        /// <summary>
+        /// Агентства на выбор при массовой смене агентства. Администратору и бухгалтеру — все
+        /// (как SelectionForm одиночной смены), остальным — общие для всех отмеченных кампаний
+        /// по правилу Campaign.AgencyCandidates (агентства станции кампании, у пакетной —
+        /// агентства пользователя); ничего не отмечено — пусто. Кандидаты кампании читаются
+        /// один раз за жизнь объекта — одно окно выбора.
+        /// </summary>
+        public sealed class AgencyMassCandidates
+        {
+            private readonly bool _anyAgency =
+                SecurityManager.LoggedUser.IsAdmin || SecurityManager.LoggedUser.IsBookKeeper;
+            private readonly DataTable _all = EntityManager.GetEntity((int)Entities.Agency).GetContent();
+            private readonly Dictionary<int, HashSet<int>> _byCampaign = new Dictionary<int, HashSet<int>>();
+
+            /// <summary>Строки агентств (agencyID, name) для отмеченных кампаний.</summary>
+            public DataTable For(IEnumerable<PresentationObject> campaigns)
+            {
+                HashSet<int> common = null;
+                if (!_anyAgency)
+                {
+                    foreach (PresentationObject campaign in campaigns)
+                    {
+                        HashSet<int> ids = CandidatesOf(int.Parse(campaign.IDs[0].ToString()));
+                        if (common == null) common = new HashSet<int>(ids);
+                        else common.IntersectWith(ids);
+                    }
+                    if (common == null) common = new HashSet<int>();
+                }
+
+                DataTable result = _all.Clone();
+                foreach (DataRow row in _all.Rows)
+                    if (common == null || common.Contains(Convert.ToInt32(row[Agency.ParamNames.AgencyId])))
+                        result.ImportRow(row);
+                return result;
+            }
+
+            private HashSet<int> CandidatesOf(int campaignId)
+            {
+                if (_byCampaign.TryGetValue(campaignId, out HashSet<int> ids))
+                    return ids;
+
+                ids = new HashSet<int>();
+                Campaign campaign = Campaign.GetCampaignById(campaignId);
+                DataView candidates = campaign?.AgencyCandidates;
+                if (candidates != null)
+                    foreach (DataRowView row in candidates)
+                        ids.Add(Convert.ToInt32(row[Agency.ParamNames.AgencyId]));
+                _byCampaign[campaignId] = ids;
+                return ids;
             }
         }
 
@@ -951,6 +1058,7 @@ namespace Merlin.Classes
 					Issue.ActionNames.SetLast, Issue.ActionNames.SetUnknow, Constants.EntityActions.Transfer,
 					Constants.Actions.Substitute, Campaign.ActionNames.ChangePaymentType,
 					Campaign.ActionNames.ChangeAgency, Action.ActionNames.ChangePaymentTypeMass,
+					Action.ActionNames.ChangeAgencyMass,
 					// Массовые снятие выпусков и смена позиций — как одиночные (решение 20.10.2026; до того в чужой акции проходили).
 					Campaign.ActionNames.DeleteIssues, Constants.Actions.ChangePositions}).Contains(actionName))
 				return false;

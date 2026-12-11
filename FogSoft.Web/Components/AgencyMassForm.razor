@@ -1,0 +1,73 @@
+@using System.Data
+@using FogSoft.WinForm.Classes
+@inject BusyService Busy
+
+@*
+    Содержимое диалога «Сменить рекламное агентство» у акции — веб-аналог десктопного
+    ChangeAgencyMassForm: кампании акции галочками и агентство из подходящих всем отмеченным
+    (ActionOnMassmedia.AgencyMassCandidates: администратору и бухгалтеру — все, остальным —
+    общие для станций отмеченных кампаний). Значения пишутся прямо в модель — её читает
+    ObjectActions по «Сменить».
+*@
+
+@if (Value.Message != null)
+{
+    <div class="alert alert-danger">@Value.Message</div>
+}
+
+<p class="text-muted hint">@Tr.T("Отметьте кампании, у которых нужно сменить рекламное агентство.")</p>
+<ObjectList @ref="_list" Entity="Value.CampaignEntity" Data="Value.Campaigns" ReadOnly="true" Selectable="true"
+            SelectionChanged="_ => OnSelectionChanged()" />
+
+<label class="field">
+    @Tr.T("Новое рекламное агентство")
+    <select class="form-select form-select-sm" @bind="Value.AgencyId">
+        <option value="">@Tr.T("— выберите —")</option>
+        @foreach (DataRow a in Value.Agencies.Rows)
+        {
+            <option value="@a["agencyID"]">@a["name"]</option>
+        }
+    </select>
+</label>
+@if (Value.Selected.Count > 0 && Value.Agencies.Rows.Count == 0)
+{
+    <p class="text-muted hint">@Tr.T("У отмеченных кампаний нет общих рекламных агентств.")</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public Model Value { get; set; } = default!;
+
+    private ObjectList? _list;
+
+    // Окно показывается заново после сообщения («Выберите рекламное агентство.») — список
+    // рисуется с нуля, поэтому отметки возвращаются из модели.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _list != null && Value.SelectedRows.Count > 0)
+            await _list.SelectRows(Value.SelectedRows);
+    }
+
+    // Список агентств — под отмеченные кампании; выбранное остаётся, если оно есть в новом
+    // списке, иначе выбор снимается (как в десктопе).
+    private async Task OnSelectionChanged()
+    {
+        Value.Selected = _list?.SelectedObjects ?? Array.Empty<PresentationObject>();
+        Value.SelectedRows = _list?.SelectedRows.ToList() ?? new List<DataRow>();
+        IReadOnlyList<PresentationObject> selected = Value.Selected;
+        Value.Agencies = await Busy.RunAsync(() => Value.Candidates.For(selected));
+        if (Value.AgencyId is int id && !Value.Agencies.Rows.Cast<DataRow>().Any(r => Convert.ToInt32(r["agencyID"]) == id))
+            Value.AgencyId = null;
+    }
+
+    public sealed class Model
+    {
+        public Merlin.Classes.ActionOnMassmedia.AgencyMassCandidates Candidates { get; init; } = default!;
+        public Entity CampaignEntity { get; init; } = default!;
+        public DataTable Campaigns { get; init; } = new();
+        public DataTable Agencies { get; set; } = new();
+        public int? AgencyId { get; set; }
+        public IReadOnlyList<PresentationObject> Selected { get; set; } = Array.Empty<PresentationObject>();
+        public List<DataRow> SelectedRows { get; set; } = new();
+        public string? Message { get; set; }
+    }
+}

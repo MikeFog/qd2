@@ -430,6 +430,7 @@ public sealed partial class ObjectActions
 			[Merlin.Classes.Action.ActionNames.ActionRollers] = (s, t) => s.ShowActionRollers((Merlin.Classes.ActionOnMassmedia)t),
 			[Merlin.Classes.Action.ActionNames.Restore] = (s, t) => s.RestoreAction((Merlin.Classes.ActionOnMassmedia)t),
 			[Merlin.Classes.Action.ActionNames.ChangePaymentTypeMass] = (s, t) => s.ChangePaymentTypeMass((Merlin.Classes.ActionOnMassmedia)t),
+			[Merlin.Classes.Action.ActionNames.ChangeAgencyMass] = (s, t) => s.ChangeAgencyMass((Merlin.Classes.ActionOnMassmedia)t),
 			[Merlin.Classes.Action.ActionNames.Activate] = (s, t) => s.ActivateAction((Merlin.Classes.ActionOnMassmedia)t, isTest: false),
 			[Merlin.Classes.Action.ActionNames.ActivateTest] = (s, t) => s.ActivateAction((Merlin.Classes.ActionOnMassmedia)t, isTest: true),
 		},
@@ -2279,6 +2280,54 @@ public sealed partial class ObjectActions
 		if (errors is { Rows.Count: > 0 })
 			await _tables.ShowAsync(Tr.T("Ошибки смены типа оплаты"), errors,
 				new Entity.Attribute("description", "Ошибка", "nvarchar")); // i18n-ok: Alias переводится при показе (ObjectList)
+		return ActionEffect.Changed;
+	}
+
+	/// <summary>
+	/// ActionOnMassmedia.ChangeAgencyMass: кампании галочками и агентство из подходящих всем
+	/// отмеченным (ChangeAgencyMassForm), затем по одной кампании best-effort; итог — счётчиком,
+	/// отказы — таблицей. «Сменить» без кампаний или без агентства — сообщение, окно остаётся
+	/// (в десктопе кнопка погашена).
+	/// </summary>
+	private async Task<ActionEffect> ChangeAgencyMass(Merlin.Classes.ActionOnMassmedia action)
+	{
+		string title = Tr.T("Сменить рекламное агентство");
+		var model = await _busy.RunAsync(() =>
+		{
+			var candidates = new Merlin.Classes.ActionOnMassmedia.AgencyMassCandidates();
+			return new AgencyMassForm.Model
+			{
+				Candidates = candidates,
+				Agencies = candidates.For(Array.Empty<PresentationObject>()),
+				CampaignEntity = Merlin.Classes.ActionOnMassmedia.CampaignListEntity(Merlin.Classes.ActionOnMassmedia.AgencyMassListSelector),
+				Campaigns = action.Campaigns(),
+			};
+		});
+
+		while (true)
+		{
+			if (await _dialogs.ShowAsync(title, builder =>
+				{
+					builder.OpenComponent<AgencyMassForm>(0);
+					builder.AddComponentParameter(1, nameof(AgencyMassForm.Value), model);
+					builder.CloseComponent();
+				}, okText: Tr.T("Сменить"), wide: true) != DialogOutcome.Ok)
+				return ActionEffect.None;
+
+			model.Message = model.Selected.Count == 0 ? MessageAccessor.GetMessage("NoCampaignSelected")
+				: model.AgencyId == null ? Tr.T("Выберите рекламное агентство.")
+				: null;
+			if (model.Message == null)
+				break;
+		}
+
+		DataTable? errors = null;
+		int changed = await _busy.RunAsync(() => action.ApplyAgencyChangeMass(model.AgencyId!.Value, model.Selected, out errors));
+		if (errors is { Rows.Count: > 0 })
+			await _tables.ShowAsync(Tr.Format("Изменено кампаний: {0}, не изменено: {1}", changed, errors.Rows.Count), errors,
+				new Entity.Attribute("description", "Ошибка", "nvarchar")); // i18n-ok: Alias переводится при показе (ObjectList)
+		else
+			await ShowInfo(title, Tr.Format("Изменено кампаний: {0}", changed));
 		return ActionEffect.Changed;
 	}
 

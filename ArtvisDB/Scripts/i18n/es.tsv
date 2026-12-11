@@ -2387,3 +2387,9 @@ code	Добавить в группу: {0}	Agregar al grupo: {0}
 code	Пункты меню группы: {0}	Elementos de menú del grupo: {0}
 code	Права для группы: {0}	Permisos del grupo: {0}
 code	Удалить пользователя '{0}' из состава группы?	¿Eliminar al usuario '{0}' del grupo?
+code	Отметьте кампании, у которых нужно сменить рекламное агентство.	Marque las pautas cuya agencia publicitaria desea cambiar.
+code	Новое рекламное агентство	Nueva agencia publicitaria
+code	У отмеченных кампаний нет общих рекламных агентств.	Las pautas marcadas no tienen agencias publicitarias en común.
+code	Выберите рекламное агентство.	Seleccione la agencia publicitaria.
+code	Изменено кампаний: {0}	Pautas modificadas: {0}
+code	Изменено кампаний: {0}, не изменено: {1}	Pautas modificadas: {0}, no modificadas: {1}
