@@ -12,10 +12,13 @@
            value="@Selection.Search" @oninput="e => Selection.Search = e.Value?.ToString() ?? string.Empty" />
     <span class="rights-count">@Tr.Format("Отмечено: {0} из {1}", Selection.CheckedCount, Selection.Items.Count)</span>
 </div>
-<div class="rights-legend">
-    <i class="bi bi-person-check" aria-hidden="true"></i>
-    @Tr.T("— личная настройка пользователя (разрешение или запрет); без значка — права от групп.")
-</div>
+@if (Selection.HasPersonal)
+{
+    <div class="rights-legend">
+        <i class="bi bi-person-check" aria-hidden="true"></i>
+        @Tr.T("— личная настройка пользователя (разрешение или запрет); без значка — права от групп.")
+    </div>
+}
 <div class="rights-list @(Disabled ? "rights-disabled" : "")">
     @{ bool any = false; }
     @foreach (var group in Selection.Visible)

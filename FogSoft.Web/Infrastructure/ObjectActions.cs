@@ -246,6 +246,23 @@ public sealed partial class ObjectActions
 			["Groups"] = (s, t) => s.ShowUserGroups((Protector.Domain.User)t),
 			["EditDiscount"] = (s, t) => s.EditUserDiscounts((Protector.Domain.User)t),
 		},
+		// Protector, Group.DoAction (Group.WinForms.cs): пользователи, пункты меню и права группы, переключение списка
+		// справа (ObjectActions.Protector.cs). Только администратору — проверка сервера AdminScreens.EnsureAllowed.
+		["Group"] = new()
+		{
+			[Constants.EntityActions.AssignNew] = (s, t) => s.AddNewGroupUser((Protector.Domain.Group)t),
+			[Constants.EntityActions.AssignExisting] = (s, t) => s.AddExistingGroupUser((Protector.Domain.Group)t),
+			["EditMenuAccess"] = (s, t) => s.EditGroupMenus((Protector.Domain.Group)t),
+			["EditGroupRights"] = (s, t) => s.EditGroupRights((Protector.Domain.Group)t),
+			["ShowGroupMembers"] = (_, t) => Task.FromResult(ShowGroupList((Protector.Domain.Group)t, rights: false)),
+			["ShowGroupRights"] = (_, t) => Task.FromResult(ShowGroupList((Protector.Domain.Group)t, rights: true)),
+		},
+		// GroupMember.Detach (GroupMember.WinForms.cs): «Удалить из группы» своим вопросом. Остальные пункты участника —
+		// пункты пользователя выше (GroupMember наследует User).
+		["GroupMember"] = new()
+		{
+			[Constants.EntityActions.Detach] = (s, t) => s.DetachGroupMember((Protector.Domain.GroupMember)t),
+		},
 		// HeadCompany.DoAction: «Редактировать дочерние фирмы» — добавить фирмы в группу
 		// компаний (выбранные уходят из своих групп; опустевшая группа исчезает).
 		["HeadCompany"] = new()

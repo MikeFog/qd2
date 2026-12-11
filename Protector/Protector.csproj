@@ -214,9 +214,11 @@
     <Compile Include="Domain\Group.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="Domain\Group.WinForms.cs" />
     <Compile Include="Domain\GroupMember.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="Domain\GroupMember.WinForms.cs" />
     <Compile Include="Forms\SetUsersDiscount.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -194,7 +194,7 @@ namespace Protector.Domain
 			return all;
 		}
 
-		private static Dictionary<string, object> Filter(params object[] pairs)
+		internal static Dictionary<string, object> Filter(params object[] pairs)
 		{
 			var filter = new Dictionary<string, object>(StringComparer.InvariantCultureIgnoreCase);
 			for (int i = 0; i < pairs.Length; i += 2)

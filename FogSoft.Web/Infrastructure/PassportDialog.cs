@@ -85,6 +85,8 @@ public sealed class PassportDialog
 
 			if (await _dialogs.ShowAsync(title, body) != DialogOutcome.Ok)
 			{
+				// Хэш пароля живёт только в пределах одного открытия карточки (Passport.ForgetSecrets).
+				passport?.ForgetSecrets();
 				if (warningRefused && !isNew)
 					await _busy.RunAsync(() => obj.Refresh());
 				return false;
@@ -125,7 +127,10 @@ public sealed class PassportDialog
 					return true;
 				});
 				if (saved)
+				{
+					passport?.ForgetSecrets();
 					return true;
+				}
 
 				message = Tr.T("Сохранение отклонено.");
 			}

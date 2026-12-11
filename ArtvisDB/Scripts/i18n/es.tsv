@@ -2381,3 +2381,9 @@ code	Личная настройка пользователя	Configuración per
 code	Ничего не найдено	No se encontró nada
 caption	Коэфициент	Coeficiente
 action	Добавить прайс-лист	Agregar lista de precios
+code	Группы пользователей	Grupos de usuarios
+code	Создать новую группу	Crear grupo nuevo
+code	Добавить в группу: {0}	Agregar al grupo: {0}
+code	Пункты меню группы: {0}	Elementos de menú del grupo: {0}
+code	Права для группы: {0}	Permisos del grupo: {0}
+code	Удалить пользователя '{0}' из состава группы?	¿Eliminar al usuario '{0}' del grupo?

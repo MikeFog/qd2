@@ -159,6 +159,9 @@ public static class MenuRoutes
 		RelationScenarios.ConfirmedAction, "Подтверждённые рекламные акции", // i18n-ok: переводится при открытии (ActionJournal)
 		Entities.FirmWithConfirmedActions, Entities.Action, Entities.HeadCompanyWithConfirmedActions);
 
+	/// <summary>Сценарий связей Protector «группа → участники / права группы» (iRelationScenario, FrmMain.RelationScenarios.Group).</summary>
+	private const string ProtectorGroupScenario = "Group";
+
 	public static readonly IReadOnlyDictionary<string, BrowserRoute> Browser =
 		new Dictionary<string, BrowserRoute>(StringComparer.OrdinalIgnoreCase)
 		{
@@ -182,6 +185,16 @@ public static class MenuRoutes
 				ScenarioFactory: () => CodeScenario.MasterDetail("Агентства и налоги", Entities.Agency, Entities.AgencyTax)) }, // i18n-ok: ключ — имя сценария связей
 			{ "miHeadOrganizations", new BrowserRoute("Группа компаний", "Группа компаний", // i18n-ok: ключ — имя сценария связей; подпись корня переводить при показе (Browser.razor)
 				ScenarioFactory: () => CodeScenario.MasterDetail("Группа компаний", Entities.HeadCompany, Entities.Firm)) }, // i18n-ok: ключ — имя сценария связей
+			// Protector, «Группы и пользователи» (FrmMain.miGroups_Click): корень с «Создать новую группу». Только
+			// администратору (AdminScreens), пункта в iMenu нет.
+			{ AdminScreens.Groups, new BrowserRoute(ProtectorGroupScenario, "Группы пользователей", // i18n-ok: подпись корня, переводится в фабрике
+				() => new FakeContainer(Tr.T("Группы пользователей"),
+					new[]
+					{
+						new Entity.Action(Constants.EntityActions.Refresh, "Обновить"), // i18n-ok: подпись пункта, переводится при показе меню
+						new Entity.Action(Constants.EntityActions.AddNew, "Создать новую группу"), // i18n-ok: подпись пункта, переводится при показе меню
+					},
+					RelationManager.GetScenario(ProtectorGroupScenario))) },
 			{ "miActionJournal", ConfirmedActions },
 			{ "miActionJournalBuh", ConfirmedActions },
 			{ "miActionJournalTraffic", ConfirmedActions },

@@ -627,6 +627,21 @@ else
     private byte[]? HashOf(PassportField field) =>
         SecretText(field) is { Length: > 0 } text ? SecurityManager.GetHash(text) : Object[field.Name] as byte[];
 
+    /// <summary>
+    /// Убрать из объекта хэши паролей, когда карточка закрыта (сохранена или отменена). Внутри одного открытия хэш
+    /// прошлой попытки нужен: после отказа сервера пароль не вводят заново (HashOf). После закрытия он лишний: объект
+    /// может пережить карточку (строка списка, узел дерева), и следующий «Ок» без ввода тихо записал бы брошенный
+    /// пароль. NULL — то же, что не введено: у процедур пользователя это умолчание (UserIUD).
+    /// </summary>
+    public void ForgetSecrets()
+    {
+        _secrets.Clear();
+        foreach (var pg in _pages)
+            foreach (var field in pg.Fields)
+                if (field.HashIt && Object[field.Name] != null)
+                    Object[field.Name] = null;
+    }
+
     private void WriteString(string name, object? value) =>
         Object[name] = value?.ToString() ?? "";
 

@@ -18,15 +18,22 @@ public sealed class RightsSelection
 {
 	public RightsSelection(DataTable rights)
 	{
+		// Личные записи есть только у прав пользователя (UserAdditionalRights); у прав группы (GroupRights) колонки нет.
+		HasPersonal = rights.Columns.Contains(PersonalColumn);
 		Items = rights.Rows.Cast<DataRow>()
 			.Select(row => new RightsItem(
 				row[Protector.Domain.User.EntityActionIdColumn],
 				Tr.T(row["entityName"].ToString() ?? ""),
 				TranslateAlias(row["alias"].ToString() ?? ""),
 				ParseHelper.GetBooleanFromObject(row[Protector.Domain.User.SelectedColumn], false),
-				ParseHelper.GetBooleanFromObject(row["isUserRight"], false)))
+				HasPersonal && ParseHelper.GetBooleanFromObject(row[PersonalColumn], false)))
 			.ToList();
 	}
+
+	private const string PersonalColumn = "isUserRight";
+
+	/// <summary>Есть ли у строк признак личной записи (окно прав пользователя) — тогда показывается пояснение значка.</summary>
+	public bool HasPersonal { get; }
 
 	/// <summary>Все действия в порядке процедуры: по сущности, затем по названию действия.</summary>
 	public IReadOnlyList<RightsItem> Items { get; }

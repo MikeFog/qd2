@@ -26,10 +26,14 @@ public static class AdminScreens
 	/// <summary>«Пользователи» — журнал пользователей (сущность 107).</summary>
 	public const string Users = "miProtectorUsers";
 
+	/// <summary>«Группы пользователей» — дерево групп (сценарий связей «Group»: группа → участники / права группы).</summary>
+	public const string Groups = "miProtectorGroups";
+
 	/// <summary>Пункты в порядке показа: код и подпись (переводится при показе).</summary>
 	private static readonly (string Code, string Caption)[] Items =
 	{
 		(Users, "Пользователи"), // i18n-ok: переводится в AddToMenu
+		(Groups, "Группы пользователей"), // i18n-ok: переводится в AddToMenu
 	};
 
 	/// <summary>
