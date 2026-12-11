@@ -54,6 +54,13 @@ public static class PassportSchema
 
 		foreach (XmlNode pageNode in doc.SelectNodes("//page")!)
 		{
+			// show="create" — страница только у нового объекта, show="edit" — только у существующего; иначе всегда
+			// (PassportForm.CreatePage; значения — PageControl.ShowStatus, он в WinForms-половине). В метаданных так размечены только «Пароль» / «Смена пароля» пользователя (107, 109):
+			// поле confirmPassword есть на обеих страницах, и показывать обе сразу нельзя.
+			string? show = Attr(pageNode, PageControl.Attributes.Show);
+			if ((show == "create" && !isNew) || (show == "edit" && isNew))
+				continue;
+
 			var page = new PassportPage(Tr.T(Attr(pageNode, "caption")) ?? "");
 			foreach (XmlNode child in pageNode.ChildNodes)
 			{
@@ -100,7 +107,10 @@ public static class PassportSchema
 					IsLabel: child.Name == "label",
 					Locked: IsLocked(child),
 					TextRows: multiline.Rows,
-					MaxLength: multiline.MaxLength));
+					MaxLength: multiline.MaxLength,
+					// PageFieldText: passportchar — ввод скрыт (TextBox.PasswordChar), hashit — в процедуру уходит хэш.
+					Secret: !string.IsNullOrEmpty(Attr(child, PageControl.Attributes.PassportChar)),
+					HashIt: child.Name == "field" && IsTrue(Attr(child, PageControl.Attributes.HashIt))));
 			}
 			pages.Add(page);
 		}
@@ -441,6 +451,12 @@ public sealed class PassportPage
 /// ключи через запятую с запятой в конце («12,15,»), как ждут процедуры
 /// (<c>massmediaString</c> → <c>fn_CreateTableFromString</c>).
 /// </param>
+/// <param name="Secret">Атрибут <c>passportchar</c>: ввод скрыт, как пароль.</param>
+/// <param name="HashIt">
+/// Атрибут <c>hashit</c> (пароли пользователя): в процедуру уходит <c>SecurityManager.GetHash</c> введённого текста,
+/// пустое поле уходит NULL (десктоп его не передаёт вовсе, <c>PageFieldText.ApplyChanges</c>) — <c>UserIUD</c> при NULL
+/// пароль не меняет. Сам текст в объект не кладётся.
+/// </param>
 /// <param name="IsLabel">
 /// Элемент &lt;label&gt;: десктопный PageFieldLabel — только показ, WinForms
 /// Label без ApplyChanges. Значение не редактируется и не уходит в процедуру.
@@ -461,7 +477,9 @@ public sealed record PassportField(
 	bool Locked = false,
 	bool MultiPick = false,
 	int TextRows = 0,
-	int MaxLength = 0);
+	int MaxLength = 0,
+	bool Secret = false,
+	bool HashIt = false);
 
 /// <param name="Source">Псевдоним набора строк из процедуры паспорта/фильтра (iTableAlias); null — набора нет, список берётся сущностью по <paramref name="EntityName"/>.</param>
 /// <param name="EntityName">Сущность запасного пути, когда готового набора по source нет; null — запасного пути нет.</param>

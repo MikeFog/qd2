@@ -2367,3 +2367,6 @@ code	Пакетные	De paquete
 code	Слишком много неудачных попыток. Повторите через {0}.	Demasiados intentos fallidos. Vuelva a intentarlo en {0}.
 code	{0} мин.	{0} min
 code	{0} с	{0} s
+code	Пользователи	Usuarios
+code	Введён	Ingresada
+code	Недостаточно прав: пользователи, группы и права доступны только администратору.	Permisos insuficientes: los usuarios, grupos y permisos solo están disponibles para el administrador.

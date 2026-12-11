@@ -248,4 +248,11 @@
     <Compile Include="..\Client\Reports\QrPaymentHelper.cs" Link="Domain\Documents\QrPaymentHelper.cs" />
   </ItemGroup>
 
+  <!-- Классы Protector без WinForms (пользователи, группы, права): веб-экраны администрирования,
+       docs/tasks/web-protector.md. WinForms-половины (*.WinForms.cs) — только в Protector. -->
+  <ItemGroup>
+    <Compile Include="..\Protector\Domain\Entities.cs" Link="Protector\Entities.cs" />
+    <Compile Include="..\Protector\Domain\User.cs" Link="Protector\User.cs" />
+  </ItemGroup>
+
 </Project>

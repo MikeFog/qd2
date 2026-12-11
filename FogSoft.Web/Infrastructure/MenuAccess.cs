@@ -161,6 +161,7 @@ public sealed class MenuAccess
 		}
 
 		_tree = MenuService.Load();
+		AdminScreens.AddToMenu(_tree);
 		Collect(_tree);
 	}
 
@@ -170,7 +171,10 @@ public sealed class MenuAccess
 		{
 			// enabled считает сама UserMenuItems (isPublic, админ, персональное
 			// разрешение, группа) — здесь только читаем результат.
-			if (node.Enabled && !string.IsNullOrEmpty(node.CodeName))
+			// Пункт экрана администратора открывает только администратор, даже если пункт с тем же кодом
+			// оказался в iMenu и выдан группе (AdminScreens).
+			if (node.Enabled && !string.IsNullOrEmpty(node.CodeName)
+				&& (!AdminScreens.IsAdminOnly(node.CodeName) || AdminScreens.IsAdmin))
 			{
 				if (MenuRoutes.SimpleJournal.TryGetValue(node.CodeName!, out JournalRoute? journal))
 					_allowedEntities!.Add(journal.EntityId);

@@ -274,6 +274,22 @@ else
                                @onchange="e => WriteDurationSeconds(field.Name, e.Value)" />
                     </div>
                 }
+                else if (field.HashIt)
+                {
+                    @* Пароль пользователя (hashit): текст держит карточка, в объект уходит только хэш (ApplyChanges).
+                       Хэш, оставшийся от прошлой попытки сохранить, считается введённым — после отказа процедуры
+                       пароль не надо набирать заново. *@
+                    <input type="password" autocomplete="new-password" class="form-control form-control-sm@(InvalidClass(field))"
+                           disabled="@disabled" placeholder="@(Object[field.Name] is byte[] ? Tr.T("Введён") : null)"
+                           value="@SecretText(field)"
+                           @onchange="e => WriteSecret(field, e.Value)" />
+                }
+                else if (field.Secret)
+                {
+                    <input type="password" autocomplete="new-password" class="form-control form-control-sm@(InvalidClass(field))"
+                           disabled="@disabled" value="@ReadString(field.Name)"
+                           @onchange="e => WriteString(field.Name, e.Value)" />
+                }
                 else if (field.TextRows > 0)
                 {
                     @* Многострочный текст (doubleString с height в метаданных), как в десктопе. *@
@@ -593,6 +609,23 @@ else
     }
 
     private string ReadString(string name) => AsText(Object[name]);
+
+    // ---------- пароль (hashit) ----------
+
+    // Введённый текст паролей — только здесь, в объект не попадает (PassportField.HashIt).
+    private readonly Dictionary<string, string> _secrets = new(StringComparer.OrdinalIgnoreCase);
+
+    private string SecretText(PassportField field) => _secrets.TryGetValue(field.Name, out string? text) ? text : "";
+
+    private void WriteSecret(PassportField field, object? value) => _secrets[field.Name] = value?.ToString() ?? "";
+
+    /// <summary>
+    /// Что уйдёт в процедуру: хэш введённого (SecurityManager.GetHash — тот же, что при входе), иначе хэш прошлой
+    /// попытки, если он остался в объекте; null — не введено (PageFieldText.ApplyChanges убирает такой параметр,
+    /// здесь он уходит NULL — у процедур пользователя это то же умолчание).
+    /// </summary>
+    private byte[]? HashOf(PassportField field) =>
+        SecretText(field) is { Length: > 0 } text ? SecurityManager.GetHash(text) : Object[field.Name] as byte[];
 
     private void WriteString(string name, object? value) =>
         Object[name] = value?.ToString() ?? "";
@@ -947,6 +980,11 @@ else
     {
         ApplyUntouchedFields();
 
+        foreach (var pg in _pages)
+            foreach (var field in pg.Fields)
+                if (field.HashIt && field.Unsupported == null)
+                    Object[field.Name] = HashOf(field);
+
         if (Object is not IParentObject parent)
             return;
 
@@ -1075,9 +1113,9 @@ else
                 if (field.Unsupported != null || field.IsLabel || field.Name.Length == 0)
                     continue;
 
-                // У lookup, objectPicker, selector, дерева и картинки своя запись значения.
+                // У lookup, objectPicker, selector, дерева, картинки и пароля своя запись значения.
                 if (field.Lookup != null || field.Picker != null || field.Selector != null || field.Image != null
-                    || field.Tree != null)
+                    || field.Tree != null || field.HashIt)
                     continue;
 
                 object? current = Object[field.Name];
@@ -1137,8 +1175,30 @@ else
                 return MessageAccessor.GetMessage("MandatoryFieldViolation");
             }
 
+        // Пароль и его подтверждение (hashit-поля одной страницы — в метаданных они только такой парой, у 107 и 109)
+        // должны совпасть, в том числе когда заполнено одно из двух. Процедура UserIUD сверяет их сама, но пустое
+        // подтверждение (NULL) её проверку проходит, и пароль менялся бы без подтверждения, а заполненное одно
+        // подтверждение — стирало бы пароль. Текст — тот же ключ iMessage, что у отказа процедуры.
+        for (int i = 0; i < _pages.Count; i++)
+        {
+            var hashed = _pages[i].Fields.Where(f => f.HashIt && f.Unsupported == null && !IsDisabled(f)).ToList();
+            if (hashed.Count < 2)
+                continue;
+            byte[]? first = HashOf(hashed[0]);
+            PassportField? differs = hashed.Skip(1).FirstOrDefault(f => !SameHash(first, HashOf(f)));
+            if (differs == null)
+                continue;
+
+            _activePage = i;
+            fieldName = differs.Name;
+            return MessageAccessor.GetMessage("ConfirmationPassword");
+        }
+
         return null;
     }
+
+    private static bool SameHash(byte[]? a, byte[]? b) =>
+        a == null ? b == null : b != null && a.AsSpan().SequenceEqual(b);
 
     /// <summary>
     /// «Не заполнено» по виду контрола. Смотрим то, что ввёл пользователь:
@@ -1156,6 +1216,9 @@ else
     /// </summary>
     private bool IsMissing(PassportField field)
     {
+        if (field.HashIt)
+            return HashOf(field) == null;
+
         if (field.Lookup != null || field.Picker != null)
             return ReadString(field.Name).Length == 0;
 

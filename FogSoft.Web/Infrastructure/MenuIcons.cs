@@ -64,6 +64,9 @@ public static class MenuIcons
 		["miAgencyTax"] = "briefcase",
 		["miPaymentType"] = "credit-card",
 		["miReportPartText"] = "file-earmark-word",
+
+		// Пункты администратора, которых нет в iMenu (AdminScreens).
+		["miProtectorUsers"] = "User.png",
 	};
 
 	/// <summary>Класс значка Bootstrap Icons (<c>bi bi-…</c>) для пункта меню; null — значка нет.</summary>

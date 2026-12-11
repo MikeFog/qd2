@@ -111,6 +111,8 @@ public static class MenuRoutes
 			{ "miStats.VolumeOfRealizationSec", new JournalRoute(Entities.StatVolumeOfRealizationSec, ManagerFilter: true) },
 			{ "miStats.VolumeRealizationByMonth", new JournalRoute(Entities.StatVolumeOfRealiztionByMonth, ManagerFilter: true) },
 			{ "miTransferJournal", new JournalRoute(Entities.TransferLog) },
+			// Пункт администратора, не из iMenu: «Журнал пользователей» Protector (AdminScreens, docs/tasks/web-protector.md).
+			{ AdminScreens.Users, new JournalRoute((Entities)(int)Protector.Domain.Entities.User) },
 			// MDIForm.ShowGraphVolumeOfRealizationByPerson: те же данные, что у miStats.VolumeOfRealization,
 			// но менеджер по умолчанию — текущий пользователь. Диаграммы десктопа (GraphForm)
 			// отложены (решение владельца, 2026-09-21), пока показываем таблицу.

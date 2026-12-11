@@ -55,6 +55,10 @@ public sealed class WebActionAuthorization : DataAccessor.IActionAuthorization
 
 	public void EnsureAllowed(int entityId, string actionName, int interfaceObjectId)
 	{
+		// Пользователи, группы и права — только администратору, и чтение тоже (docs/tasks/web-protector.md):
+		// dbo.IsActionEnabled у этих сущностей разрешает всё любому, а процедуры администратора не проверяют.
+		AdminScreens.EnsureAllowed(entityId, actionName);
+
 		if (string.IsNullOrEmpty(actionName) || _readActions.Contains(actionName))
 			return;
 

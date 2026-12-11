@@ -36,14 +36,18 @@ namespace FogSoft.Web.Infrastructure;
 /// Раньше упирались в это не все журналы: у сущностей без своего класса
 /// сущности (<c>entityClassName IS NULL</c>) сборка не запрашивается вовсе.
 ///
+/// <c>Protector</c> (2026-12-11): у пользователя (107) и связей станций (197, 220) в метаданных
+/// классы <c>Protector.Domain.*</c> в сборке <c>Protector</c> — отдельного приложения
+/// администрирования. Их части без WinForms подключены в ядро (docs/tasks/web-protector.md).
+///
 /// Долгосрочно: когда десктоп будет выведен из эксплуатации, правильным
 /// станет обновить метаданные и убрать это сопоставление. До тех пор оно —
 /// единственное место, где веб знает про имя десктопной сборки.
 /// </summary>
 public static class DomainAssemblyResolver
 {
-	/// <summary>Имена сборок десктопа, записанные в метаданных; в вебе обе — это ядро.</summary>
-	private static readonly string[] MetadataAssemblyNames = { "Merlin", "FogSoft.WinForm" };
+	/// <summary>Имена сборок десктопа, записанные в метаданных; в вебе все они — это ядро.</summary>
+	private static readonly string[] MetadataAssemblyNames = { "Merlin", "FogSoft.WinForm", "Protector" };
 
 	public static void Register()
 	{

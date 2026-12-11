@@ -241,6 +241,7 @@
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
     <Compile Include="Domain\User.cs" />
+    <Compile Include="Domain\User.WinForms.cs" />
     <Compile Include="Forms\UserPassport.cs">
       <SubType>Form</SubType>
     </Compile>
