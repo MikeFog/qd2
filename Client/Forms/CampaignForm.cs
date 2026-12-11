@@ -1379,6 +1379,7 @@ namespace Merlin.Forms
 				return;
 
 			int actionId = _campaign.Action.ActionId;
+			decimal oldPrice = _campaign.Action.TotalPrice;
 			int changedCount = 0;
 			DataTable issueErrors = SmartGrid.CreateDeleteErrorsTable();
 			int errorRowNumber = 1;
@@ -1416,10 +1417,20 @@ namespace Merlin.Forms
 				CampaignStatusChanged();
 			}
 
+			ShowPositionResult(changedCount, oldPrice, _campaign.Action.TotalPrice, issueErrors);
+		}
+
+		/// <summary>
+		/// Итог «Изменить позиционирование»: сколько выпусков изменено и что с ценой акции (то же сообщение, что после
+		/// одиночной смены позиции, — «Цена рекламной акции изменилась с … на …»), затем таблица отказов, если они были.
+		/// </summary>
+		protected static void ShowPositionResult(int changedCount, decimal oldPrice, decimal newPrice, DataTable issueErrors)
+		{
+			if (changedCount > 0)
+				UserMessage.ShowInformation(string.Format("Изменено выпусков: {0}.", changedCount)
+					+ Environment.NewLine + CampaignPart.PriceChangeText(oldPrice, newPrice));
 			if (issueErrors.Rows.Count > 0)
 				SmartGrid.ShowDeleteErrors(issueErrors, "Ошибки изменения позиционирования");
-			else
-				UserMessage.ShowInformation(string.Format("Изменено выпусков: {0}.", changedCount));
 		}
 
 		/// <summary>

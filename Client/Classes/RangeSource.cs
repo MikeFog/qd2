@@ -1343,6 +1343,7 @@ namespace Merlin.Classes
 			if (!r.CanChangePositions)
 				throw new InvalidOperationException(Tr.T(Properties.Resources.OperationNotAllowed));
 			WindowsSource.BatchResult result = new WindowsSource.BatchResult();
+			decimal oldPrice = action.TotalPrice;
 			WindowsSource.RunInTransaction(() =>
 			{
 				foreach (SlotGroup group in content.Groups.OrderBy(g => g.Slot).ThenBy(g => g.RollerId).ThenBy(g => g.PositionId))
@@ -1352,6 +1353,8 @@ namespace Merlin.Classes
 				if (result.Done > 0)
 					action.Recalculate(false);
 			});
+			if (result.Done > 0)
+				result.PriceMessage = CampaignPart.PriceChangeText(oldPrice, action.TotalPrice);
 			return result;
 		}
 

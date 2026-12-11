@@ -2415,3 +2415,4 @@ code	Введите новый пароль.	Ingrese la nueva contraseña.
 code	Пароль пользователя 'admin' изменён.	Se cambió la contraseña del usuario 'admin'.
 code	Пересчитать остатки во всех рекламных окнах?	¿Recalcular los remanentes en todas las ventanas publicitarias?
 code	Пока идёт пересчёт, размещение рекламы у всех пользователей ждёт его окончания. Заодно удаляются акции без кампаний и история старше срока хранения из «Системных настроек».	Mientras dura el recálculo, la colocación de publicidad de todos los usuarios espera a que termine. Además se eliminan las campañas sin pautas y el historial más antiguo que el plazo de conservación de la «Configuración del sistema».
+code	Изменено выпусков: {0}.	Emisiones modificadas: {0}.

@@ -832,6 +832,7 @@ namespace Merlin.Forms.CreateActionMaster
                 return;
 
             Dictionary<int, string> massmediaNames = new Dictionary<int, string>();
+            decimal oldPrice = _action.TotalPrice;
             int changedCount = 0;
             System.Data.DataTable issueErrors = FogSoft.WinForm.Controls.SmartGrid.CreateDeleteErrorsTable();
             int errorRowNumber = 1;
@@ -878,10 +879,7 @@ namespace Merlin.Forms.CreateActionMaster
                 rangeGrid.RefreshGrid();
             }
 
-            if (issueErrors.Rows.Count > 0)
-                FogSoft.WinForm.Controls.SmartGrid.ShowDeleteErrors(issueErrors, "Ошибки изменения позиционирования");
-            else
-                UserMessage.ShowInformation(string.Format("Изменено выпусков: {0}.", changedCount));
+            ShowPositionResult(changedCount, oldPrice, _action.TotalPrice, issueErrors);
         }
 
         /// <summary>

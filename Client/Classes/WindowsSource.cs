@@ -716,6 +716,9 @@ namespace Merlin.Classes
 
 			public int Failed => Errors.Rows.Count;
 
+			/// <summary>«Цена рекламной акции изменилась с … на …» — только у «Изменить позиционирование» после пересчёта; null — пересчёта не было.</summary>
+			public string PriceMessage { get; internal set; }
+
 			internal void Refuse(string name, string reason) => Errors.Rows.Add(name, reason);
 		}
 
@@ -1004,6 +1007,7 @@ namespace Merlin.Classes
 			if (campaign.CampaignType != Campaign.CampaignTypes.Simple || !campaign.CanChangePositions)
 				throw new InvalidOperationException(Tr.T(Properties.Resources.OperationNotAllowed));
 			BatchResult result = new BatchResult();
+			decimal oldPrice = campaign.Action.TotalPrice;
 			RunInTransaction(() =>
 			{
 				foreach (DataRow row in InLockOrder(issues.Rows))
@@ -1012,6 +1016,8 @@ namespace Merlin.Classes
 				if (result.Done > 0)
 					campaign.RecalculateAction(false);
 			});
+			if (result.Done > 0)
+				result.PriceMessage = CampaignPart.PriceChangeText(oldPrice, campaign.Action.TotalPrice);
 			return result;
 		}
 

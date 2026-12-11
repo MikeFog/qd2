@@ -1414,7 +1414,7 @@
                 rangeResult = RangeSource.ChangeSlotPositions(range, toChange, position);
                 ReloadWeekCore();
             });
-            await AfterBatch(rangeResult, done => Tr.Format("Изменено выпусков: {0}, не изменено: {1}", done, rangeResult!.Failed), "Выпуск"); // i18n-ok: заголовок колонки переводит ObjectList при выводе
+            await AfterPositionChange(title, rangeResult);
             return;
         }
 
@@ -1447,7 +1447,33 @@
             if (_selected != null)
                 _panel = WindowsSource.LoadWindowIssues(_open!, _selected, _view.ShowUnconfirmed);
         });
-        await AfterBatch(result, done => Tr.Format("Изменено выпусков: {0}, не изменено: {1}", done, result!.Failed), "Выпуск"); // i18n-ok: заголовок колонки переводит ObjectList при выводе
+        await AfterPositionChange(title, result);
+    }
+
+    /// <summary>
+    /// Итог «Изменить позиционирование» (десктоп — CampaignForm.ShowPositionResult): сколько выпусков изменено и что с ценой
+    /// акции («Цена рекламной акции изменилась с … на …», как после одиночной смены позиции), затем таблица отказов, если были.
+    /// Страница обновляется до окна итога — цена в шапке уже новая.
+    /// </summary>
+    private async Task AfterPositionChange(string title, WindowsSource.BatchResult? result)
+    {
+        if (result == null)
+            return;
+        if (result.Done > 0)
+        {
+            await Changed.InvokeAsync();
+            await Dialogs.ShowAsync(title, builder =>
+            {
+                builder.OpenElement(0, "p");
+                builder.AddContent(1, Tr.Format("Изменено выпусков: {0}.", result.Done));
+                builder.CloseElement();
+                builder.AddContent(2, result.PriceMessage);
+            }, okText: Tr.T("Ок"), showCancel: false);
+        }
+        if (result.Failed > 0)
+            await Tables.ShowAsync(Tr.Format("Изменено выпусков: {0}, не изменено: {1}", result.Done, result.Failed), result.Errors,
+                new Entity.Attribute("name", "Выпуск", "nvarchar"), // i18n-ok: заголовок колонки переводит ObjectList при выводе
+                new Entity.Attribute("description", "Ошибка", "nvarchar")); // i18n-ok: заголовок колонки переводит ObjectList при выводе
     }
 
     /// <summary>
