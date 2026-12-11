@@ -24,8 +24,8 @@ namespace Protector.Domain
 	}
 
 	/// <summary>
-	/// Пользователь. Здесь — часть без WinForms (общая с вебом, подключена в FogSoft.Core); формы, выбор прав и меню,
-	/// проверка лицензии при создании — в User.WinForms.cs, только в Protector.
+	/// Пользователь. Здесь — часть без WinForms (общая с вебом, подключена в FogSoft.Core); формы, выбор прав и меню —
+	/// в User.WinForms.cs, только в Protector.
 	/// </summary>
 	public partial class User : ObjectContainer 
 	{

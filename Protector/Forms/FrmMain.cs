@@ -34,7 +34,6 @@ namespace Protector.Forms
 		private ToolStripSeparator toolStripMenuItem1;
 		private ToolStripMenuItem miExit;
 		private ToolStripMenuItem tlsmAdministration;
-		private ToolStripMenuItem tsmiLicense;
 		private ToolStripSeparator toolStripSeparator2;
 		private ToolStripMenuItem miChangePassAdmin;
 		private ToolStripMenuItem miSysParams;
@@ -154,7 +153,6 @@ namespace Protector.Forms
             this.tlsmAdministration = new System.Windows.Forms.ToolStripMenuItem();
             this.tsmiRecalculateTariffWindows = new System.Windows.Forms.ToolStripMenuItem();
             this.miSysParams = new System.Windows.Forms.ToolStripMenuItem();
-            this.tsmiLicense = new System.Windows.Forms.ToolStripMenuItem();
             this.MDIMenu.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -234,8 +232,7 @@ namespace Protector.Forms
             // 
             this.tlsmAdministration.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.tsmiRecalculateTariffWindows,
-            this.miSysParams,
-            this.tsmiLicense});
+            this.miSysParams});
             this.tlsmAdministration.Name = "tlsmAdministration";
             this.tlsmAdministration.Size = new System.Drawing.Size(199, 29);
             this.tlsmAdministration.Text = "Администрирование";
@@ -253,14 +250,6 @@ namespace Protector.Forms
             this.miSysParams.Size = new System.Drawing.Size(349, 34);
             this.miSysParams.Text = "Настройки...";
             this.miSysParams.Click += new System.EventHandler(this.miSysParams_Click);
-            // 
-            // tsmiLicense
-            // 
-            this.tsmiLicense.Name = "tsmiLicense";
-            this.tsmiLicense.Size = new System.Drawing.Size(349, 34);
-            this.tsmiLicense.Text = "Лицензия...";
-            this.tsmiLicense.Visible = false;
-            this.tsmiLicense.Click += new System.EventHandler(this.tsmiLicense_Click);
             // 
             // FrmMain
             // 
@@ -382,12 +371,6 @@ namespace Protector.Forms
 		{
 			About frm = new About { ImgNameBackground = "Resources.Splash.png", ImgNameBackgroundMain = "Resources.SplashMain.png" };
 			frm.ShowDialog(this);
-		}
-
-		private void tsmiLicense_Click(object sender, EventArgs e)
-		{
-			LicenseLoader loader = new LicenseLoader();
-			loader.ShowDialog(this);
 		}
 
 		private void miChangePassAdmin_Click(object sender, EventArgs e)

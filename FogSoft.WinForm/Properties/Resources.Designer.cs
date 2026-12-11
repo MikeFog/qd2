@@ -265,33 +265,6 @@ namespace FogSoft.WinForm.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ошибка чтения лицензии..
-        /// </summary>
-        public static string LicenceError {
-            get {
-                return ResourceManager.GetString("LicenceError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ошибка при проверке лицензии.{0}Превышено максимальное число пользователей..
-        /// </summary>
-        public static string LicenseErrorUsersCount {
-            get {
-                return ResourceManager.GetString("LicenseErrorUsersCount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Лицензия просрочена..
-        /// </summary>
-        public static string LicenseExpired {
-            get {
-                return ResourceManager.GetString("LicenseExpired", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Запуск приложения....
         /// </summary>
         public static string LoginApplicationStart {

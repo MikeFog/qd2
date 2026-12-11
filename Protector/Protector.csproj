@@ -165,7 +165,6 @@
     <Content Include="app.ico" />
     <Content Include="Icons\about.png" />
     <None Include="app.manifest" />
-    <None Include="Resources\open.png" />
     <EmbeddedResource Include="Forms\SetUsersDiscount.resx">
       <DependentUpon>SetUsersDiscount.cs</DependentUpon>
     </EmbeddedResource>
@@ -176,7 +175,6 @@
       <DependentUpon>ChangePasswordFrm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Icons\default.png" />
-    <None Include="Resources\ArrowDown.png" />
     <EmbeddedResource Include="Icons\Massmedia.png" />
     <EmbeddedResource Include="Icons\Administration.png" />
     <EmbeddedResource Include="Icons\DeleteItem.png" />
@@ -184,9 +182,6 @@
     <EmbeddedResource Include="Icons\Properties.png" />
     <EmbeddedResource Include="Icons\RefreshItem.png" />
     <EmbeddedResource Include="Icons\User.png" />
-    <EmbeddedResource Include="Forms\LicenseLoader.resx">
-      <DependentUpon>LicenseLoader.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Resources\SplashMain.png" />
     <EmbeddedResource Include="Resources\cancelhover.gif" />
     <EmbeddedResource Include="Resources\cancel.gif" />
@@ -228,13 +223,6 @@
       <DependentUpon>SetUsersDiscount.cs</DependentUpon>
     </Compile>
     <Compile Include="Launcher.cs" />
-    <Compile Include="Forms\LicenseLoader.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\LicenseLoader.Designer.cs">
-      <DependentUpon>LicenseLoader.cs</DependentUpon>
-    </Compile>
-    <Compile Include="License\AdvertAgLicence.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

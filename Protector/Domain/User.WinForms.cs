@@ -3,7 +3,6 @@ using FogSoft.WinForm.Classes;
 using FogSoft.WinForm.DataAccess;
 using FogSoft.WinForm.Forms;
 using Protector.Forms;
-using Protector.License;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -123,14 +122,6 @@ namespace Protector.Domain
 			}
 		}
 
-		public override bool Update()
-		{
-			if (IsNew && !AdvertAgLicence.CheckLicenseUsersCountForAdd())
-				return false;
-
-			return base.Update();
-		}
-        
 		public override bool ShowPassport(IWin32Window owner)
 		{
 			try

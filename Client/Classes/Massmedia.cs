@@ -280,10 +280,9 @@ namespace Merlin.Classes
 			procParameters[ParamNames.MassmediaId] = MassmediaId;
 		}
 
-		// Update() переехал в Massmedia.WinForms.cs — не диалог, но лицензионная
-		// проверка внутри (AdvertAgLicence) сама показывает UserMessage. Модуль
-		// лицензий — отдельная, живая подсистема (см. обсуждение в чате 2026-08-21),
-		// трогать её сейчас не входит в задачу разбора хвостов.
+		// Update() с SubmitChildrenChanges — в Massmedia.WinForms.cs: в вебе станции пишет
+		// PassportDialog (Update, затем SubmitChildrenChanges), в ядре второй вызов задвоил бы их.
+		// Проверка лицензии на число станций удалена 11.12.2026 вместе с лицензиями.
 
 		internal static DataView LoadMassmediaList()
 		{
@@ -441,11 +440,9 @@ namespace Merlin.Classes
 		/// Связь радиостанции с агентствами: то, что отметили и сняли в
 		/// селекторе на странице «Агентства».
 		///
-		/// Перенесено из Update() в Massmedia.WinForms.cs без изменений. Там
-		/// оно оказалось недоступно сборке без UI: весь override Update()
-		/// уехал в UI-половину вместе с проверкой лицензии, которая показывает
-		/// диалог. Проверка лицензии там и осталась — это десктопное поведение
-		/// и открытый вопрос №3 плана, — а запись связей нужна обеим версиям.
+		/// Перенесено из Update() в Massmedia.WinForms.cs без изменений: запись
+		/// связей нужна обеим версиям. Десктоп зовёт её из Update(), веб —
+		/// PassportDialog сразу после Update().
 		/// </summary>
 		public override void SubmitChildrenChanges()
 		{

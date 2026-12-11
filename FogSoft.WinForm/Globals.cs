@@ -22,33 +22,15 @@ namespace FogSoft.WinForm
 	// Globals.Core.cs — см. docs/tasks/web-migration.md, этап 0.
 	public static partial class Globals
 	{
-		private const int LicenseCheckInterval = 60000;
-
 		private static Form mdiParent;
 		private static IconLoaderDelegate iconLoader;
 		private static readonly ReportExporter crReportExporter;
-		private static readonly Timer _tmrLicenseCheck;
-        
-		public delegate void VoidCallback();
 
-		public static event EmptyDelegate OnCheckLicense;
+		public delegate void VoidCallback();
 
 		static Globals()
 		{
 			crReportExporter = new ReportExporter();
-			/*
-			_tmrLicenseCheck = new Timer {Interval = LicenseCheckInterval};
-			_tmrLicenseCheck.Tick += LicenseCheck;
-			_tmrLicenseCheck.Start();
-			*/
-		}
-
-		private static void LicenseCheck(object sender, EventArgs e)
-		{
-			if (OnCheckLicense != null)
-				OnCheckLicense();
-
-			_tmrLicenseCheck.Start();
 		}
 
 		public static Form MdiParent

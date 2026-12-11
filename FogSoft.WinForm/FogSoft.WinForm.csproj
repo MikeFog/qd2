@@ -389,10 +389,6 @@
     <Compile Include="Forms\TreeViewMultiSelector.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="License\ColonLinesReader.cs" />
-    <Compile Include="License\KeyManager.cs" />
-    <Compile Include="License\License.cs" />
-    <Compile Include="License\LicenseReader.cs" />
     <Compile Include="Passport\Classes\PageButton.cs" />
     <Compile Include="Passport\Classes\PageFieldDateTime.cs" />
     <Compile Include="Passport\Classes\PageFieldDependentLookup.cs" />

@@ -240,9 +240,6 @@
   <data name="LoginErrorWithSuperAdmin" xml:space="preserve">
     <value>Невозможно осуществить вход в систему "Рекламное агенство" с ролью главного администратора.</value>
   </data>
-  <data name="LicenseErrorProduct" xml:space="preserve">
-    <value>Ошибка при проверке лицензии.{0}Лицензия зарегистрированная на другой продукт.</value>
-  </data>
   <data name="AdvertTypeMastBeSelected" xml:space="preserve">
     <value>Для редактирования активированной спонсорской кампании необходимо выбрать предмет рекламы.</value>
   </data>
@@ -270,9 +267,6 @@
   <data name="FinishDateShouldBeInsidePricelistDates" xml:space="preserve">
     <value>Значение поля 'Оканчивая' должно быть больше даты окончания действия прайс-листа: {0}.</value>
   </data>
-  <data name="LicenseCheck" xml:space="preserve">
-    <value>Проверка лицензии...</value>
-  </data>
   <data name="NoPricelistForGivenDate" xml:space="preserve">
     <value>Для выбранной даты отсутствует прайс-лист.</value>
   </data>
@@ -282,17 +276,11 @@
   <data name="ExportProblem" xml:space="preserve">
     <value>При экспорте произошли ошибки. Возможно, не все файлы проэкспортировались. Обратитесь к вашему системному администратору за помощью.</value>
   </data>
-  <data name="LicenseError" xml:space="preserve">
-    <value>Неудалось проверить лицензию или она просрочена.</value>
-  </data>
   <data name="DummyRollerWithZeroDuration" xml:space="preserve">
     <value>Вы пытаетесь создать ролик-пустышку с нулевой прододжительностью. Это запрещено.</value>
   </data>
   <data name="CheckNewMessage" xml:space="preserve">
     <value>Проверка новых сообщений в системе...</value>
-  </data>
-  <data name="LicenseErrorCannotAddMassmedia" xml:space="preserve">
-    <value>Невозможно добавить СМИ, так как будет превышено максимальное возможное количество СМИ, разрешенное по лицензии.</value>
   </data>
   <data name="FirmChangeSuccess" xml:space="preserve">
     <value>Фирма-заказчик успешно изменена.</value>
@@ -302,9 +290,6 @@
   </data>
   <data name="PackModulePricelistNotFound" xml:space="preserve">
     <value>Не найден прайс-лист для пакетного модуля '{0}' на указанную дату.</value>
-  </data>
-  <data name="LicenseErrorMassmediaCount" xml:space="preserve">
-    <value>Ошибка при проверке лицензии.{0}Превышено максимальное число СМИ.</value>
   </data>
   <data name="Ластик1" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Ластик1.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>

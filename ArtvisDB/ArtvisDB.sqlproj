@@ -574,11 +574,9 @@
     <Build Include="dbo\Stored Procedures\sp_ChangeTariffWindowMarkedStatus.sql" />
     <Build Include="dbo\Stored Procedures\CampaignsIssueDelete.sql" />
     <Build Include="dbo\Stored Procedures\ModulePriceLists.sql" />
-    <Build Include="dbo\Stored Procedures\LicenseLoad.sql" />
     <Build Include="dbo\Stored Procedures\stat_Balance.sql" />
     <Build Include="dbo\Stored Procedures\CampaignDaysTreePassport.sql" />
     <Build Include="dbo\Stored Procedures\DiscountValueIUD.sql" />
-    <Build Include="dbo\Stored Procedures\LicenseGet.sql" />
     <Build Include="dbo\Stored Procedures\job_DeleteHistory.sql" />
     <Build Include="dbo\Stored Procedures\stat_BalanceManager.sql" />
     <Build Include="dbo\Stored Procedures\CampaignImportGrammofon.sql" />

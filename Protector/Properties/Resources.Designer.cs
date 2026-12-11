@@ -71,16 +71,6 @@ namespace Protector.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap ArrowDown {
-            get {
-                object obj = ResourceManager.GetObject("ArrowDown", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Подтверждение пароля не совпадает с новым паролем..
         /// </summary>
         internal static string ErrorChangePassword {
@@ -90,57 +80,11 @@ namespace Protector.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Невозможно добавить пользователя, так как будет превышено максимальное возможное количество пользователей, разрешенное по лицензии..
-        /// </summary>
-        internal static string LicenseErrorCannotAddUser {
-            get {
-                return ResourceManager.GetString("LicenseErrorCannotAddUser", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Превышено максимальное число СМИ..
-        /// </summary>
-        internal static string LicenseErrorMassmediaCount {
-            get {
-                return ResourceManager.GetString("LicenseErrorMassmediaCount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Лицензия зарегистрированная на другой продукт..
-        /// </summary>
-        internal static string LicenseErrorProduct {
-            get {
-                return ResourceManager.GetString("LicenseErrorProduct", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Превышено максимальное число пользователей..
-        /// </summary>
-        internal static string LicenseErrorUsersCount {
-            get {
-                return ResourceManager.GetString("LicenseErrorUsersCount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Только пользователи с привелегией администраторов {0}могут осуществить вход в административное приложение..
         /// </summary>
         internal static string NotAdminLogin {
             get {
                 return ResourceManager.GetString("NotAdminLogin", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap open {
-            get {
-                object obj = ResourceManager.GetObject("open", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
             }
         }
         

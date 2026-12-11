@@ -1192,7 +1192,6 @@ message	Запрещено редактировать заказ помечен�
 message	Запрещено удалять подтвержденную акцию.  Операция прервана.	No se permite eliminar una campaña confirmada.  Operación cancelada.
 message	Интервалы-исключения заданы неверно. Формат: ЧЧ:ММ-ЧЧ:ММ, несколько интервалов в одной строке разделяются точкой с запятой. Строка может начинаться с дней недели, например: "пн-пт 16:00-16:55; 18:00-19:00", а на следующей строке - другой набор: "сб,вс 10:00-11:00". Дни: пн вт ср чт пт сб вс; допускаются диапазон (пн-пт) и перечисление (пн,ср,пт), строка без дней действует все дни недели. Начало интервала должно быть раньше чем его окончание.	Los intervalos de exclusión son incorrectos. Formato: HH:MM-HH:MM; varios intervalos en una misma línea se separan con punto y coma. La línea puede comenzar con días de la semana, por ejemplo: "пн-пт 16:00-16:55; 18:00-19:00", y en la línea siguiente otro conjunto: "сб,вс 10:00-11:00". Días (abreviaturas rusas, de lunes a domingo): пн вт ср чт пт сб вс; se admiten rangos (пн-пт) y enumeraciones (пн,ср,пт); una línea sin días rige para todos los días de la semana. El inicio del intervalo debe ser anterior a su fin.
 message	Количество выходов в день должно быть больше нуля. Операция прервана.	La cantidad de emisiones por día debe ser mayor que cero. Operación cancelada.
-message	Лицензия просрочена.	La licencia está vencida.
 message	Модуль не может быть удален, так как на его базе сформированы рекламные кампании. Операция прервана.	No se puede eliminar el módulo porque existen pautas creadas a partir de él. Operación cancelada.
 message	Модульный прайс-лист не может быть удален, так как на его базе сформированы рекламные кампании. Операция прервана.	No se puede eliminar la lista de precios modular porque existen pautas creadas a partir de ella. Operación cancelada.
 message	Модульный прайс-лист не может быть удален, так как он используется в пакетных модулях. Операция прервана.	No se puede eliminar la lista de precios modular porque se utiliza en módulos en paquete. Operación cancelada.
@@ -1383,8 +1382,6 @@ message	У радиостанции не заполнены ролики обв�
 message	У радиостанции уже есть набор скидок с такой датой принятия. Операция прервана.	La emisora ya tiene un conjunto de descuentos con esa fecha de entrada en vigor. Operación cancelada.
 message	Удалить выходы рекламных роликов для времени {0} в соответствии с шаблоном?\r\n{3} [c {1} по {2}]	¿Eliminar las emisiones de spots publicitarios para la hora {0} según la plantilla?\r\n{3} [del {1} al {2}]
 message	Указан некорректный Email. Пожалуйста, проверьте введённые данные.	El Email indicado no es válido. Por favor, verifique los datos ingresados.
-message	Файл лицензии испорчен.	El archivo de licencia está dañado.
-message	Файл лицензии не найден.	No se encontró el archivo de licencia.
 message	Файл ролика '{0}' не найден.	No se encontró el archivo del spot '{0}'.
 message	Фирма не может быть удалена, так как у нее существуют ролики. Операция прервана.	No es posible eliminar la empresa porque tiene spots. Operación cancelada.
 message	Фирма с таким названием и ИНН уже существует. Пожалуйста, введите другое название или отредактируйте ИНН. Операция прервана.	Ya existe una empresa con ese nombre e ИНН. Por favor, ingrese otro nombre o modifique el ИНН. Operación cancelada.

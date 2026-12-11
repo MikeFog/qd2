@@ -11,7 +11,6 @@ using Merlin.Classes.Reports;
 using Merlin.Forms.CreateActionMaster;
 using Merlin.Forms.FilterForm;
 using Merlin.Forms.GridReport;
-using Merlin.License;
 using Merlin.Properties;
 using System;
 using System.Collections.Generic;
@@ -91,15 +90,6 @@ namespace Merlin.Forms
 				Application.DoEvents();
 				InitAnnouncementChecker();
 				Thread.Sleep(50);
-				args.ReportProgress(Resources.LicenseCheck);
-				Application.DoEvents();
-				string res = AdvertAgLicence.CheckLicense();
-				Thread.Sleep(50);
-				if (!string.IsNullOrEmpty(res))
-				{
-					args.ReportProgress(res);
-					return false;
-				}
 
                 GlobalContext.Properties["user"] = SecurityManager.LoggedUser.LoginName;
                 return true;
@@ -993,7 +983,6 @@ namespace Merlin.Forms
 				base.OnLoad(e);
 				InitAnnouncementChecker();
 				Activate();
-				Globals.OnCheckLicense += AdvertAgLicence.CheckLicenseByTimer;
 
 				CheckAnnouncements(null, null);
 			}

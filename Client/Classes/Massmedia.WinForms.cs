@@ -7,7 +7,6 @@ using FogSoft.WinForm.Controls;
 using FogSoft.WinForm.DataAccess;
 using FogSoft.WinForm.Passport.Forms;
 using Merlin.Forms;
-using Merlin.License;
 
 namespace Merlin.Classes
 {
@@ -41,9 +40,6 @@ namespace Merlin.Classes
 
 		public override bool Update()
 		{
-			if (IsNew && !AdvertAgLicence.CheckLicenseMassmediasCountForAdd())
-				return false;
-
 			if (!base.Update())
 				return false;
 

@@ -1151,7 +1151,6 @@
     <Compile Include="Forms\TransferDayForm.Designer.cs">
       <DependentUpon>TransferDayForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="License\AdvertAgLicence.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

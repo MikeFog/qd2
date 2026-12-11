@@ -328,51 +328,6 @@ namespace Merlin.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Проверка лицензии....
-        /// </summary>
-        public static string LicenseCheck {
-            get {
-                return ResourceManager.GetString("LicenseCheck", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Неудалось проверить лицензию или она просрочена..
-        /// </summary>
-        public static string LicenseError {
-            get {
-                return ResourceManager.GetString("LicenseError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Невозможно добавить СМИ, так как будет превышено максимальное возможное количество СМИ, разрешенное по лицензии..
-        /// </summary>
-        public static string LicenseErrorCannotAddMassmedia {
-            get {
-                return ResourceManager.GetString("LicenseErrorCannotAddMassmedia", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ошибка при проверке лицензии.{0}Превышено максимальное число СМИ..
-        /// </summary>
-        public static string LicenseErrorMassmediaCount {
-            get {
-                return ResourceManager.GetString("LicenseErrorMassmediaCount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ошибка при проверке лицензии.{0}Лицензия зарегистрированная на другой продукт..
-        /// </summary>
-        public static string LicenseErrorProduct {
-            get {
-                return ResourceManager.GetString("LicenseErrorProduct", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Невозможно осуществить вход в систему &quot;Рекламное агенство&quot; с ролью главного администратора..
         /// </summary>
         public static string LoginErrorWithSuperAdmin {
