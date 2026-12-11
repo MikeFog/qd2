@@ -549,9 +549,9 @@ Ctrl+Shift+A. В вебе их нет и не будет: решение вла�
 | 75 | Администрация → Агентства и налоги | `miAgencyTax` | `:212` → ShowAgencyTaxJournal:737 | MasterDetail | Agency (8) → AgencyTax (143) | перенесён деревом (2026-09-21) | 2 | — | 5 |
 | 138 | Администрация → Ввод остатков | `miSpecialActions` | `:230` → ShowSpecialAction:315 | Простой журнал + ManagerFilter | SpecialAction (207) | перенесён (SimpleJournal) | 2 | +2/−0 | 7 |
 | 26 | Администрация → Тип оплаты | `miPaymentType` | `:141` → ShowPaymentTypes:389 | Простой журнал | PaymentType (5) | перенесён (SimpleJournal) | 2 | — | 5 |
+| — | Администрация → Создание и изменение фирм | `miFirmAudit` | `:253` → inline:254 | Простой журнал | FirmAudit (1273) | сделан сразу в обоих (SimpleJournal), Deploy/104, 10.12.2026 | 0 | 0 | только админы |
 | 176 | Администрация → Менеджерские скидки | `miManagerDiscountHistory` | `:253` → inline:254 | Простой журнал | ManagerDiscountHistory (1266) | перенесён (SimpleJournal) | 0 | — | 0 |
 | 177 | Администрация → Причины выдачи менеджерской скидки | `miManagerDiscountReason` | `:255` → inline:256 | Простой журнал | ManagerDiscountReason (1267) | перенесён (SimpleJournal) | 0 | — | 0 |
-| — | Администрация → Создание и изменение фирм | `miFirmAudit` | `:253` → inline:254 | Простой журнал | FirmAudit (1273) | сделан сразу в обоих (SimpleJournal), Deploy/104, 10.12.2026 | 0 | 0 | только админы |
 | 120 | Администрация → Удаленные рекламные выпуски | `miLog` | `:226` → inline:227 | Простой журнал | LogDeletedIssue (193) | перенесён (SimpleJournal) | 2 | — | 5 |
 | 163 | Администрация → Удаление роликов-пустышек | `deleteDummyRollers` | `:238` → DeleteDummyRollers:270 | Действие без экрана | вопрос + `DeleteUnusedDummyRollers` | отложено 2026-09-21 (§10) | 0 | +2/−0 | 2 |
 | 164 | Администрация → Очистка журнала удаленных рекламных акций | `deleteDeletedActions` | `:240` → DeleteDeletedActions:283 | Действие без экрана | вопрос + `DeleteDeletedActions` | отложено 2026-09-21 (§10) | 0 | +2/−0 | 2 |

@@ -8,7 +8,8 @@
 --      «Идентификатор», «Дата создания», «Создатель», «Дата изменения», «Изменил»; отбор — «Начало интервала»
 --      (по умолчанию месяц назад), «Окончание интервала» (сегодня), «Показывать созданные», «Показывать изменённые»
 --      (обе включены). Порядок — по последнему событию, новые сверху.
---   3. Пункт меню miFirmAudit «Администрация → Создание и изменение фирм» после «Причин выдачи менеджерской скидки».
+--   3. Пункт меню miFirmAudit «Администрация → Создание и изменение фирм» перед «Менеджерскими скидками» и «Причинами
+--      выдачи менеджерской скидки» (11.12.2026, Миша: над этими двумя пунктами).
 --      Группам не выдаётся: видят только администраторы; кому ещё — дать в Протекторе.
 --   4. Журнал «Фирмы-заказчики» (набор колонок 1, Deploy/100–101): колонки «Дата создания», «Создатель», «Дата изменения»,
 --      «Изменил» остаются (11.12.2026, Миша: это и была просьба заказчика); если их нет — добавляются в конец, как в 101.
@@ -29,9 +30,9 @@ GO
 SET QUOTED_IDENTIFIER ON;   -- iTranslation.sourceHash - вычисляемая колонка
 GO
 IF COL_LENGTH(N'dbo.Firm', N'modUserID') IS NULL
-   OR NOT EXISTS (SELECT 1 FROM dbo.iMenu WHERE codeName = 'miManagerDiscountReason')
+   OR NOT EXISTS (SELECT 1 FROM dbo.iMenu WHERE codeName = 'miManagerDiscountHistory')
 BEGIN
-    RAISERROR(N'104: сначала 101 (аудит фирм); нужен пункт меню miManagerDiscountReason. Ничего не изменено.', 16, 1);
+    RAISERROR(N'104: сначала 101 (аудит фирм); нужен пункт меню miManagerDiscountHistory. Ничего не изменено.', 16, 1);
     SET NOEXEC ON;
 END
 GO
@@ -154,13 +155,17 @@ IF NOT EXISTS (SELECT 1 FROM dbo.iModuleProcedure WHERE entityID = @entity AND m
 GO
 
 -- =====================================================================
--- 3. Пункт меню: Администрация, сразу после «Причин выдачи менеджерской скидки». Групп нет — только администраторы.
+-- 3. Пункт меню: Администрация, сразу перед «Менеджерскими скидками» (за ними «Причины выдачи менеджерской скидки»).
+--    Групп нет — только администраторы. Где пункт уже заведён (ArtvisDev, 10.12.2026 — после «Причин»), переставляется.
 -- =====================================================================
 DECLARE @menuParent smallint, @menuPosition int;
-SELECT @menuParent = parentID, @menuPosition = position + 1 FROM dbo.iMenu WHERE codeName = 'miManagerDiscountReason';
+SELECT @menuParent = parentID, @menuPosition = position - 1 FROM dbo.iMenu WHERE codeName = 'miManagerDiscountHistory';
 IF NOT EXISTS (SELECT 1 FROM dbo.iMenu WHERE codeName = 'miFirmAudit')
     INSERT INTO dbo.iMenu (name, parentID, position, codeName, align, isPublic, isObsolete, name_es)
     VALUES (N'Создание и изменение фирм', @menuParent, @menuPosition, 'miFirmAudit', 'Left', 0, 0, N'Altas y cambios de empresas');
+ELSE
+    UPDATE dbo.iMenu SET parentID = @menuParent, position = @menuPosition
+    WHERE codeName = 'miFirmAudit' AND (parentID <> @menuParent OR position <> @menuPosition);
 GO
 
 -- =====================================================================
@@ -221,7 +226,12 @@ IF OBJECT_ID(N'dbo.FirmAuditJournal') IS NOT NULL
    AND (SELECT COUNT(*) FROM dbo.iEntityAttribute WHERE entityID = 1273 AND selector = 0) = 9
    AND EXISTS (SELECT 1 FROM dbo.iModuleProcedure mp JOIN dbo.iStoredProcedure sp ON sp.storedProcedureID = mp.storedProcedureID
                WHERE mp.entityID = 1273 AND mp.moduleID = 118 AND mp.actionNameID = 4 AND sp.name = 'FirmAuditJournal')
-   AND EXISTS (SELECT 1 FROM dbo.iMenu WHERE codeName = 'miFirmAudit')
+   AND EXISTS (SELECT 1 FROM dbo.iMenu fa JOIN dbo.iMenu h ON h.codeName = 'miManagerDiscountHistory'
+               WHERE fa.codeName = 'miFirmAudit' AND fa.parentID = h.parentID AND fa.position < h.position)
+   AND NOT EXISTS (SELECT 1 FROM dbo.iMenu fa JOIN dbo.iMenu r ON r.codeName = 'miManagerDiscountReason'
+                   WHERE fa.codeName = 'miFirmAudit' AND fa.parentID = r.parentID AND fa.position >= r.position)
+   AND NOT EXISTS (SELECT 1 FROM dbo.iMenu fa JOIN dbo.iMenu o ON o.parentID = fa.parentID AND o.position = fa.position
+                   WHERE fa.codeName = 'miFirmAudit' AND o.menuID <> fa.menuID)
    AND (SELECT COUNT(*) FROM dbo.iEntityAttribute WHERE entityID = 16 AND selector = 1 AND name IN ('createDate', 'creator', 'modDate', 'modifier')) = 4
    AND NOT EXISTS (SELECT 1 FROM dbo.iEntityAttribute WHERE entityID = 16 AND selector <> 1 AND name IN ('createDate', 'creator', 'modDate', 'modifier'))
    AND NOT EXISTS (SELECT 1 FROM dbo.iEntity WHERE entityID = 16 AND CAST(passport AS nvarchar(max)) LIKE N'%name="creator"%')
