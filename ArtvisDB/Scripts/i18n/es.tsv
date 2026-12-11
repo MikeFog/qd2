@@ -2367,3 +2367,17 @@ code	{0} с	{0} s
 code	Пользователи	Usuarios
 code	Введён	Ingresada
 code	Недостаточно прав: пользователи, группы и права доступны только администратору.	Permisos insuficientes: los usuarios, grupos y permisos solo están disponibles para el administrador.
+code	Права для пользователя: {0}	Permisos del usuario: {0}
+code	Пункты меню пользователя: {0}	Elementos de menú del usuario: {0}
+code	Группы пользователя: {0}	Grupos del usuario: {0}
+code	Коэффициенты пользователя: {0}	Coeficientes del usuario: {0}
+code	Администратору доступны все права, изменить их нельзя.	El administrador tiene todos los permisos; no se pueden modificar.
+code	Администратору доступны все пункты меню, изменить их нельзя.	El administrador tiene acceso a todos los elementos del menú; no se pueden modificar.
+code	— личная настройка пользователя (разрешение или запрет); без значка — права от групп.	— configuración personal del usuario (permiso o denegación); sin icono — permisos heredados de los grupos.
+code	— личная настройка пользователя (разрешение или запрет); без значка — пункты от групп.	— configuración personal del usuario (permiso o denegación); sin icono — elementos heredados de los grupos.
+code	Поиск по сущности или действию	Buscar por entidad o acción
+code	Отмечено: {0} из {1}	Marcados: {0} de {1}
+code	Личная настройка пользователя	Configuración personal del usuario
+code	Ничего не найдено	No se encontró nada
+caption	Коэфициент	Coeficiente
+action	Добавить прайс-лист	Agregar lista de precios

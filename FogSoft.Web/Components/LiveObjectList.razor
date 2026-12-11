@@ -16,7 +16,7 @@
 }
 @if (_data != null)
 {
-    <ExportableList Entity="Entity" Data="_data" Title="@Title" Changed="Reload" Failed="e => _error = e" />
+    <ExportableList Entity="Entity" Data="_data" Title="@Title" Changed="Reload" Failed="e => _error = e" Tools="AddButton" />
 }
 
 @code {
@@ -28,10 +28,37 @@
     /// <summary>Заголовок окна — имя файла выгрузки в Excel.</summary>
     [Parameter] public string? Title { get; set; }
 
+    /// <summary>
+    /// «Создать» над списком — у журнала десктопа это кнопка панели (действие AddItem сущности, в строке
+    /// оно скрыто). Возвращает true, если объект создан: тогда список перечитывается. null — кнопки нет.
+    /// </summary>
+    [Parameter] public Func<Task<bool>>? Add { get; set; }
+
+    [Parameter] public string? AddText { get; set; }
+
     private DataTable? _data;
     private string? _error;
 
     protected override Task OnInitializedAsync() => Reload();
+
+    /// <summary>Кнопка «Создать» для строки над списком; null — без кнопки (прежние окна не меняются).</summary>
+    private RenderFragment? AddButton => Add == null ? null : @<button class="btn btn-sm btn-primary" @onclick="AddAndReload">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>@AddText
+    </button>;
+
+    private async Task AddAndReload()
+    {
+        try
+        {
+            _error = null;
+            if (await Add!())
+                await Reload();
+        }
+        catch (Exception ex)
+        {
+            _error = ErrorPresenter.Describe(ex);
+        }
+    }
 
     private Task Reload() => Busy.RunAsync(() =>
     {

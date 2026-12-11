@@ -237,6 +237,15 @@ public sealed partial class ObjectActions
 			[Constants.EntityActions.AssignExisting] = (s, t) => s.AddModuleToPack((Merlin.Classes.PackModulePricelist)t),
 			[Constants.EntityActions.Clone] = (s, t) => s.Clone(t),
 		},
+		// Protector, User.DoAction (User.WinForms.cs): права, пункты меню, группы и коэффициенты пользователя
+		// (ObjectActions.Protector.cs). Только администратору — проверка сервера AdminScreens.EnsureAllowed.
+		["User"] = new()
+		{
+			["EditUserAdditionalRights"] = (s, t) => s.EditUserRights((Protector.Domain.User)t),
+			["EditUserAdditionalMenus"] = (s, t) => s.EditUserMenus((Protector.Domain.User)t),
+			["Groups"] = (s, t) => s.ShowUserGroups((Protector.Domain.User)t),
+			["EditDiscount"] = (s, t) => s.EditUserDiscounts((Protector.Domain.User)t),
+		},
 		// HeadCompany.DoAction: «Редактировать дочерние фирмы» — добавить фирмы в группу
 		// компаний (выбранные уходят из своих групп; опустевшая группа исчезает).
 		["HeadCompany"] = new()

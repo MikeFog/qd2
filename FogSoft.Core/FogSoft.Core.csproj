@@ -253,6 +253,7 @@
   <ItemGroup>
     <Compile Include="..\Protector\Domain\Entities.cs" Link="Protector\Entities.cs" />
     <Compile Include="..\Protector\Domain\User.cs" Link="Protector\User.cs" />
+    <Compile Include="..\Protector\Domain\UserDiscount.cs" Link="Protector\UserDiscount.cs" />
   </ItemGroup>
 
 </Project>

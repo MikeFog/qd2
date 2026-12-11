@@ -1,0 +1,80 @@
+/*
+    Окно «Права для пользователя». Высота списка ограничена: действий сотни,
+    окно не должно растягиваться на несколько экранов.
+*/
+
+.rights-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-bottom: var(--s-2);
+}
+
+.rights-tools input {
+    max-width: 360px;
+}
+
+.rights-count,
+.rights-legend {
+    color: var(--c-text-muted);
+    font-size: 13px;
+}
+
+.rights-legend {
+    margin-bottom: var(--s-2);
+}
+
+.rights-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    border: 1px solid var(--c-border);
+    border-radius: 4px;
+    padding: var(--s-2) var(--s-3);
+    font-size: 13px;
+}
+
+.rights-entity {
+    font-weight: 600;
+    margin-top: var(--s-2);
+}
+
+.rights-entity:first-child {
+    margin-top: 0;
+}
+
+.rights-item {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 1px var(--s-1) 1px var(--s-4);
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.rights-item:hover {
+    background: var(--c-accent-soft);
+}
+
+.rights-item .form-check-input {
+    margin: 0;
+}
+
+/* Изменённая в этом окне галочка — чтобы перед сохранением было видно, что меняется. */
+.rights-changed {
+    font-weight: 600;
+}
+
+.rights-personal {
+    color: var(--c-text-muted);
+}
+
+.rights-disabled .rights-item {
+    color: var(--c-text-muted);
+    cursor: default;
+}
+
+.rights-disabled .rights-item:hover {
+    background: none;
+}

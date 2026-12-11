@@ -32,10 +32,41 @@ public sealed class TreeSelection
 	private readonly List<object> _addedIds = new();
 	private readonly List<object> _deletedIds = new();
 
-	private TreeSelection(DataTable table, PassportTree tree)
+	/// <summary>
+	/// Режим объектов (<see cref="Preselected"/>): предок, отмеченный каскадом вверх, попадает в
+	/// <see cref="AddedIDs"/>, как в десктопном TreeView2 без DataSource (CheckNode зовёт CheckObject предка).
+	/// </summary>
+	private readonly bool _ancestorsSelected;
+
+	private TreeSelection(DataTable table, PassportTree tree, bool ancestorsSelected = false)
 	{
 		Table = table;
 		Root = Build(table, tree);
+		_ancestorsSelected = ancestorsSelected;
+	}
+
+	/// <summary>
+	/// Дерево с уже стоящими отметками — веб-аналог TreeViewSelector над сценарием связей с набором
+	/// «что уже выбрано» (TreeView2 без DataSource, отметка по SelectedItemsBitColumn). Отличия от
+	/// поля паспорта: узлы из <paramref name="checkedIds"/> отмечены при открытии (в списки
+	/// изменений не попадают), а предок, отмеченный каскадом вверх, считается выбранным
+	/// (<see cref="AddedIDs"/>). Id сравниваются строками.
+	/// </summary>
+	public static TreeSelection Preselected(DataTable table, PassportTree tree, IEnumerable<object> checkedIds)
+	{
+		var selection = new TreeSelection(table, tree, ancestorsSelected: true);
+		var ids = new HashSet<string>(checkedIds.Select(id => id.ToString() ?? ""));
+		foreach (TreeSelectionNode node in All(selection.Root))
+			node.Checked = node.Id != null && ids.Contains(node.Id.ToString() ?? "");
+		return selection;
+	}
+
+	private static IEnumerable<TreeSelectionNode> All(TreeSelectionNode node)
+	{
+		yield return node;
+		foreach (TreeSelectionNode child in node.Children)
+			foreach (TreeSelectionNode descendant in All(child))
+				yield return descendant;
 	}
 
 	/// <summary>Набор строк, из которого построено дерево.</summary>
@@ -53,6 +84,9 @@ public sealed class TreeSelection
 	/// сравниваются с <c>row["id"]</c> напрямую.
 	/// </summary>
 	public IReadOnlyList<object> AddedIDs => _addedIds;
+
+	/// <summary>Снятые id — десктопный <c>TreeView2.DeletedIDs</c>: было отмечено при открытии и снято.</summary>
+	public IReadOnlyList<object> DeletedIDs => _deletedIds;
 
 	/// <summary>
 	/// Состояние поля <paramref name="name"/> объекта паспорта: уже созданное либо новое по
@@ -117,7 +151,12 @@ public sealed class TreeSelection
 		CheckId(node.Id);
 
 		for (TreeSelectionNode? parent = node.Parent; parent != null; parent = parent.Parent)
-			parent.Checked = true;
+			if (!parent.Checked)
+			{
+				parent.Checked = true;
+				if (_ancestorsSelected)
+					CheckId(parent.Id);
+			}
 
 		foreach (TreeSelectionNode child in node.Children)
 			if (!child.Checked)

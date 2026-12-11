@@ -43,6 +43,9 @@ public static class EntityIcons
 		["Roller.png"] = "bi-music-note-beamed",
 		["SponsorProgram.png"] = "bi-award",
 		["tariff.ico"] = "bi-tag",
+		// Не сущность: пометка личной записи пользователя в дереве пунктов меню (UserAdditionalMenus.img,
+		// ObjectActions.Protector.cs). Тот же значок — у личной записи в окне прав (RightsSelector).
+		["tick.png"] = "bi-person-check",
 		["User.png"] = "bi-person",
 	};
 

@@ -1,0 +1,49 @@
+@using FogSoft.Web.Infrastructure
+@using FogSoft.WinForm.Classes
+
+@*
+    Окно «Права для пользователя»: действия сущностей с галочками, по сущностям, с поиском.
+    Логика и состояние — в RightsSelection; здесь только отрисовка. Действий — сотни
+    (285 на ArtvisDB), список рисуется целиком, без виртуализации.
+*@
+
+<div class="rights-tools">
+    <input type="search" class="form-control form-control-sm" placeholder="@(Tr.T("Поиск по сущности или действию"))"
+           value="@Selection.Search" @oninput="e => Selection.Search = e.Value?.ToString() ?? string.Empty" />
+    <span class="rights-count">@Tr.Format("Отмечено: {0} из {1}", Selection.CheckedCount, Selection.Items.Count)</span>
+</div>
+<div class="rights-legend">
+    <i class="bi bi-person-check" aria-hidden="true"></i>
+    @Tr.T("— личная настройка пользователя (разрешение или запрет); без значка — права от групп.")
+</div>
+<div class="rights-list @(Disabled ? "rights-disabled" : "")">
+    @{ bool any = false; }
+    @foreach (var group in Selection.Visible)
+    {
+        any = true;
+        <div class="rights-entity">@group.Key</div>
+        @foreach (RightsItem item in group)
+        {
+            <label class="rights-item @(item.Checked != item.Initial ? "rights-changed" : "")">
+                <input type="checkbox" class="form-check-input" checked="@item.Checked" disabled="@Disabled"
+                       @onchange="e => item.Checked = e.Value is bool b && b" />
+                <span>@item.Action</span>
+                @if (item.Personal)
+                {
+                    <i class="bi bi-person-check rights-personal" title="@(Tr.T("Личная настройка пользователя"))" aria-hidden="true"></i>
+                }
+            </label>
+        }
+    }
+    @if (!any)
+    {
+        <div class="state">@Tr.T("Ничего не найдено")</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RightsSelection Selection { get; set; } = default!;
+
+    /// <summary>Только просмотр (у администратора все права есть всегда).</summary>
+    [Parameter] public bool Disabled { get; set; }
+}
