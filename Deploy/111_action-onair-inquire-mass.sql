@@ -80,7 +80,7 @@ IF OBJECT_ID('dbo.iTranslation') IS NOT NULL
     MERGE dbo.iTranslation AS dst
     USING (VALUES
         (N'Эфирные справки', N'Certificados de emisión'),
-        (N'У кампаний акции нет выходов — справки печатать не за что.', N'Las pautas de la campaña no tienen emisiones: no hay nada que certificar.'),
+        (N'Невозможно распечатать эфирную справку, потому что период не закрыт трафик-менеджером.', N'No se puede imprimir el certificado de emisión porque el período no ha sido cerrado por el gestor de tráfico.'),
         (N'Архив готов, справок в нём: {0}. Выберите, куда сохранить архив.', N'El archivo comprimido está listo, certificados incluidos: {0}. Elija dónde guardarlo.'),
         (N'{0} к акции {1} для {2}', N'{0} de la campaña {1} para {2}')
         ) AS src ([source], [text])
@@ -115,7 +115,7 @@ DECLARE @translationsMissing INT = 0;
 IF OBJECT_ID('dbo.iTranslation') IS NOT NULL
     SET @translationsMissing = (SELECT COUNT(*) FROM (VALUES
         (N'Эфирные справки'),
-        (N'У кампаний акции нет выходов — справки печатать не за что.'),
+        (N'Невозможно распечатать эфирную справку, потому что период не закрыт трафик-менеджером.'),
         (N'Архив готов, справок в нём: {0}. Выберите, куда сохранить архив.'),
         (N'{0} к акции {1} для {2}')
     ) AS v ([source]) WHERE NOT EXISTS

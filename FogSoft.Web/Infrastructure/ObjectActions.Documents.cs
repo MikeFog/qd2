@@ -197,7 +197,7 @@ public sealed partial class ObjectActions
 		}
 		if (months!.Count == 0)
 		{
-			await ShowInfo(caption, Tr.T("У кампании нет выходов — справку печатать не за что."));
+			await ShowInfo(caption, Tr.T("Невозможно распечатать эфирную справку, потому что период не закрыт трафик-менеджером."));
 			return ActionEffect.None;
 		}
 
@@ -258,7 +258,7 @@ public sealed partial class ObjectActions
 		});
 		if (campaigns!.Count == 0)
 		{
-			await ShowInfo(caption, Tr.T("У кампаний акции нет выходов — справки печатать не за что."));
+			await ShowInfo(caption, Tr.T("Невозможно распечатать эфирную справку, потому что период не закрыт трафик-менеджером."));
 			return ActionEffect.None;
 		}
 
@@ -316,7 +316,7 @@ public sealed partial class ObjectActions
 		}).ToList();
 		if (files.Count == 0)
 		{
-			await ShowInfo(caption, Tr.T("У кампаний акции нет выходов — справки печатать не за что."));
+			await ShowInfo(caption, Tr.T("Невозможно распечатать эфирную справку, потому что период не закрыт трафик-менеджером."));
 			return ActionEffect.None;
 		}
 

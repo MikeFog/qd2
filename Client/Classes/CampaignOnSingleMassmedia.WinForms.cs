@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using FogSoft.WinForm;
 using FogSoft.WinForm.Classes;
 using FogSoft.WinForm.DataAccess;
+using FogSoft.WinForm.Forms;
 using Merlin.Forms;
 using Merlin.Reports;
 
@@ -49,6 +50,12 @@ namespace Merlin.Classes
 						dMonthsToShow.Add(date, date.ToString("MMMM yyy"));
 						dMonths.Add(date, date);
 					}
+				}
+
+				if (dMonthsToShow.Count == 0)
+				{
+					UserMessage.ShowInformation("Невозможно распечатать эфирную справку, потому что период не закрыт трафик-менеджером.");
+					return;
 				}
 
 				FrmMonths f = new FrmMonths(dMonthsToShow);

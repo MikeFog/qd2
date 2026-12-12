@@ -103,9 +103,10 @@ namespace Merlin.Classes
 
         public override bool IsActionEnabled(string actionName, ViewType type)
         {
-            if (actionName == ActionNames.PrintOnAirInquire)
-                return Action.IsConfirmed;
-            else return base.IsActionEnabled(actionName, type);
+            // Эфирная справка — только у подтверждённой акции и только при праве группы/пользователя (Deploy/111).
+            if (actionName == ActionNames.PrintOnAirInquire && !Action.IsConfirmed)
+                return false;
+            return base.IsActionEnabled(actionName, type);
         }
 
 

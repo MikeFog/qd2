@@ -1650,7 +1650,6 @@ code	У акции нет выходов — не за какой месяц в�
 code	Отметьте хотя бы одно агентство.	Marque al menos una agencia.
 code	Укажите дату договора у каждого отмеченного агентства.	Indique la fecha del contrato para cada agencia marcada.
 code	Эфирная справка печатается по кампании на радиостанции или пакетному модулю.	El certificado de emisión se imprime para una pauta en una emisora o para un módulo en paquete.
-code	У кампании нет выходов — справку печатать не за что.	La pauta no tiene emisiones: no hay nada que certificar.
 code	Шаблон документа агентства «{0}» не подходит: {1}	La plantilla de documento de la agencia «{0}» no es válida: {1}
 code	У акции нет кампаний — не по какому агентству печатать.	La campaña no tiene pautas: no hay agencia por la cual imprimir.
 code	Выбор агентств	Selección de agencias
@@ -2394,7 +2393,7 @@ code	Выберите рекламное агентство.	Seleccione la agenc
 code	Изменено кампаний: {0}	Pautas modificadas: {0}
 code	Изменено кампаний: {0}, не изменено: {1}	Pautas modificadas: {0}, no modificadas: {1}
 action	Эфирные справки	Certificados de emisión
-code	У кампаний акции нет выходов — справки печатать не за что.	Las pautas de la campaña no tienen emisiones: no hay nada que certificar.
+code	Невозможно распечатать эфирную справку, потому что период не закрыт трафик-менеджером.	No se puede imprimir el certificado de emisión porque el período no ha sido cerrado por el gestor de tráfico.
 code	Архив готов, справок в нём: {0}. Выберите, куда сохранить архив.	El archivo comprimido está listo, certificados incluidos: {0}. Elija dónde guardarlo.
 code	{0} к акции {1} для {2}	{0} de la campaña {1} para {2}
 code	Изменить позиционирование выпусков в выделенных окнах	Modificar el posicionamiento de las emisiones en las ventanas seleccionadas

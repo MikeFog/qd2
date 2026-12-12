@@ -376,7 +376,7 @@ namespace Merlin.Classes
 			}
 			if (campaigns.Count == 0)
 			{
-				UserMessage.ShowInformation("У кампаний акции нет выходов — справки печатать не за что.");
+				UserMessage.ShowInformation("Невозможно распечатать эфирную справку, потому что период не закрыт трафик-менеджером.");
 				return;
 			}
 
