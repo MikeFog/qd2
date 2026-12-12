@@ -72,8 +72,10 @@ namespace Merlin.Classes
 				if (f.ShowDialog(owner) == DialogResult.Cancel) return;
 
 
+				var batch = new OnAirInquireBatch();
 				foreach (object dm in f.CheckedItems.Keys)
-					ShowOnAirInquireReports((DateTime)dMonths[dm], f.IsOptionChecked);
+					AddOnAirInquireReports((DateTime)dMonths[dm], f.IsOptionChecked, batch);
+				batch.Show();
 			}
 			finally
 			{
@@ -81,13 +83,13 @@ namespace Merlin.Classes
 			}
 		}
 
-		internal override void ShowOnAirInquireReports(DateTime month, bool showPrice)
+		internal override void AddOnAirInquireReports(DateTime month, bool showPrice, OnAirInquireBatch batch)
 		{
 			if (parameters.ContainsKey("packmodulemassmediaID") && parameters["packmodulemassmediaID"] != null)
 			{
 				int mmId = ParseHelper.ParseToInt32(parameters["packmodulemassmediaID"].ToString(), -1);
 				if (mmId > 0)
-					ShowOnAirInquireReport(mmId, month, showPrice);
+					AddOnAirInquireReport(mmId, month, showPrice, batch);
 			}
 			else
 			{
@@ -99,24 +101,24 @@ namespace Merlin.Classes
 					{
 						int mmId = ParseHelper.ParseToInt32(row["packmodulemassmediaID"].ToString(), -1);
 						if (mmId > 0)
-							ShowOnAirInquireReport(mmId, month, showPrice);
+							AddOnAirInquireReport(mmId, month, showPrice, batch);
 					}
 				}
 			}
 		}
 
-		private void ShowOnAirInquireReport(int mmId, DateTime month, bool showPrice)
+		private void AddOnAirInquireReport(int mmId, DateTime month, bool showPrice, OnAirInquireBatch batch)
 		{
 			Massmedia massmedia = Massmedia.GetMassmediaByID(mmId);
 			DataSet rs = GetOnAirInquireReport(mmId, CampaignId, month, month.AddMonths(1).AddDays(-1));
 			OnAirInquireReport report = new OnAirInquireReport(this, Agency, rs, showPrice, massmedia, month);
-			string fileName = string.Format("{0} {1} {2} к акции {3} для {4}.doc",
+			string fileName = string.Format("{0} {1} {2} к акции {3} для {4}",
 				"Эфирная справка",
 				massmedia.Name,
 				month.ToString("MMMM yyyy"),
 				ActionId,
 				Action.FirmName);
-			report.Show("Эфирная справка", fileName);
+			batch.Add(report, this, fileName, ".doc");
 		}
 	}
 

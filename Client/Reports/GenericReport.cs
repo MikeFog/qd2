@@ -14,6 +14,27 @@ using Merlin.Classes;
 
 namespace Merlin.Reports
 {
+	/// <summary>Ответ на вопрос о подписях: спрашивают один раз, дальше отвечают тем же. Один экземпляр на пачку документов.</summary>
+	internal sealed class PaintingChoice
+	{
+		public const string OnAirInquireQuestion = "Распечатать эфирные справки с подготовленными подписями?";
+
+		private readonly string _question;
+		private bool? _answer;
+
+		public PaintingChoice(string question)
+		{
+			_question = question;
+		}
+
+		public bool Ask()
+		{
+			if (!_answer.HasValue)
+				_answer = UserMessage.ShowQuestion(_question) == DialogResult.Yes;
+			return _answer.Value;
+		}
+	}
+
     internal abstract class GenericReport
 	{
 		protected struct ReportParts
@@ -59,6 +80,8 @@ namespace Merlin.Reports
 		protected IOrganization _firm;
 		protected ReportClass _report;
         protected bool _isSealPrinted = false;
+		/// <summary>У одиночного документа — свой вопрос; пачка подставляет общий на все документы.</summary>
+		internal PaintingChoice Paintings { get; set; } = new PaintingChoice("Распечатать документ с подготовленными подписями?");
         private static Dictionary<string, string> _reportTextParts;
 
         protected GenericReport(ReportClass report, Agency agency)
@@ -169,7 +192,7 @@ namespace Merlin.Reports
 
 		protected void SetPaintings(Organization organization, DataTable dtData)
 		{
-			if(organization.Signature != null && UserMessage.ShowQuestion("Распечатать документ с подготовленными подписями?") == DialogResult.Yes)
+			if(organization.Signature != null && Paintings.Ask())
 			{
                 UpdateTopsOnChange(SetResolution(organization.Signature, DirPainting), DirPainting);
                 _report.Refresh();

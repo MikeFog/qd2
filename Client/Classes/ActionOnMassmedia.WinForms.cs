@@ -387,13 +387,15 @@ namespace Merlin.Classes
 			if (f.ShowDialog(owner) == DialogResult.Cancel) return;
 
 			Dictionary<object, object> checkedMonths = f.CheckedItems;
+			var batch = new Merlin.Reports.OnAirInquireBatch();
 			try
 			{
 				Cursor.Current = Cursors.WaitCursor;
 				foreach (OnAirInquireCampaign campaign in campaigns)
 					foreach (DateTime month in campaign.Months)
 						if (checkedMonths.ContainsKey(month))
-							((Campaign)campaign.Campaign).ShowOnAirInquireReports(month, f.IsOptionChecked);
+							((Campaign)campaign.Campaign).AddOnAirInquireReports(month, f.IsOptionChecked, batch);
+				batch.Show();
 			}
 			finally
 			{

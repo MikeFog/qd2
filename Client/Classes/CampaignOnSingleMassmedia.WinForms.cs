@@ -61,8 +61,10 @@ namespace Merlin.Classes
 				FrmMonths f = new FrmMonths(dMonthsToShow);
 				if (f.ShowDialog(owner) == DialogResult.Cancel) return;
 
+				var batch = new OnAirInquireBatch();
 				foreach (object dm in f.CheckedItems.Keys)
-					ShowOnAirInquireReports((DateTime)dMonths[dm], f.IsOptionChecked);
+					AddOnAirInquireReports((DateTime)dMonths[dm], f.IsOptionChecked, batch);
+				batch.Show();
 			}
 			finally
 			{
@@ -70,16 +72,18 @@ namespace Merlin.Classes
 			}
 		}
 
-		internal override void ShowOnAirInquireReports(DateTime month, bool showPrice)
+		internal override void AddOnAirInquireReports(DateTime month, bool showPrice, OnAirInquireBatch batch)
 		{
 			DataSet rs = GetOnAirInquireReport(MassmediaId, CampaignId, month, month.AddMonths(1).AddDays(-1));
 			OnAirInquireReport report = new OnAirInquireReport(this, Agency, rs, showPrice, Massmedia, month);
-			string fileName = string.Format("{0} для {1} к акции {2} для {3}.rtf",
+			// Месяц в имени: иначе справки за разные месяцы при сохранении затирают друг друга.
+			string fileName = string.Format("{0} для {1} {2} к акции {3} для {4}",
 				"Эфирная справка",
-				MassmediaName,
+				Massmedia.Name,
+				month.ToString("MMMM yyyy"),
 				ActionId,
 				Action.FirmName);
-			report.Show("Эфирная справка", fileName);
+			batch.Add(report, this, fileName, ".rtf");
 		}
 	}
 }

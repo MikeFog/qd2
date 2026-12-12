@@ -248,6 +248,6 @@ namespace Merlin.Classes
 		/// Окна эфирной справки за месяц (первое число): у кампании на станции — одно, у пакетной — по станциям.
 		/// Общая часть одиночной «Эфирной справки» и «Эфирных справок» акции.
 		/// </summary>
-		internal virtual void ShowOnAirInquireReports(DateTime month, bool showPrice) {}
+		internal virtual void AddOnAirInquireReports(DateTime month, bool showPrice, Merlin.Reports.OnAirInquireBatch batch) {}
 	}
 }
