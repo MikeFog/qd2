@@ -400,7 +400,7 @@ namespace Merlin.Classes
             foreach (var (campaign, label) in toChange)
                 if (!campaign.IsChangePossible)
                     ErrorManager.AddErrorRow(tableErrors, DateTime.Now,
-                        string.Format("{0}: {1}", label, MessageAccessor.GetMessage("ChangePaymentTypeIsForbidden")));
+                        string.Format("{0}: {1}", label, Tr.T(Properties.Resources.ChangePaymentTypeIsForbidden)));
 
             if (tableErrors.Rows.Count == 0)
             {
@@ -436,7 +436,7 @@ namespace Merlin.Classes
                 if (!campaign.IsChangePossible)
                 {
                     ErrorManager.AddErrorRow(tableErrors, DateTime.Now,
-                        string.Format("{0}: {1}", label, MessageAccessor.GetMessage("ChangePaymentTypeIsForbidden")));
+                        string.Format("{0}: {1}", label, Tr.T(Properties.Resources.ChangePaymentTypeIsForbidden)));
                     return;
                 }
 
