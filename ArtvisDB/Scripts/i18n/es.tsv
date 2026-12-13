@@ -1686,10 +1686,10 @@ code	Действует с	Vigente desde
 code	Комментарий (что изменилось)	Comentario (qué cambió)
 code	Проверить на акции №	Comprobar en la campaña n.º
 code	Файл больше 20 МБ — это не похоже на шаблон документа.	El archivo supera los 20 MB: no parece una plantilla de documento.
-code	Документ печатается по шаблону, который действует на дату документа. Пока шаблон вида не загружен, печатается начальный — из «Текста отчётов», тем же текстом, что в qd2.	El documento se imprime con la plantilla vigente en la fecha del documento. Mientras no se cargue una plantilla del tipo, se imprime la inicial, a partir del «Texto para informes», con el mismo texto que en qd2.
+code	Документ печатается по шаблону, который действует на дату документа. Пока шаблон вида не загружен, печатается начальный — из «Текста отчётов» в qd2, тем же текстом, что и там.	El documento se imprime con la plantilla vigente en la fecha del documento. Mientras no se cargue una plantilla del tipo, se imprime la inicial, a partir del «Texto para informes» de qd2, con el mismo texto que allí.
 code	Действует шаблон с {0:d} — «{1}»	Plantilla vigente desde el {0:d}: «{1}»
 code	Загруженные версии начнут действовать позже — сейчас печатается начальный шаблон	Las versiones cargadas entrarán en vigencia más adelante: ahora se imprime la plantilla inicial
-code	Шаблон не загружен — печатается начальный из «Текста отчётов»	No hay plantilla cargada: se imprime la inicial a partir del «Texto para informes»
+code	Шаблон не загружен — печатается начальный из «Текста отчётов» в qd2	No hay plantilla cargada: se imprime la inicial a partir del «Texto para informes» de qd2
 code	Скачать	Descargar
 code	Загрузить новую версию…	Cargar nueva versión…
 code	Проверить на акции…	Comprobar en una campaña…

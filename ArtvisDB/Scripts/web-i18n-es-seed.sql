@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2367 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2415 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -1212,7 +1212,6 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Запрещено удалять подтвержденную акцию.  Операция прервана.', N'No se permite eliminar una campaña confirmada.  Operación cancelada.'),
 (N'Интервалы-исключения заданы неверно. Формат: ЧЧ:ММ-ЧЧ:ММ, несколько интервалов в одной строке разделяются точкой с запятой. Строка может начинаться с дней недели, например: "пн-пт 16:00-16:55; 18:00-19:00", а на следующей строке - другой набор: "сб,вс 10:00-11:00". Дни: пн вт ср чт пт сб вс; допускаются диапазон (пн-пт) и перечисление (пн,ср,пт), строка без дней действует все дни недели. Начало интервала должно быть раньше чем его окончание.', N'Los intervalos de exclusión son incorrectos. Formato: HH:MM-HH:MM; varios intervalos en una misma línea se separan con punto y coma. La línea puede comenzar con días de la semana, por ejemplo: "пн-пт 16:00-16:55; 18:00-19:00", y en la línea siguiente otro conjunto: "сб,вс 10:00-11:00". Días (abreviaturas rusas, de lunes a domingo): пн вт ср чт пт сб вс; se admiten rangos (пн-пт) y enumeraciones (пн,ср,пт); una línea sin días rige para todos los días de la semana. El inicio del intervalo debe ser anterior a su fin.'),
 (N'Количество выходов в день должно быть больше нуля. Операция прервана.', N'La cantidad de emisiones por día debe ser mayor que cero. Operación cancelada.'),
-(N'Лицензия просрочена.', N'La licencia está vencida.'),
 (N'Модуль не может быть удален, так как на его базе сформированы рекламные кампании. Операция прервана.', N'No se puede eliminar el módulo porque existen pautas creadas a partir de él. Operación cancelada.'),
 (N'Модульный прайс-лист не может быть удален, так как на его базе сформированы рекламные кампании. Операция прервана.', N'No se puede eliminar la lista de precios modular porque existen pautas creadas a partir de ella. Operación cancelada.'),
 (N'Модульный прайс-лист не может быть удален, так как он используется в пакетных модулях. Операция прервана.', N'No se puede eliminar la lista de precios modular porque se utiliza en módulos en paquete. Operación cancelada.'),
@@ -1403,8 +1402,6 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'У радиостанции уже есть набор скидок с такой датой принятия. Операция прервана.', N'La emisora ya tiene un conjunto de descuentos con esa fecha de entrada en vigor. Operación cancelada.'),
 (N'Удалить выходы рекламных роликов для времени {0} в соответствии с шаблоном?' + NCHAR(13) + NCHAR(10) + N'{3} [c {1} по {2}]', N'¿Eliminar las emisiones de spots publicitarios para la hora {0} según la plantilla?' + NCHAR(13) + NCHAR(10) + N'{3} [del {1} al {2}]'),
 (N'Указан некорректный Email. Пожалуйста, проверьте введённые данные.', N'El Email indicado no es válido. Por favor, verifique los datos ingresados.'),
-(N'Файл лицензии испорчен.', N'El archivo de licencia está dañado.'),
-(N'Файл лицензии не найден.', N'No se encontró el archivo de licencia.'),
 (N'Файл ролика ''{0}'' не найден.', N'No se encontró el archivo del spot ''{0}''.'),
 (N'Фирма не может быть удалена, так как у нее существуют ролики. Операция прервана.', N'No es posible eliminar la empresa porque tiene spots. Operación cancelada.'),
 (N'Фирма с таким названием и ИНН уже существует. Пожалуйста, введите другое название или отредактируйте ИНН. Операция прервана.', N'Ya existe una empresa con ese nombre e ИНН. Por favor, ingrese otro nombre o modifique el ИНН. Operación cancelada.'),
@@ -1518,12 +1515,12 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Вернуть значения отбора по умолчанию. В силу вступят по «Применить».', N'Restablecer los valores del filtro por defecto. Se aplicarán al pulsar «Aplicar».'),
 (N'График размещения по нескольким акциям № {0} для {1}.xlsx', N'Plan de colocación de varias campañas N.º {0} para {1}.xlsx'),
 (N'График размещения для рекламной акции № {0} для {1}.xlsx', N'Plan de colocación de la campaña publicitaria N.º {0} para {1}.xlsx'),
-(N'График размещения по нескольким акциям № {0}', N'Plan de colocación de varias campañas N.º {0}');
-GO
-INSERT INTO #t ([source], [text]) VALUES
+(N'График размещения по нескольким акциям № {0}', N'Plan de colocación de varias campañas N.º {0}'),
 (N'График размещения для рекламной акции № {0}', N'Plan de colocación de la campaña publicitaria N.º {0}'),
 (N'Частичный график размещения для рекламной акции № {0}', N'Plan de colocación parcial de la campaña publicitaria N.º {0}'),
-(N'Программы:', N'Programas:'),
+(N'Программы:', N'Programas:');
+GO
+INSERT INTO #t ([source], [text]) VALUES
 (N'Всего трансляций: {0}', N'Total de emisiones: {0}'),
 (N'Время трансляций: {0}', N'Tiempo de emisión: {0}'),
 (N'Стоимость спланированной рекламы: {0:c}', N'Costo de la publicidad planificada: {0:c}'),
@@ -1675,7 +1672,6 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Отметьте хотя бы одно агентство.', N'Marque al menos una agencia.'),
 (N'Укажите дату договора у каждого отмеченного агентства.', N'Indique la fecha del contrato para cada agencia marcada.'),
 (N'Эфирная справка печатается по кампании на радиостанции или пакетному модулю.', N'El certificado de emisión se imprime para una pauta en una emisora o para un módulo en paquete.'),
-(N'У кампании нет выходов — справку печатать не за что.', N'La pauta no tiene emisiones: no hay nada que certificar.'),
 (N'Шаблон документа агентства «{0}» не подходит: {1}', N'La plantilla de documento de la agencia «{0}» no es válida: {1}'),
 (N'У акции нет кампаний — не по какому агентству печатать.', N'La campaña no tiene pautas: no hay agencia por la cual imprimir.'),
 (N'Выбор агентств', N'Selección de agencias'),
@@ -1712,10 +1708,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Комментарий (что изменилось)', N'Comentario (qué cambió)'),
 (N'Проверить на акции №', N'Comprobar en la campaña n.º'),
 (N'Файл больше 20 МБ — это не похоже на шаблон документа.', N'El archivo supera los 20 MB: no parece una plantilla de documento.'),
-(N'Документ печатается по шаблону, который действует на дату документа. Пока шаблон вида не загружен, печатается начальный — из «Текста отчётов», тем же текстом, что в qd2.', N'El documento se imprime con la plantilla vigente en la fecha del documento. Mientras no se cargue una plantilla del tipo, se imprime la inicial, a partir del «Texto para informes», con el mismo texto que en qd2.'),
+(N'Документ печатается по шаблону, который действует на дату документа. Пока шаблон вида не загружен, печатается начальный — из «Текста отчётов» в qd2, тем же текстом, что и там.', N'El documento se imprime con la plantilla vigente en la fecha del documento. Mientras no se cargue una plantilla del tipo, se imprime la inicial, a partir del «Texto para informes» de qd2, con el mismo texto que allí.'),
 (N'Действует шаблон с {0:d} — «{1}»', N'Plantilla vigente desde el {0:d}: «{1}»'),
 (N'Загруженные версии начнут действовать позже — сейчас печатается начальный шаблон', N'Las versiones cargadas entrarán en vigencia más adelante: ahora se imprime la plantilla inicial'),
-(N'Шаблон не загружен — печатается начальный из «Текста отчётов»', N'No hay plantilla cargada: se imprime la inicial a partir del «Texto para informes»'),
+(N'Шаблон не загружен — печатается начальный из «Текста отчётов» в qd2', N'No hay plantilla cargada: se imprime la inicial a partir del «Texto para informes» de qd2'),
 (N'Скачать', N'Descargar'),
 (N'Загрузить новую версию…', N'Cargar nueva versión…'),
 (N'Проверить на акции…', N'Comprobar en una campaña…'),
@@ -2020,13 +2016,13 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Модульная кампания этой акции ({0})', N'Pauta modular de esta campaña ({0})'),
 (N'Акция №{0} ({1})', N'Campaña n.º {0} ({1})'),
 (N'В этом окне:', N'En esta ventana:'),
-(N'Отсутствуют:', N'Faltan:');
-GO
-INSERT INTO #t ([source], [text]) VALUES
+(N'Отсутствуют:', N'Faltan:'),
 (N'Отметить все линейные кампании акции — веер по всем станциям', N'Marcar todas las pautas lineales de la campaña: abanico por todas las emisoras'),
 (N'Одна кампания — неделя рекламных окон её радиостанции: ставить ролики, смотреть выпуски окна, переносить их. Несколько — веер: слоты по всем отмеченным станциям.', N'Una pauta: la semana de ventanas publicitarias de su emisora: colocar spots, ver las emisiones de la ventana y trasladarlas. Varias: abanico, con franjas de todas las emisoras marcadas.'),
 (N'Выпусков акции за день по отмеченным кампаниям', N'Emisiones de la campaña en el día, en las pautas marcadas'),
-(N'Рекламные окна, веер: отмечено кампаний — {0}', N'Ventanas publicitarias, abanico: pautas marcadas — {0}'),
+(N'Рекламные окна, веер: отмечено кампаний — {0}', N'Ventanas publicitarias, abanico: pautas marcadas — {0}');
+GO
+INSERT INTO #t ([source], [text]) VALUES
 (N'выпуски акции у всех отмеченных кампаний', N'emisiones de la campaña en todas las pautas marcadas'),
 (N'не у всех', N'no en todas'),
 (N'выпуски фирмы в других акциях на всех станциях', N'emisiones de la empresa en otras campañas en todas las emisoras'),
@@ -2389,7 +2385,59 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Пакетные', N'De paquete'),
 (N'Слишком много неудачных попыток. Повторите через {0}.', N'Demasiados intentos fallidos. Vuelva a intentarlo en {0}.'),
 (N'{0} мин.', N'{0} min'),
-(N'{0} с', N'{0} s');
+(N'{0} с', N'{0} s'),
+(N'Пользователи', N'Usuarios'),
+(N'Введён', N'Ingresada'),
+(N'Недостаточно прав: пользователи, группы и права доступны только администратору.', N'Permisos insuficientes: los usuarios, grupos y permisos solo están disponibles para el administrador.'),
+(N'Права для пользователя: {0}', N'Permisos del usuario: {0}'),
+(N'Пункты меню пользователя: {0}', N'Elementos de menú del usuario: {0}'),
+(N'Группы пользователя: {0}', N'Grupos del usuario: {0}'),
+(N'Коэффициенты пользователя: {0}', N'Coeficientes del usuario: {0}'),
+(N'Администратору доступны все права, изменить их нельзя.', N'El administrador tiene todos los permisos; no se pueden modificar.'),
+(N'Администратору доступны все пункты меню, изменить их нельзя.', N'El administrador tiene acceso a todos los elementos del menú; no se pueden modificar.'),
+(N'— личная настройка пользователя (разрешение или запрет); без значка — права от групп.', N'— configuración personal del usuario (permiso o denegación); sin icono — permisos heredados de los grupos.'),
+(N'— личная настройка пользователя (разрешение или запрет); без значка — пункты от групп.', N'— configuración personal del usuario (permiso o denegación); sin icono — elementos heredados de los grupos.'),
+(N'Поиск по сущности или действию', N'Buscar por entidad o acción'),
+(N'Отмечено: {0} из {1}', N'Marcados: {0} de {1}'),
+(N'Личная настройка пользователя', N'Configuración personal del usuario'),
+(N'Ничего не найдено', N'No se encontró nada'),
+(N'Коэфициент', N'Coeficiente'),
+(N'Добавить прайс-лист', N'Agregar lista de precios'),
+(N'Группы пользователей', N'Grupos de usuarios'),
+(N'Создать новую группу', N'Crear grupo nuevo'),
+(N'Добавить в группу: {0}', N'Agregar al grupo: {0}'),
+(N'Пункты меню группы: {0}', N'Elementos de menú del grupo: {0}'),
+(N'Права для группы: {0}', N'Permisos del grupo: {0}'),
+(N'Удалить пользователя ''{0}'' из состава группы?', N'¿Eliminar al usuario ''{0}'' del grupo?'),
+(N'Отметьте кампании, у которых нужно сменить рекламное агентство.', N'Marque las pautas cuya agencia publicitaria desea cambiar.'),
+(N'Новое рекламное агентство', N'Nueva agencia publicitaria'),
+(N'У отмеченных кампаний нет общих рекламных агентств.', N'Las pautas marcadas no tienen agencias publicitarias en común.'),
+(N'Выберите рекламное агентство.', N'Seleccione la agencia publicitaria.'),
+(N'Изменено кампаний: {0}', N'Pautas modificadas: {0}'),
+(N'Изменено кампаний: {0}, не изменено: {1}', N'Pautas modificadas: {0}, no modificadas: {1}'),
+(N'Эфирные справки', N'Certificados de emisión'),
+(N'Невозможно распечатать эфирную справку, потому что период не закрыт трафик-менеджером.', N'No se puede imprimir el certificado de emisión porque el período no ha sido cerrado por el gestor de tráfico.'),
+(N'Архив готов, справок в нём: {0}. Выберите, куда сохранить архив.', N'El archivo comprimido está listo, certificados incluidos: {0}. Elija dónde guardarlo.'),
+(N'{0} к акции {1} для {2}', N'{0} de la campaña {1} para {2}'),
+(N'Изменить позиционирование выпусков в выделенных окнах', N'Modificar el posicionamiento de las emisiones en las ventanas seleccionadas'),
+(N'Нет права «Изменить позиционирование» у рекламной кампании.', N'No tiene el permiso «Modificar posicionamiento» para la pauta.'),
+(N'В выделенных окнах нечего менять.', N'En las ventanas seleccionadas no hay nada que modificar.'),
+(N'Каким роликам изменить позиционирование в выделенных окнах («{0}»)?', N'¿A qué spots modificar el posicionamiento en las ventanas seleccionadas («{0}»)?'),
+(N'Изменить позиционирование в выделенных окнах («{0}»)? ({1} шт.)', N'¿Modificar el posicionamiento en las ventanas seleccionadas («{0}»)? ({1} uds.)'),
+(N'Установить пользовательский коэффициент', N'Establecer coeficiente de usuario'),
+(N'Сменить пароль пользователя ''admin''', N'Cambiar la contraseña del usuario ''admin'''),
+(N'Пересчитать остатки в окнах', N'Recalcular remanentes en las ventanas'),
+(N'Отметьте пользователей, которым нужно установить коэффициент.', N'Marque los usuarios a los que se debe establecer el coeficiente.'),
+(N'Коэффициент должен быть от 0 до 100.', N'El coeficiente debe estar entre 0 y 100.'),
+(N'Выберите хотя бы одного пользователя.', N'Seleccione al menos un usuario.'),
+(N'Коэффициент установлен пользователям: {0}', N'Coeficiente establecido a usuarios: {0}'),
+(N'Коэффициент:', N'Coeficiente:'),
+(N'Недостаточно прав: этот пункт доступен только администратору.', N'Permisos insuficientes: este elemento solo está disponible para el administrador.'),
+(N'Введите новый пароль.', N'Ingrese la nueva contraseña.'),
+(N'Пароль пользователя ''admin'' изменён.', N'Se cambió la contraseña del usuario ''admin''.'),
+(N'Пересчитать остатки во всех рекламных окнах?', N'¿Recalcular los remanentes en todas las ventanas publicitarias?'),
+(N'Пока идёт пересчёт, размещение рекламы у всех пользователей ждёт его окончания. Заодно удаляются акции без кампаний и история старше срока хранения из «Системных настроек».', N'Mientras dura el recálculo, la colocación de publicidad de todos los usuarios espera a que termine. Además se eliminan las campañas sin pautas y el historial más antiguo que el plazo de conservación de la «Configuración del sistema».'),
+(N'Изменено выпусков: {0}.', N'Emisiones modificadas: {0}.');
 GO
 
 BEGIN TRANSACTION;

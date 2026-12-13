@@ -41,11 +41,17 @@ public static class MenuService
 		// Сортировка по position — тот же порядок, что и в десктопном меню.
 		foreach (DataRow row in dt.Select(null, "position"))
 		{
+			string? codeName = row["codeName"] == DBNull.Value ? null : row["codeName"].ToString();
+			// iMenu общая с qd2, где этот пункт открывает журнал «Текст для отчётов»; в вебе за ним
+			// экран шаблонов, поэтому и называется по экрану.
+			string name = string.Equals(codeName, ScreenRoutes.DocumentTemplates, StringComparison.OrdinalIgnoreCase)
+				? "Шаблоны документов" // i18n-ok: переводится ниже через Tr.T(name)
+				: row["name"].ToString() ?? "";
 			var node = new MenuNode
 			{
 				MenuId = int.Parse(row["menuID"].ToString()!),
-				Name = Tr.T(row["name"].ToString() ?? ""),
-				CodeName = row["codeName"] == DBNull.Value ? null : row["codeName"].ToString(),
+				Name = Tr.T(name),
+				CodeName = codeName,
 				Enabled = row["enabled"] != DBNull.Value && Convert.ToBoolean(row["enabled"]),
 				ImgResourcePath = row["imgResourcePath"] == DBNull.Value ? null : row["imgResourcePath"].ToString(),
 			};
