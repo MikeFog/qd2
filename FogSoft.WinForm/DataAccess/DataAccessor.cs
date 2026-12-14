@@ -507,6 +507,7 @@ namespace FogSoft.WinForm.DataAccess
 
 				procedureConfigsByName.TryGetValue(procedureName, out ProcedureConfig config);
 				config?.ProcessDataSet(ds);
+				TranslateTypeNames(ds);
 				return ds;
 			}
 			catch (Exception exp)
@@ -823,6 +824,7 @@ end
                 }
                 procedureConfigsByName.TryGetValue(procedureName, out ProcedureConfig config);
                 config?.ProcessDataSet(ds);
+                TranslateTypeNames(ds);
                 return ds;
 			}
 			catch(Exception exp)
@@ -836,6 +838,33 @@ end
 				}
 				throw;
 			}
+		}
+
+		// Колонки с названием типа кампании из iCampaignType: журналы (Campaigns) и статистика.
+		private static readonly string[] TypeNameColumns = { "campaignTypeName", "campaign_type", "campaignType" };
+		// Список выбора типа (отборы журналов и статистики, новая кампания): таблица с этим именем, колонка name.
+		private const string TypeListTable = "campaign_type";
+		private static readonly string[] TypeListColumns = { "name" };
+
+		/// <summary>
+		/// Названия типов кампаний процедуры берут из справочника базы по-русски: переводятся здесь, до того
+		/// как таблицу увидят список, поиск, сортировка и выгрузка. В десктопе переводчика нет — строки не трогаются.
+		/// </summary>
+		private static void TranslateTypeNames(DataSet ds)
+		{
+			foreach (DataTable table in ds.Tables)
+				foreach (string column in table.TableName == TypeListTable ? TypeListColumns : TypeNameColumns)
+				{
+					int i = table.Columns.IndexOf(column);
+					if (i < 0 || table.Columns[i].DataType != typeof(string))
+						continue;
+					foreach (DataRow row in table.Rows)
+						if (row[i] is string name && Tr.T(name) is string translated && translated != name)
+						{
+							row[i] = translated;
+							row.AcceptChanges();
+						}
+				}
 		}
 
 		// Creates Sql Parameters array from Collection with parameters

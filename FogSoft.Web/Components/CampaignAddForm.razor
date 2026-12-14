@@ -27,7 +27,7 @@
             <option value="">@Tr.T("— выберите —")</option>
             @foreach (DataRow t in Value.Choices.CampaignTypes.Rows)
             {
-                <option value="@t["id"]">@Tr.T(Convert.ToString(t["name"]))</option>
+                <option value="@t["id"]">@t["name"]</option>
             }
         </select>
     </label>

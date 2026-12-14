@@ -84,7 +84,7 @@ namespace Merlin.Classes
 		public Dictionary<string, object> PassportValues() => new Dictionary<string, object>
 		{
 			["radiostation"] = campaign.Name,
-			["campaignType"] = Tr.T(campaign.CampaignTypeName),
+			["campaignType"] = campaign.CampaignTypeName,
 			["rollerName"] = objectName,
 			[CurrentPositionField] = (int)RollerPositions.Undefined,
 		};

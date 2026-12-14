@@ -297,7 +297,7 @@ public sealed partial class ObjectActions
 				error = BuildDocuments(agency.Name, documents, jobs);
 				if (error != null)
 					return;
-				built.AddRange(documents.Select(d => (d, Tr.T(campaign.KindName))));
+				built.AddRange(documents.Select(d => (d, campaign.KindName)));
 			}
 		});
 		if (error != null)

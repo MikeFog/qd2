@@ -598,7 +598,7 @@ public sealed partial class ObjectActions
 		// Черновик — носитель значений паспорта; в десктопе ChildEntity кампании на время окна — CampaignDay.
 		PresentationObject template = EntityManager.GetEntity((int)Merlin.Entities.CampaignDay).NewObject;
 		template["radiostation"] = scope.Station;
-		template["campaignType"] = Tr.T(scope.CampaignTypeName);
+		template["campaignType"] = scope.CampaignTypeName;
 
 		List<int> issueIds = new();
 		Merlin.Classes.CampaignIssuesDeletion.Result? result = null;
