@@ -387,8 +387,12 @@ else
             _error = error;
     }
 
-    private async Task AddNew()
+    private async Task AddNew(MouseEventArgs e)
     {
+        // Второй щелчок двойного — не вторая новая карточка (как в ObjectList).
+        if (e.Detail > 1)
+            return;
+
         try
         {
             await EditObject(_entity!.NewObject, isNew: true);

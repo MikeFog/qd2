@@ -84,6 +84,18 @@ namespace Merlin.Classes.Import
             return successCounter;
         }
 
+        /// <summary>
+        /// Счёт из ячейки. Число от 16 знаков Excel уже округлил до 15 значащих цифр, и в базу попала бы
+        /// запись вида «4,0702810900000012E+19» — такую строку не импортируем.
+        /// </summary>
+        private static object AccountValue(object cellValue)
+        {
+            if (cellValue is double number && number >= 1e15)
+                throw new Exception("расчётный счёт записан в ячейке числом, и Excel сохранил только первые 15 цифр. " +
+                                    "Задайте ячейке формат «Текстовый» и введите счёт заново.");
+            return cellValue;
+        }
+
         private DataTable CreateErrorTable()
         {
             DataTable tableErrors = new DataTable();
@@ -108,7 +120,7 @@ namespace Merlin.Classes.Import
                 firm[Firm.ParamNames.INN] = ((Range)worksheet.Cells[rowNum, COL_INN]).Value;
                 firm[Firm.ParamNames.KPP] = ((Range)worksheet.Cells[rowNum, COL_KPP]).Value;
                 firm[Firm.ParamNames.EGRN] = ((Range)worksheet.Cells[rowNum, COL_OGRN]).Value;
-                firm[Firm.ParamNames.Account] = ((Range)worksheet.Cells[rowNum, COL_ACCOUNT]).Value;
+                firm[Firm.ParamNames.Account] = AccountValue(((Range)worksheet.Cells[rowNum, COL_ACCOUNT]).Value);
                 firm[Firm.ParamNames.Phone] = ((Range)worksheet.Cells[rowNum, COL_PHONE]).Value;
                 firm[Firm.ParamNames.IsActive] = 1;
 

@@ -82,7 +82,7 @@ else
             <tbody>
                 <Virtualize TItem="DataRow" Items="_rows" ItemSize="29" SpacerElement="tr" Context="row">
                     <tr class="@RowClass(row)"
-                        @onclick="() => OpenPassport(row)"
+                        @onclick="e => OpenPassport(row, e)"
                         @oncontextmenu="e => OpenMenu(row, e, fromButton: false)" @oncontextmenu:preventDefault="ShowActions">
                         @if (SelectionEnabled)
                         {
@@ -887,9 +887,10 @@ else
     /// Клик по строке открывает карточку — кроме режима показа: там строка не
     /// доменный объект, а запись результата, открывать у неё нечего.
     /// </summary>
-    private Task OpenPassport(DataRow row) =>
+    private Task OpenPassport(DataRow row, MouseEventArgs e) =>
         RowClick.HasDelegate ? RowClick.InvokeAsync(row)
-        : ReadOnly ? Task.CompletedTask : Run(row, Constants.EntityActions.ShowPassport);
+        // Второй щелчок двойного (Detail > 1) открыл бы вторую карточку поверх первой.
+        : ReadOnly || e.Detail > 1 ? Task.CompletedTask : Run(row, Constants.EntityActions.ShowPassport);
 
     private async Task Run(DataRow row, string actionName, bool reportUnavailable = false)
     {
