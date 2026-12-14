@@ -32,7 +32,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (DocumentField field in DocumentFields.For(Kind))
+        @foreach (DocumentField field in DocumentFields.For(Kind).Where(f => DocumentFields.IsListed(f.Name)))
         {
             <tr>
                 <td>@TagButtons(field)</td>
@@ -41,7 +41,7 @@
             @foreach (DocumentField item in field.ItemFields)
             {
                 <tr class="item">
-                    <td>@TagButton("{{" + item.Name + "}}")</td>
+                    <td>@TagButton("{{" + DocumentFields.Shown(item.Name) + "}}")</td>
                     <td>@item.Description</td>
                 </tr>
             }
@@ -57,9 +57,9 @@
 
     private RenderFragment TagButtons(DocumentField field) => field.Kind switch
     {
-        DocumentFieldKind.Flag => @<span>@TagButton("{{#" + field.Name + "}}") … @TagButton("{{/" + field.Name + "}}")</span>,
-        DocumentFieldKind.List => @<span>@TagButton("{{#" + field.Name + "}}") … @TagButton("{{/" + field.Name + "}}")</span>,
-        _ => TagButton("{{" + field.Name + "}}"),
+        DocumentFieldKind.Flag => @<span>@TagButton("{{#" + DocumentFields.Shown(field.Name) + "}}") … @TagButton("{{/" + DocumentFields.Shown(field.Name) + "}}")</span>,
+        DocumentFieldKind.List => @<span>@TagButton("{{#" + DocumentFields.Shown(field.Name) + "}}") … @TagButton("{{/" + DocumentFields.Shown(field.Name) + "}}")</span>,
+        _ => TagButton("{{" + DocumentFields.Shown(field.Name) + "}}"),
     };
 
     private RenderFragment TagButton(string tag) =>

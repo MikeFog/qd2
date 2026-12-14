@@ -21,6 +21,7 @@ CREATE PROCEDURE [dbo].[FirmIUD]
 @director         NVARCHAR(32)   = NULL,
 @reportString     NVARCHAR(256) = NULL,
 @registration     NVARCHAR(256) = NULL,
+@taxIdFormat      VARCHAR(8)    = NULL,       -- 'CUIT' — испанская версия веба (Deploy/115); NULL — российские реквизиты
 @actionName       VARCHAR(32),
 @loggedUserID     SMALLINT      = NULL         -- подставляет DataAccessor: кто создал / изменил (Deploy/101)
 )
@@ -39,7 +40,16 @@ BEGIN
 
     -- Формат реквизитов (пустое значение допустимо - так оставляют поле, когда ИНН/КПП/ОГРН нет, например у иностранных заказчиков).
     -- Правка старой карточки с мусором в поле (заглушка '-', 'ИНН/КПП' в одном поле) не сохранится, пока поле не исправлено.
-    IF @actionName IN ('AddItem', 'UpdateItem')
+    -- Испанская версия: в поле ИНН пишется CUIT — 11 цифр, можно с дефисами; КПП и ОГРН там не показываются
+    IF @actionName IN ('AddItem', 'UpdateItem') AND @taxIdFormat = 'CUIT'
+    BEGIN
+        IF ISNULL(@inn, '') <> '' AND (REPLACE(@inn, '-', '') LIKE '%[^0-9]%' OR LEN(REPLACE(@inn, '-', '')) <> 11)
+        BEGIN
+            RAISERROR('FirmCuitFormat', 16, 1);
+            RETURN;
+        END
+    END
+    ELSE IF @actionName IN ('AddItem', 'UpdateItem')
     BEGIN
         SET @kpp = UPPER(@kpp);
 

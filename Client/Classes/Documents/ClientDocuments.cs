@@ -316,7 +316,9 @@ namespace Merlin.Classes.Documents
 
 		private static string BankValue(PresentationObject bank, string column)
 		{
-			return bank == null ? string.Empty : Convert.ToString(bank[column]);
+			string value = bank == null ? string.Empty : Convert.ToString(bank[column]);
+			// «-<номер банка>» ставит bankIUD вместо пустого БИК (Deploy/115) — в документ он не идёт.
+			return column == Organization.ParamNames.BankBIK && value.StartsWith("-", StringComparison.Ordinal) ? string.Empty : value;
 		}
 
 		private static string FormatMoney(decimal value)

@@ -5,6 +5,8 @@
 
 Вход:  ArtvisDB/Scripts/i18n/<lang>.tsv — колонки: where, source, text (табы и переводы
        строк внутри значений записаны как \\t и \\n). Файл удобно вычитывать в Excel.
+       where вида «context:<значение>» — перевод омонима для Tr.T(source, context); у колонок
+       таблиц контекст — имя колонки.
 Выход: ArtvisDB/Scripts/web-i18n-<lang>-seed.sql — идемпотентный скрипт: вставляет
        новые переводы и ОБНОВЛЯЕТ изменившиеся (источник правды — TSV в репозитории).
 """
@@ -38,7 +40,7 @@ def sql_literal(s):
 
 
 def main(lang):
-    rows = []
+    rows, contextual = [], []
     with io.open(os.path.join(HERE, lang + '.tsv'), encoding='utf-8-sig') as f:
         header = f.readline()
         for no, line in enumerate(f, 2):
@@ -50,11 +52,14 @@ def main(lang):
                 sys.exit(f'{lang}.tsv:{no}: ожидается 3 колонки, а их {len(cols)}')
             source, text = unescape(cols[1]), unescape(cols[2])
             if text:
-                rows.append((source, text))
+                if cols[0].startswith('context:'):
+                    contextual.append((cols[0][len('context:'):], source, text))
+                else:
+                    rows.append((source, text))
 
     out = io.StringIO()
     out.write(f"""/*
-    ДЕПЛОЙ: переводы веб-версии на язык «{lang}» ({len(rows)} строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «{lang}» ({len(rows) + len(contextual)} строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/{lang}.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -67,18 +72,22 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE TABLE #t ([source] NVARCHAR(4000) NOT NULL, [text] NVARCHAR(4000) NOT NULL);
+CREATE TABLE #t ([context] NVARCHAR(100) COLLATE DATABASE_DEFAULT NOT NULL DEFAULT N'', [source] NVARCHAR(4000) NOT NULL, [text] NVARCHAR(4000) NOT NULL);
 GO
 """)
     for i in range(0, len(rows), BATCH):
         out.write('INSERT INTO #t ([source], [text]) VALUES\n')
         out.write(',\n'.join(f'({sql_literal(s)}, {sql_literal(t)})' for s, t in rows[i:i + BATCH]))
         out.write(';\nGO\n')
+    if contextual:
+        out.write('INSERT INTO #t ([context], [source], [text]) VALUES\n')
+        out.write(',\n'.join(f'({sql_literal(c)}, {sql_literal(s)}, {sql_literal(t)})' for c, s, t in contextual))
+        out.write(';\nGO\n')
     out.write(f"""
 BEGIN TRANSACTION;
 
 MERGE [dbo].[iTranslation] AS dst
-USING (SELECT '{lang}' AS [lang], '' AS [context], [source], [text] FROM #t) AS src
+USING (SELECT '{lang}' AS [lang], [context], [source], [text] FROM #t) AS src
    ON dst.[lang] = src.[lang] AND dst.[context] = src.[context]
   AND dst.[sourceHash] = CONVERT(binary(32), hashbytes('SHA2_256', src.[source]))
 WHEN MATCHED AND dst.[text] <> src.[text] COLLATE Latin1_General_BIN THEN
@@ -97,7 +106,7 @@ GO
     path = os.path.join(HERE, '..', f'web-i18n-{lang}-seed.sql')
     with io.open(path, 'w', encoding='utf-8-sig', newline='\r\n') as f:
         f.write(out.getvalue())
-    print(f'{len(rows)} строк -> {os.path.normpath(path)}')
+    print(f'{len(rows) + len(contextual)} строк -> {os.path.normpath(path)}')
 
 
 if __name__ == '__main__':

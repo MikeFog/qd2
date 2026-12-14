@@ -299,6 +299,110 @@ namespace Merlin.Cp
         private const string fontMediaum = "Montserrat Medium";
         private const string fontNormal = "Montserrat";
 
+        /// <summary>
+        /// Тексты и форматы документа. Язык КП — свойство шаблона агентства, не интерфейса (К-27): метка
+        /// <c>{{CONTENT}}</c> — по-русски, <c>{{CONTENT_ES}}</c> — по-испански (цены в песо).
+        /// </summary>
+        private sealed class Texts
+        {
+            public string Anchor, Str1, Str1ForClient, DateFormat, LinearAdvertising, InCity, ParamsLead, SameForEachStation,
+                RollerDurationLabel, Seconds, PeriodFrom, PeriodTo, DaysWeekdays, Weekends, PrimeDaily, NonPrimeDaily,
+                TotalSpotsPerStation, TotalTimePerStation, PositionLabel, Stations, Price, TotalTime, Total,
+                First, Second, Last, CurrencyPrefix, CurrencySuffix;
+            public string[] DetailedHeaders;
+            public CultureInfo Culture;
+        }
+
+        private static readonly Texts Ru = new Texts
+        {
+            Anchor = "{{CONTENT}}",
+            Str1 = "по проведению рекламной кампании на радио",
+            Str1ForClient = "по проведению рекламной кампании на радио для",
+            DateFormat = "dd.MM.yyyy",
+            LinearAdvertising = "Линейная реклама",
+            InCity = " в г. ",
+            ParamsLead = "Параметры расчёта ",
+            SameForEachStation = "одинаковые для каждой станции:",
+            RollerDurationLabel = "Продолжительность ролика: ",
+            Seconds = " сек.",
+            PeriodFrom = "Период: с ",
+            PeriodTo = " до ",
+            DaysWeekdays = "Количество дней рекламной акции: будни - ",
+            Weekends = ", выходные - ",
+            PrimeDaily = "Количество ежедневных выпусков в прайм-тайм: будни - ",
+            NonPrimeDaily = "Количество ежедневных выпусков в офф-прайм: будни - ",
+            TotalSpotsPerStation = "Суммарное количество выпусков на каждой станции: будни - ",
+            TotalTimePerStation = "Суммарный хронометраж эфирного времени на каждой станции: ",
+            PositionLabel = "Позиционирование в рекламном блоке: ",
+            Stations = "Радиостанции",
+            Price = "Стоимость рекламной акции",
+            TotalTime = "Суммарный хронометраж эфирного времени: ",
+            Total = "Итого: ",
+            First = "Первый",
+            Second = "Второй",
+            Last = "Последний",
+            CurrencyPrefix = "",
+            CurrencySuffix = "\u00A0руб.",
+            DetailedHeaders = new[]
+            {
+                "Радиостанции",
+                "Ролик (сек)",
+                "Место в блоке",
+                "Кол-во выходов будни прайм",
+                "Кол-во выходов будни офф прайм",
+                "Кол-во выходов выходные прайм",
+                "Кол-во выходов выходные офф прайм",
+                "Всего выходов",
+                "Стоимость рекламной акции"
+            },
+            Culture = new CultureInfo("ru-RU")
+        };
+
+        private static readonly Texts Es = new Texts
+        {
+            Anchor = "{{CONTENT_ES}}",
+            Str1 = "para una campaña publicitaria en radio",
+            Str1ForClient = "para una campaña publicitaria en radio de",
+            DateFormat = "dd'/'MM'/'yyyy",
+            LinearAdvertising = "Publicidad lineal",
+            InCity = " en ",
+            ParamsLead = "Parámetros del cálculo ",
+            SameForEachStation = "iguales para cada emisora:",
+            RollerDurationLabel = "Duración del spot: ",
+            Seconds = " seg.",
+            PeriodFrom = "Período: del ",
+            PeriodTo = " al ",
+            DaysWeekdays = "Días de campaña: lunes a viernes - ",
+            Weekends = ", fin de semana - ",
+            PrimeDaily = "Emisiones diarias en prime time: lunes a viernes - ",
+            NonPrimeDaily = "Emisiones diarias fuera de prime: lunes a viernes - ",
+            TotalSpotsPerStation = "Total de emisiones en cada emisora: lunes a viernes - ",
+            TotalTimePerStation = "Tiempo total al aire en cada emisora: ",
+            PositionLabel = "Posición en la tanda: ",
+            Stations = "Emisoras",
+            Price = "Valor de la campaña",
+            TotalTime = "Tiempo total al aire: ",
+            Total = "Total: ",
+            First = "Primera",
+            Second = "Segunda",
+            Last = "Última",
+            CurrencyPrefix = "$\u00A0",
+            CurrencySuffix = "",
+            DetailedHeaders = new[]
+            {
+                "Emisoras",
+                "Spot (seg.)",
+                "Posición en la tanda",
+                "Emisiones prime (lun. a vie.)",
+                "Emisiones fuera de prime (lun. a vie.)",
+                "Emisiones prime (fin de semana)",
+                "Emisiones fuera de prime (fin de semana)",
+                "Total de emisiones",
+                "Valor de la campaña"
+            },
+            Culture = new CultureInfo("es-AR")
+        };
+
         private sealed class VariantRow
         {
             public string StationsSet { get; set; }
@@ -328,7 +432,7 @@ namespace Merlin.Cp
 
         /// <summary>
         /// То же КП в памяти — для веба (docs/tasks/web-price-calculator.md, К.1): шаблон агентства байтами, документ байтами,
-        /// без файлов на сервере.
+        /// без файлов на сервере. <paramref name="spanish"/> — документ испанский (по шаблону): от этого зависит имя файла.
         /// </summary>
         public static byte[] GenerateOneDoc(
             List<CampaignCalcSnapshot> saved,
@@ -337,7 +441,8 @@ namespace Merlin.Cp
             DateTime docDate,
             string contactName,
             string contactEmail,
-            string contactPhone)
+            string contactPhone,
+            out bool spanish)
         {
             if (saved == null || saved.Count == 0)
                 throw new Exception("Нет данных для формирования КП.");
@@ -347,12 +452,12 @@ namespace Merlin.Cp
                 ms.Write(template, 0, template.Length);
                 ms.Position = 0;
                 using (var doc = WordprocessingDocument.Open(ms, true))
-                    Fill(doc, saved, clientName, docDate, contactName, contactEmail, contactPhone);
+                    spanish = Fill(doc, saved, clientName, docDate, contactName, contactEmail, contactPhone) == Es;
                 return ms.ToArray();
             }
         }
 
-        private static void Fill(
+        private static Texts Fill(
             WordprocessingDocument doc,
             List<CampaignCalcSnapshot> saved,
             string clientName,
@@ -364,13 +469,14 @@ namespace Merlin.Cp
             var split = Cp1Split.SplitGroupsAndRemainder(saved);
             {
                 var body = doc.MainDocumentPart.Document.Body;
+                var t = FindAnchorParagraph(body, Es.Anchor) != null ? Es : Ru;
 
                 // 0). Подстановка текстовых плейсхолдеров (убрали groupName отсюда)
                 ReplaceTextPlaceholdersPreserveStylesEverywhere(doc, new Dictionary<string, string>
                 {
                     ["{{CLIENT_NAME}}"] = clientName,
-                    ["{{STR1}}"] = string.IsNullOrEmpty(clientName) ? "по проведению рекламной кампании на радио" : "по проведению рекламной кампании на радио для",
-                    ["{{DOC_DATE}}"] = docDate.ToString("dd.MM.yyyy"),
+                    ["{{STR1}}"] = string.IsNullOrEmpty(clientName) ? t.Str1 : t.Str1ForClient,
+                    ["{{DOC_DATE}}"] = docDate.ToString(t.DateFormat),
                     //["{{CONTACT_NAME}}"] = contactName + " " + contactEmail + " " + contactPhone
                     ["{{CONTACT_NAME}}"] = contactName,
                     ["{{CONTACT_EMAIL}}"] = contactEmail,
@@ -378,7 +484,7 @@ namespace Merlin.Cp
                 });
 
                 // 1) Ищем абзац-якорь с {{CONTENT}}
-                var anchorParagraph = FindAnchorParagraph(body, "{{CONTENT}}");
+                var anchorParagraph = FindAnchorParagraph(body, t.Anchor);
                 if (anchorParagraph == null)
                     throw new Exception("Не найден якорь {{CONTENT}} в шаблоне Word: вставьте {{CONTENT}} отдельным абзацем в нужное место.");
 
@@ -393,7 +499,7 @@ namespace Merlin.Cp
                 {
                     if (blockNo > 1) AppendPageBreak(emit);
 
-                    AppendGroupBlock(emit, blockNo, g);
+                    AppendGroupBlock(emit, t, blockNo, g);
                     blockNo++;
                 }
 
@@ -402,7 +508,7 @@ namespace Merlin.Cp
                 {
                     if (blockNo > 1) AppendPageBreak(emit);
 
-                    AppendDetailedBlock(emit, blockNo, s);
+                    AppendDetailedBlock(emit, t, blockNo, s);
                     blockNo++;
                 }
 
@@ -418,6 +524,7 @@ namespace Merlin.Cp
                 anchorParagraph.Remove();
 
                 doc.MainDocumentPart.Document.Save();
+                return t;
             }
         }
 
@@ -433,13 +540,14 @@ namespace Merlin.Cp
 
         private static void AppendGroupBlock(
             Action<OpenXmlElement> emit,
+            Texts t,
             int blockNo,
             Cp1Grouping.Cp1Group group)
         {
             string blockGroupName = GetSharedGroupName(group);
             string title = string.IsNullOrWhiteSpace(blockGroupName)
-                ? $"{blockNo}) Линейная реклама"
-                : $"{blockNo}) Линейная реклама в г. {blockGroupName}";
+                ? $"{blockNo}) {t.LinearAdvertising}"
+                : $"{blockNo}) {t.LinearAdvertising}{t.InCity}{blockGroupName}";
 
             emit(MakeParagraph(title, bold: true));
             emit(MakeParagraph(string.Empty, bold: false));
@@ -459,60 +567,60 @@ namespace Merlin.Cp
             var durationPerStation = TimeSpan.FromSeconds((long)(totalWeekday + totalWeekend) * rollerSec);
 
             emit(MakeMixedParagraph(
-                ("Параметры расчёта ", false, fontMediaum),
-                ("одинаковые для каждой станции:", true, fontNormal)
+                (t.ParamsLead, false, fontMediaum),
+                (t.SameForEachStation, true, fontNormal)
             ));
 
             emit(MakeMixedParagraph(
-                ("Продолжительность ролика: ", false, fontMediaum),
-                ($"{rollerSec} сек.", true, "Montserrat")
+                (t.RollerDurationLabel, false, fontMediaum),
+                ($"{rollerSec}{t.Seconds}", true, "Montserrat")
             ));
 
             emit(MakeMixedParagraph(
-                ("Период: с ", false, fontMediaum),
-                ($"{group.Header.DateFrom:dd.MM.yyyy}", true, fontNormal),
-                (" до ", false, fontMediaum),
-                ($"{group.Header.DateTo:dd.MM.yyyy}", true, fontNormal)
+                (t.PeriodFrom, false, fontMediaum),
+                (group.Header.DateFrom.ToString(t.DateFormat), true, fontNormal),
+                (t.PeriodTo, false, fontMediaum),
+                (group.Header.DateTo.ToString(t.DateFormat), true, fontNormal)
             ));
 
             emit(MakeMixedParagraph(
-                ("Количество дней рекламной акции: будни - ", false, fontMediaum),
+                (t.DaysWeekdays, false, fontMediaum),
                 ($"{weekdayDays}", true, fontNormal),
-                (", выходные - ", false, fontMediaum),
+                (t.Weekends, false, fontMediaum),
                 ($"{weekendDays}", true, fontNormal)
             ));
 
             emit(MakeMixedParagraph(
-                ("Количество ежедневных выпусков в прайм-тайм: будни - ", false, fontMediaum),
+                (t.PrimeDaily, false, fontMediaum),
                 ($"{PerDay(p.PrimeTotalSpotsWeekday, weekdayDays)}", true, fontNormal),
-                (", выходные - ", false, fontMediaum),
+                (t.Weekends, false, fontMediaum),
                 ($"{PerDay(p.PrimeTotalSpotsWeekend, weekendDays)}", true, fontNormal)
             ));
 
             emit(MakeMixedParagraph(
-                ("Количество ежедневных выпусков в офф-прайм: будни - ", false, fontMediaum),
+                (t.NonPrimeDaily, false, fontMediaum),
                 ($"{PerDay(p.NonPrimeTotalSpotsWeekday, weekdayDays)}", true, fontNormal),
-                (", выходные - ", false, fontMediaum),
+                (t.Weekends, false, fontMediaum),
                 ($"{PerDay(p.NonPrimeTotalSpotsWeekend, weekendDays)}", true, fontNormal)
             ));
 
             emit(MakeMixedParagraph(
-                ("Суммарное количество выпусков на каждой станции: будни - ", false, fontMediaum),
+                (t.TotalSpotsPerStation, false, fontMediaum),
                 ($"{totalWeekday}", true, fontNormal),
-                (", выходные - ", false, fontMediaum),
+                (t.Weekends, false, fontMediaum),
                 ($"{totalWeekend}", true, fontNormal)
             ));
 
             emit(MakeMixedParagraph(
-                ("Суммарный хронометраж эфирного времени на каждой станции: ", false, fontMediaum),
+                (t.TotalTimePerStation, false, fontMediaum),
                 (FormatDuration(durationPerStation), true, fontNormal)
             ));
 
             // К-27: «Не определен» клиенту не печатается
-            string position = MapPosition(positionId);
+            string position = MapPosition(t, positionId);
             if (position != null)
                 emit(MakeMixedParagraph(
-                    ("Позиционирование в рекламном блоке: ", false, fontMediaum),
+                    (t.PositionLabel, false, fontMediaum),
                     (position, true, fontNormal)
                 ));
 
@@ -529,12 +637,12 @@ namespace Merlin.Cp
                 .OrderByDescending(x => x.Price)
                 .ToList();
 
-            emit(BuildVariantsTable(rows));
+            emit(BuildVariantsTable(t, rows));
 
             emit(MakeParagraph(string.Empty, bold: false));
         }
 
-        private static Table BuildVariantsTable(List<VariantRow> variants)
+        private static Table BuildVariantsTable(Texts t, List<VariantRow> variants)
         {
             var table = new Table();
             // Создаем отступы
@@ -561,15 +669,15 @@ namespace Merlin.Cp
 
             // Заголовок
             var headerRow = new TableRow();
-            headerRow.AppendChild(BuildCell("Радиостанции", bold: true));
-            headerRow.AppendChild(BuildCell("Стоимость рекламной акции", bold: true, right: true));
+            headerRow.AppendChild(BuildCell(t.Stations, bold: true));
+            headerRow.AppendChild(BuildCell(t.Price, bold: true, right: true));
             table.AppendChild(headerRow);
 
             foreach (var v in variants)
             {
                 var row = new TableRow();
                 row.AppendChild(BuildCell(v.StationsSet ?? string.Empty, bold: true));
-                row.AppendChild(BuildCell(FormatRub(v.Price), bold: true, right: true));
+                row.AppendChild(BuildCell(FormatPrice(t, v.Price), bold: true, right: true));
                 table.AppendChild(row);
             }
 
@@ -578,12 +686,12 @@ namespace Merlin.Cp
 
         // -------------------- БЛОК: ДЕТАЛЬНЫЙ --------------------
 
-        private static void AppendDetailedBlock(Action<OpenXmlElement> emit, int blockNo, CampaignCalcSnapshot s)
+        private static void AppendDetailedBlock(Action<OpenXmlElement> emit, Texts t, int blockNo, CampaignCalcSnapshot s)
         {
             string blockGroupName = GetSharedGroupName(s);
             string title = string.IsNullOrWhiteSpace(blockGroupName)
-                ? $"{blockNo}) Линейная реклама"
-                : $"{blockNo}) Линейная реклама в г. {blockGroupName}";
+                ? $"{blockNo}) {t.LinearAdvertising}"
+                : $"{blockNo}) {t.LinearAdvertising}{t.InCity}{blockGroupName}";
 
             emit(MakeParagraph(title, bold: true));
             emit(MakeParagraph(string.Empty, bold: false));
@@ -591,32 +699,32 @@ namespace Merlin.Cp
             var schedule = BuildScheduleInfo(s);
 
             emit(MakeMixedParagraph(
-                ("Период: с ", false, fontMediaum),
-                ($"{s.DateFrom:dd.MM.yyyy}", true, fontNormal),
-                (" до ", false, fontMediaum),
-                ($"{s.DateTo:dd.MM.yyyy}", true, fontNormal)
+                (t.PeriodFrom, false, fontMediaum),
+                (s.DateFrom.ToString(t.DateFormat), true, fontNormal),
+                (t.PeriodTo, false, fontMediaum),
+                (s.DateTo.ToString(t.DateFormat), true, fontNormal)
             ));
 
             emit(MakeMixedParagraph(
-                ("Количество дней рекламной акции: будни - ", false, fontMediaum),
+                (t.DaysWeekdays, false, fontMediaum),
                 ($"{schedule.WeekdayDaysCount}", true, fontNormal),
-                (", выходные - ", false, fontMediaum),
+                (t.Weekends, false, fontMediaum),
                 ($"{schedule.WeekendDaysCount}", true, fontNormal)
             ));
 
             var totalDur = TimeSpan.FromSeconds(Math.Max(0, s.TotalDuration));
             emit(MakeMixedParagraph(
-                ("Суммарный хронометраж эфирного времени: ", false, fontMediaum),
+                (t.TotalTime, false, fontMediaum),
                 (FormatDuration(totalDur), true, fontNormal)
             ));
 
             emit(MakeParagraph("", bold: false));
-            emit(BuildDetailedTable(s));
+            emit(BuildDetailedTable(t, s));
             emit(MakeParagraph("", bold: false));
-            emit(MakeRightAlignedParagraph($"Итого: {FormatRub(s.GrandTotal)}", bold: true));
+            emit(MakeRightAlignedParagraph(t.Total + FormatPrice(t, s.GrandTotal), bold: true));
         }
 
-        private static Table BuildDetailedTable(CampaignCalcSnapshot s)
+        private static Table BuildDetailedTable(Texts t, CampaignCalcSnapshot s)
         {
             var table = new Table();
             // Создаем отступы
@@ -639,18 +747,7 @@ namespace Merlin.Cp
                     new InsideVerticalBorder { Val = BorderValues.Single, Size = 4 })));
 
             // ✅ Добавлена колонка "Место\nв блоке" после "Ролик\n(сек)"
-            table.AppendChild(BuildHeaderRow(new[]
-            {
-                "Радиостанции",
-                "Ролик (сек)",
-                "Место в блоке",
-                "Кол-во выходов будни прайм",
-                "Кол-во выходов будни офф прайм",
-                "Кол-во выходов выходные прайм",
-                "Кол-во выходов выходные офф прайм",
-                "Всего выходов",
-                "Стоимость рекламной акции"
-            }));
+            table.AppendChild(BuildHeaderRow(t.DetailedHeaders));
 
             // Определяем, все ли строки имеют одинаковый GroupName
             var allGroupNames = (s.Rows ?? new List<CampaignCalcRow>())
@@ -679,13 +776,13 @@ namespace Merlin.Cp
                 {
                     stationName,
                     r.RollerDuration.ToString(),
-                    MapPosition(r.Position) ?? "—",
+                    MapPosition(t, r.Position) ?? "—",
                     r.PrimeTotalSpotsWeekday.ToString(),
                     r.NonPrimeTotalSpotsWeekday.ToString(),
                     r.PrimeTotalSpotsWeekend.ToString(),
                     r.NonPrimeTotalSpotsWeekend.ToString(),
                     totalSpots.ToString(),
-                    FormatRub(r.TotalAfterPackage)
+                    FormatPrice(t, r.TotalAfterPackage)
                 }));
             }
 
@@ -780,15 +877,15 @@ namespace Merlin.Cp
             return key.ToString();
         }
 
-        // К-27: подписи позиций — по-русски, как текст и шаблон КП, а не на языке интерфейса (через Tr.T документ в испанском
+        // К-27: подписи позиций — на языке шаблона КП, а не интерфейса (через Tr.T документ в испанском
         // интерфейсе становился двуязычным); без позиции — null: «Не определен» клиенту не печатается
-        private static string MapPosition(int position)
+        private static string MapPosition(Texts t, int position)
         {
             switch ((RollerPositions)position)
             {
-                case RollerPositions.First: return "Первый";
-                case RollerPositions.Second: return "Второй";
-                case RollerPositions.Last: return "Последний";
+                case RollerPositions.First: return t.First;
+                case RollerPositions.Second: return t.Second;
+                case RollerPositions.Last: return t.Last;
                 default: return null;
             }
         }
@@ -798,10 +895,9 @@ namespace Merlin.Cp
             return days > 0 ? spots / days : 0;
         }
 
-        private static string FormatRub(decimal price)
+        private static string FormatPrice(Texts t, decimal price)
         {
-            var s = string.Format(new CultureInfo("ru-RU"), "{0:N0}", price);
-            return s + "\u00A0руб.";
+            return t.CurrencyPrefix + string.Format(t.Culture, "{0:N0}", price) + t.CurrencySuffix;
         }
 
         private static Paragraph MakeParagraph(string text, bool bold, string fontSize = null)

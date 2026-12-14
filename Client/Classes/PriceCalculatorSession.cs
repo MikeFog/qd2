@@ -366,10 +366,11 @@ namespace Merlin.Classes
 			client = (client ?? string.Empty).Trim();
 			Log.Info($"PriceCalculator proposal variants={snapshots.Count} agency={agencyId} manager={Template.ManagerId}");
 			byte[] document;
+			bool spanish;
 			try
 			{
 				document = CpOneDocGenerator.GenerateOneDoc(snapshots, template, client, DateTime.Today,
-					manager?.FullName ?? string.Empty, manager?.Email ?? string.Empty, manager?.Phone ?? string.Empty);
+					manager?.FullName ?? string.Empty, manager?.Email ?? string.Empty, manager?.Phone ?? string.Empty, out spanish);
 			}
 			catch (Exception ex)
 			{
@@ -381,7 +382,9 @@ namespace Merlin.Classes
 
 			// имя — как у десктопа: документ для клиента на языке шаблона агентства, не интерфейса (К-27)
 			string stamp = DateTime.Now.ToString("dd.MM.yyyy-HH-mm-ss");
-			string name = client.Length == 0 ? "КП_" + stamp + ".docx" : "КП для " + client + " " + stamp + ".docx"; // i18n-ok: имя файла КП как у десктопа
+			string name = spanish
+				? (client.Length == 0 ? "Propuesta_" + stamp : "Propuesta para " + client + " " + stamp) + ".docx"
+				: client.Length == 0 ? "КП_" + stamp + ".docx" : "КП для " + client + " " + stamp + ".docx"; // i18n-ok: имя файла КП как у десктопа
 			foreach (char c in Path.GetInvalidFileNameChars())
 				name = name.Replace(c, '_');
 			return new ExportFile { Name = name, Content = document };

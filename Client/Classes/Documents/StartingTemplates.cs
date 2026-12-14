@@ -64,6 +64,12 @@ namespace Merlin.Classes.Documents
 			}
 		}
 
+		/// <summary>
+		/// Сумму прописью <c>Money.MoneyToString</c> умеет только по-русски: в переведённый начальный шаблон
+		/// она не ставится (решение Миши 14.12.2026). Само поле остаётся доступным своим шаблонам.
+		/// </summary>
+		private static bool HasAmountInWords => Tr.T("Сумма прописью:") == "Сумма прописью:"; // i18n-ok: проверка, что язык русский
+
 		#region Документы // i18n-ok: имя региона кода
 
 		// Contract.rpt: Georgia 11, поля слева 2 см, остальные 1 см.
@@ -94,7 +100,8 @@ namespace Merlin.Classes.Documents
 			doc.AddRange(Html(Part(parts, "BillContractHeader")));
 			doc.AddRange(Html(Part(parts, "billContract1")));
 			doc.Add(BillTable(doc.Width, "Calibri", 11));
-			doc.Add(P(null, R(Tr.T("Сумма прописью:") + " ", font: "Calibri"), R(Tag(F.TotalInWords), font: "Calibri")));
+			if (HasAmountInWords)
+				doc.Add(P(null, R(Tr.T("Сумма прописью:") + " ", font: "Calibri"), R(Tag(F.TotalInWords), font: "Calibri")));
 			doc.Add(NoTaxText(parts, "Calibri", 11, JustificationValues.Left));
 			doc.AddRange(Html(Part(parts, "billContract2")));
 			doc.AddRange(Html(Part(parts, "BillContractLegalInfoTitle")));
@@ -128,17 +135,22 @@ namespace Merlin.Classes.Documents
 				new[] { Tr.T("ИНН:"), Tag(F.FirmInn) },
 				new[] { Tr.T("Адрес:"), Tag(F.FirmAddress) }
 			};
+			// испанская версия: без КПП и БИК и без российского платёжного QR (ST00012)
+			bool spanish = Organization.SpanishRequisites;
+			if (spanish)
+				rows.RemoveAll(r => r[1] == Tag(F.AgencyKpp) || r[1] == Tag(F.AgencyBik));
+			int agencyRows = rows.FindIndex(r => r[1] == Tag(F.FirmName));
 			int qrWidth = 1800;
 			var table = PlainTable(doc.Width - qrWidth - 2300, 2300, qrWidth);
 			for (int i = 0; i < rows.Count; i++)
 			{
 				string label = rows[i][0];
 				bool bold = label.StartsWith("!");
-				var qrCell = i == 0
+				var qrCell = i == 0 && !spanish
 					? Cell(qrWidth, P(JustificationValues.Right, R(Tag(F.Qr))))
 					: Cell(qrWidth, new Paragraph());
 				// QR — в правой колонке на высоту реквизитов агентства.
-				if (i < 9)
+				if (i < agencyRows)
 					qrCell.TableCellProperties.Append(new VerticalMerge { Val = i == 0 ? MergedCellValues.Restart : MergedCellValues.Continue });
 				table.Append(new TableRow(
 					Cell(2300, P(null, R(bold ? label.Substring(1) : label, bold: bold))),
@@ -150,7 +162,8 @@ namespace Merlin.Classes.Documents
 			doc.Add(BillTable(doc.Width, null, 8));
 			doc.Add(NoTaxText(parts, "Verdana", 8, JustificationValues.Right));
 			doc.Add(Empty());
-			doc.Add(P(null, R(Tr.T("Сумма прописью:") + " "), R(Tag(F.TotalInWords), italic: true)));
+			if (HasAmountInWords)
+				doc.Add(P(null, R(Tr.T("Сумма прописью:") + " "), R(Tag(F.TotalInWords), italic: true)));
 			doc.Add(Empty());
 			doc.Add(P(null, R(Tag(F.AgencySignature))));
 			doc.Add(SignLine(doc.Width, Tr.T("Руководитель:"), Tag(F.AgencyDirector)));
@@ -201,7 +214,7 @@ namespace Merlin.Classes.Documents
 			doc.Add(Empty());
 
 			doc.Add(Marker("#" + F.WithPrice));
-			doc.Add(P(null, R(Tr.T("Сумма:") + " " + Tag(F.Total) + " " + Tr.T("руб.") + " (" + Tag(F.TotalInWords) + ")")));
+			doc.Add(P(null, R(Tr.T("Сумма:") + " " + Tag(F.Total) + " " + Tr.T("руб.") + (HasAmountInWords ? " (" + Tag(F.TotalInWords) + ")" : ""))));
 			doc.Add(P(null, R(Tag("#" + F.WithTax) + Tr.T("В том числе НДС") + " (" + Tag(F.TaxRate) + "%) - " + Tag(F.TaxSum) + " " + Tr.T("руб.") + Tag("/" + F.WithTax), italic: true, size: 8)));
 			doc.Add(Marker("/" + F.WithPrice));
 			doc.Add(Empty());
@@ -405,7 +418,8 @@ namespace Merlin.Classes.Documents
 
 		private static string Tag(string name)
 		{
-			return "{{" + name + "}}";
+			int kind = name.Length > 0 && "#^/".IndexOf(name[0]) >= 0 ? 1 : 0;
+			return "{{" + name.Substring(0, kind) + DocumentFields.Shown(name.Substring(kind)) + "}}";
 		}
 
 		/// <summary>Абзац с одной меткой блока — сама метка удаляется при печати.</summary>

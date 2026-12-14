@@ -29,6 +29,24 @@ namespace Merlin.Classes
 	// Конвенция — docs/tasks/web-migration-dialogs.md.
 	public abstract partial class Organization : ObjectContainer, IOrganization
 	{
+		/// <summary>
+		/// Испанская версия реквизитов: вместо ИНН — CUIT (11 цифр), российские КПП, ОГРН и БИК не показываются.
+		/// Переключает строка словаря (в es.tsv — «es»); русская версия и десктоп (без переводчика) — как были.
+		/// </summary>
+		public static bool SpanishRequisites
+		{
+			get { return Tr.T("Версия интерфейса: ru") == "es"; }
+		}
+
+		/// <summary>Поле или колонка, которой в испанской версии нет.</summary>
+		public static bool IsHiddenRequisite(string name)
+		{
+			return (string.Equals(name, "kpp", StringComparison.OrdinalIgnoreCase)
+					|| string.Equals(name, "egrn", StringComparison.OrdinalIgnoreCase)
+					|| string.Equals(name, "bik", StringComparison.OrdinalIgnoreCase))
+				&& SpanishRequisites;
+		}
+
         public struct ParamNames
 		{
 			public const string Prefix = "prefix";

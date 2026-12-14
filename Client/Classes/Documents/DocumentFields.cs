@@ -97,6 +97,106 @@ namespace Merlin.Classes.Documents
 			public const string HasSponsorIssues = "ЕстьСпонсорскиеВыходы"; // i18n-ok: имя поля в шаблоне (ключ данных)
 		}
 
+		/// <summary>
+		/// Испанские имена полей — синонимы русских: шаблон можно писать любыми, и вперемешку
+		/// (<see cref="DocumentFieldNameComparer"/>). Данные и каталог держатся на русских именах.
+		/// «Сумма» — и итог документа, и сумма строки: имя одно.
+		/// </summary>
+		public static readonly IReadOnlyDictionary<string, string> SpanishNames = new Dictionary<string, string>
+		{
+			{ Names.AgencyName, "RazónSocial.Nombre" },
+			{ Names.AgencyShortName, "RazónSocial.NombreSinTipo" },
+			{ Names.AgencyFullForm, "RazónSocial.TipoDeSociedad" },
+			{ Names.AgencyActingBy, "RazónSocial.RepresentadaPor" },
+			{ Names.AgencyRegistration, "RazónSocial.Registro" },
+			{ Names.AgencyDirector, "RazónSocial.Director" },
+			{ Names.AgencyBookKeeper, "RazónSocial.Contador" },
+			{ Names.AgencyAddress, "RazónSocial.Domicilio" },
+			{ Names.AgencyPhone, "RazónSocial.Teléfono" },
+			{ Names.AgencyEmail, "RazónSocial.Email" },
+			{ Names.AgencyInn, "RazónSocial.CUIT" },
+			{ Names.AgencyKpp, "RazónSocial.KPP" },
+			{ Names.AgencyOgrn, "RazónSocial.OGRN" },
+			{ Names.AgencyAccount, "RazónSocial.Cuenta" },
+			{ Names.AgencyBank, "RazónSocial.Banco" },
+			{ Names.AgencyCorAccount, "RazónSocial.CuentaCorresponsal" },
+			{ Names.AgencyBik, "RazónSocial.BIK" },
+			{ Names.AgencyPlace, "RazónSocial.LugarDelContrato" },
+			{ Names.AgencySignature, "RazónSocial.Firma" },
+			{ Names.FirmName, "Anunciante.Nombre" },
+			{ Names.FirmShortName, "Anunciante.NombreSinTipo" },
+			{ Names.FirmActingBy, "Anunciante.RepresentadaPor" },
+			{ Names.FirmRegistration, "Anunciante.Registro" },
+			{ Names.FirmDirector, "Anunciante.Director" },
+			{ Names.FirmAddress, "Anunciante.Domicilio" },
+			{ Names.FirmPhone, "Anunciante.Teléfono" },
+			{ Names.FirmEmail, "Anunciante.Email" },
+			{ Names.FirmInn, "Anunciante.CUIT" },
+			{ Names.FirmKpp, "Anunciante.KPP" },
+			{ Names.FirmOgrn, "Anunciante.OGRN" },
+			{ Names.FirmAccount, "Anunciante.Cuenta" },
+			{ Names.FirmBank, "Anunciante.Banco" },
+			{ Names.FirmCorAccount, "Anunciante.CuentaCorresponsal" },
+			{ Names.FirmBik, "Anunciante.BIK" },
+			{ Names.ActionNumber, "Campaña.Número" },
+			{ Names.ByAction, "PorCampaña" },
+			{ Names.Number, "Documento.Número" },
+			{ Names.Date, "Documento.Fecha" },
+			{ Names.DateInWords, "Documento.FechaEnLetras" },
+			{ Names.ManagerName, "Ejecutivo.Nombre" },
+			{ Names.ManagerPhone, "Ejecutivo.Teléfono" },
+			{ Names.ManagerEmail, "Ejecutivo.Email" },
+			{ Names.ManagerContacts, "Ejecutivo.Contactos" },
+			{ Names.WithTax, "ConIVA" },
+			{ Names.TaxRate, "IVA.Tasa" },
+			{ Names.TaxSum, "IVA.Importe" },
+			{ Names.Total, "Importe" },
+			{ Names.TotalInWords, "ImporteEnLetras" },
+			{ Names.TotalWithoutTax, "ImporteSinIVA" },
+			{ Names.Rows, "Filas" },
+			{ Names.RowNumber, "Número" },
+			{ Names.RowName, "Descripción" },
+			{ Names.RowQuantity, "Cantidad" },
+			{ Names.RowTax, "IVA" },
+			{ Names.ForMonth, "PorMes" },
+			{ Names.Month, "Mes" },
+			{ Names.Qr, "CódigoQR" },
+			{ Names.StationName, "Emisora.Nombre" },
+			{ Names.StationFounder, "Emisora.Titular" },
+			{ Names.StationGroup, "Emisora.Grupo" },
+			{ Names.StationRadio, "Emisora.NombreSinGrupo" },
+			{ Names.StationDirector, "Emisora.Director" },
+			{ Names.StationCertificate, "Emisora.Licencia" },
+			{ Names.StationSignature, "Emisora.Firma" },
+			{ Names.Issues, "Emisiones" },
+			{ Names.SponsorIssues, "EmisionesConAuspicio" },
+			{ Names.IssueName, "Título" },
+			{ Names.IssueDuration, "Duración" },
+			{ Names.IssueDate, "Fecha" },
+			{ Names.IssueTime, "Hora" },
+			{ Names.WithPrice, "ConPrecio" },
+			{ Names.IssueCount, "TotalEmisiones" },
+			{ Names.HasSponsorIssues, "HayEmisionesConAuspicio" },
+		};
+
+		/// <summary>Имя поля, как его показывать на языке пользователя (справочник полей, начальные шаблоны).</summary>
+		public static string Shown(string name)
+		{
+			string spanish;
+			return Organization.SpanishRequisites && SpanishNames.TryGetValue(name, out spanish) ? spanish : name;
+		}
+
+		/// <summary>
+		/// Показывать ли поле в справочнике: в испанской версии нет КПП, ОГРН, БИК и суммы прописью (она только
+		/// по-русски); в шаблоне эти поля принимаются.
+		/// </summary>
+		public static bool IsListed(string name)
+		{
+			return !Organization.SpanishRequisites
+				|| (name != Names.AgencyKpp && name != Names.AgencyOgrn && name != Names.AgencyBik
+					&& name != Names.FirmKpp && name != Names.FirmOgrn && name != Names.FirmBik && name != Names.TotalInWords);
+		}
+
 		/// <summary>Поля шаблона документа данного вида (описания — на языке пользователя).</summary>
 		public static IList<DocumentField> For(DocumentKind kind)
 		{

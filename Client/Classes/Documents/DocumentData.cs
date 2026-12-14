@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Linq;
 
 namespace Merlin.Classes.Documents
 {
@@ -21,15 +22,30 @@ namespace Merlin.Classes.Documents
 
 	/// <summary>
 	/// Сравнение имён полей: без учёта регистра и без различия «е»/«ё» — в Word
-	/// администратор наберёт «Счет» так же часто, как «Счёт».
+	/// администратор наберёт «Счет» так же часто, как «Счёт»; по той же причине не различаются
+	/// испанские буквы с диакритикой и без. Испанское имя (<see cref="DocumentFields.SpanishNames"/>)
+	/// равно своему русскому.
 	/// </summary>
 	public sealed class DocumentFieldNameComparer : IEqualityComparer<string>
 	{
 		public static readonly DocumentFieldNameComparer Instance = new DocumentFieldNameComparer();
 
+		private static readonly Dictionary<string, string> Aliases = DocumentFields.SpanishNames.ToDictionary(
+			p => Fold(p.Value), p => Fold(p.Key), StringComparer.OrdinalIgnoreCase);
+
+		private static string Fold(string name)
+		{
+			return name.Replace('ё', 'е').Replace('Ё', 'Е') // i18n-ok: буквы алфавита, не текст
+				.Replace('á', 'a').Replace('é', 'e').Replace('í', 'i').Replace('ó', 'o').Replace('ú', 'u').Replace('ñ', 'n')
+				.Replace('Á', 'A').Replace('É', 'E').Replace('Í', 'I').Replace('Ó', 'O').Replace('Ú', 'U').Replace('Ñ', 'N');
+		}
+
 		private static string Normalize(string name)
 		{
-			return name == null ? null : name.Replace('ё', 'е').Replace('Ё', 'Е'); // i18n-ok: буквы алфавита, не текст
+			if (name == null)
+				return null;
+			string folded = Fold(name), russian;
+			return Aliases.TryGetValue(folded, out russian) ? russian : folded;
 		}
 
 		public bool Equals(string x, string y)

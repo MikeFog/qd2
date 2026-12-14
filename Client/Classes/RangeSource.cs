@@ -550,7 +550,7 @@ namespace Merlin.Classes
 				List<int> counts = r.CampaignIds.Select(id => CountOf(roller.Value, id)).ToList();
 				bool incomplete = counts.Any(count => count != counts[0]);
 				bool duplicated = counts.Any(count => count > 1);
-				result.Add(roller.Key + (incomplete ? "Н" : "") + (duplicated ? "Д" : ""));
+				result.Add(roller.Key + (incomplete ? Tr.T("Н") : "") + (duplicated ? Tr.T("Д") : ""));
 			}
 
 			HashSet<string> covered = new HashSet<string>(cell.SlotIssues.Select(i => i.RollerId + "/" + i.PositionId));

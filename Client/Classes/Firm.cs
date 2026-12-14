@@ -61,6 +61,16 @@ namespace Merlin.Classes
 
         // DoAction, PrintContract переехали в Firm.WinForms.cs.
 
+		/// <summary>Испанская версия проверяет CUIT вместо ИНН/КПП/ОГРН (FirmIUD, @taxIdFormat).</summary>
+		public override bool Update()
+		{
+			if (SpanishRequisites)
+				parameters["taxIdFormat"] = "CUIT";
+			else
+				parameters.Remove("taxIdFormat");
+			return base.Update();
+		}
+
 		public DataTable GetRollers()
 		{
 			DataAccessor.PrepareParameters(parameters, EntityManager.GetEntity((int) Entities.Roller),

@@ -78,6 +78,9 @@ public static class PassportSchema
 					continue;
 
 				string name = Attr(child, PageControl.Attributes.Name) ?? string.Empty;
+				// испанская версия: российских реквизитов на форме нет (значения объекта не меняются)
+				if (Merlin.Classes.Organization.IsHiddenRequisite(name))
+					continue;
 				FieldTypeResolver fieldType = ResolveType(child, name, entity);
 				var multiline = ParseMultiline(child, fieldType);
 

@@ -70,7 +70,7 @@ else
                     @foreach (var a in Columns)
                     {
                         <th class="sortable @NumClass(a)" @onclick="() => SortBy(a.Name)">
-                            @Tr.T(a.Alias)<span class="sort-mark">@SortMark(a.Name)</span>
+                            @Tr.T(a.Alias, a.Name)<span class="sort-mark">@SortMark(a.Name)</span>
                         </th>
                     }
                     @if (ShowActions)
@@ -156,7 +156,7 @@ else
                                     }
                                     else
                                     {
-                                        <button type="button" class="total-btn" title="@(Tr.T("Сумма по колонке"))" aria-label="@(Tr.Format("Сумма по колонке «{0}»", Tr.T(a.Alias)))" @onclick="() => ToggleTotal(a.Name)">Σ</button>
+                                        <button type="button" class="total-btn" title="@(Tr.T("Сумма по колонке"))" aria-label="@(Tr.Format("Сумма по колонке «{0}»", Tr.T(a.Alias, a.Name)))" @onclick="() => ToggleTotal(a.Name)">Σ</button>
                                     }
                                 </td>
                             }
@@ -268,9 +268,9 @@ else
     /// пустой колонкой, которую десктоп молча не показывает.
     /// </summary>
     private IReadOnlyList<Entity.Attribute> Columns =>
-        Data == null
-            ? Entity.SortedAttributes
-            : Entity.SortedAttributes.Where(a => Data.Columns.Contains(a.Name)).ToList();
+        Entity.SortedAttributes
+            .Where(a => (Data == null || Data.Columns.Contains(a.Name)) && !Merlin.Classes.Organization.IsHiddenRequisite(a.Name))
+            .ToList();
 
     /// <summary>
     /// Строки в порядке показа. Отдельный список, а не DataTable.Rows:
@@ -575,7 +575,7 @@ else
     private Entity? _searchEntity;
 
     private string? SearchColumnCaption =>
-        _searchColumn == null ? null : Tr.T(Columns.FirstOrDefault(a => a.Name == _searchColumn)?.Alias);
+        _searchColumn == null ? null : Tr.T(Columns.FirstOrDefault(a => a.Name == _searchColumn)?.Alias, _searchColumn);
 
     private Task Search(string text)
     {
