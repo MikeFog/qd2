@@ -3,15 +3,15 @@
 -- пользователь; ключ нужен только для проверки дублей (FirmIUD, sp_CheckFirmINN).
 -- Заглушки из одних знаков ('-', '.', '...') ключом не стираются (без пробелов остаются как есть),
 -- иначе все фирмы с заглушкой стали бы дублями друг друга.
-CREATE FUNCTION [dbo].[fn_FirmKey] (@value VARCHAR(20))
-RETURNS VARCHAR(20)
+CREATE FUNCTION [dbo].[fn_FirmKey] (@value VARCHAR(32))
+RETURNS VARCHAR(32)
 WITH SCHEMABINDING
 AS
 BEGIN
-    DECLARE @noSpaces VARCHAR(20) =
+    DECLARE @noSpaces VARCHAR(32) =
         REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@value, ' ', ''), CHAR(9), ''), CHAR(10), ''), CHAR(13), ''), CHAR(160), '');
 
-    DECLARE @key VARCHAR(20) =
+    DECLARE @key VARCHAR(32) =
         REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@noSpaces,
             '-', ''), '.', ''), ',', ''), '/', ''), '\', ''), '_', ''), '(', ''), ')', ''), '+', ''), ':', ''), ';', ''), '*', '');
 

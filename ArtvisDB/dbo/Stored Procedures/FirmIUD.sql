@@ -7,7 +7,7 @@ CREATE PROCEDURE [dbo].[FirmIUD]
 @address          NVARCHAR(256)  = NULL,
 @phone            VARCHAR(32)   = NULL,
 @fax              VARCHAR(32)   = NULL,
-@account          VARCHAR(20)   = NULL,
+@account          VARCHAR(32)   = NULL,     -- 32: аргентинский CBU — 22 цифры (Deploy/116)
 @email            VARCHAR(256) = NULL,
 @inn              VARCHAR(20)   = NULL,
 @kpp              VARCHAR(16)   = NULL,

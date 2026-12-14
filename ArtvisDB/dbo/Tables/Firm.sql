@@ -4,7 +4,7 @@
     [address]       [dbo].[doubleString] NULL,
     [phone]         VARCHAR (32)         NULL,
     [fax]           VARCHAR (32)         NULL,
-    [account]       VARCHAR (20)         NULL,
+    [account]       VARCHAR (32)         NULL,
     [inn]           VARCHAR (20)         NULL,
     [okonh]         VARCHAR (20)         NULL,
     [okpo]          VARCHAR (20)         NULL,
