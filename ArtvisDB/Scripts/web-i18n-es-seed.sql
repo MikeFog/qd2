@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2429 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2445 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -608,6 +608,22 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Не найден прайс-лист для модуля ''{0}'' на указанную дату.', N'No se encontró el tarifario del módulo «{0}» para la fecha indicada.'),
 (N'Не найден прайс-лист для пакетного модуля ''{0}'' на указанную дату.', N'No se encontró el tarifario del paquete de módulos «{0}» para la fecha indicada.'),
 (N'Не найден прайс-лист для программы ''{0}'' на указанную дату.', N'No se encontró el tarifario del programa «{0}» para la fecha indicada.'),
+(N'У радиостанции не заполнены ролики обвязки политической агитации (карточка радиостанции, вкладка "Политическая агитация"). Активация невозможна.', N'La emisora no tiene cargados los spots de apertura y cierre de propaganda política (ficha de la emisora, pestaña «Propaganda política»). No es posible confirmar.'),
+(N'Данная программа уже проспонсирована.', N'Este programa ya tiene auspicio.'),
+(N'Рекламная кампания окончена.', N'La pauta publicitaria ya terminó.'),
+(N'Невозможно активировать акцию из-за проблем со спонсорской компанией.', N'No se puede confirmar la campaña por problemas en la pauta de auspicio.'),
+(N'Траффик-менеджер закрыл этот период', N'El responsable de tráfico cerró este período'),
+(N'Рекламное окно заблокировано', N'La tanda está bloqueada'),
+(N'Рекламное окно недоступно из-за профилактки передатчика.', N'La tanda no está disponible por mantenimiento del transmisor.'),
+(N'Не может быть на этой позиции.', N'No puede ir en esta posición.'),
+(N'Дата рекламного выпуска уже в прошлом', N'La fecha de la emisión ya pasó'),
+(N'Активировано успешно', N'Confirmada correctamente'),
+(N'Часть модуля', N'Parte de un módulo'),
+(N'Часть пакетного модуля', N'Parte de un paquete de módulos'),
+(N'Не назначен предмет рекламы.', N'No tiene rubro publicitario asignado.'),
+(N'Бонус для рекламных роликов спонсорской программы слишком мал.', N'Los segundos sin cargo para spots del programa con auspicio no alcanzan.'),
+(N'Превышено число допустимых роликов в данном окне.', N'Se superó la cantidad de spots permitida en esta tanda.'),
+(N'Превышено максимально возможное время рекламы в данном окне.', N'Se superó el tiempo máximo de publicidad de esta tanda.'),
 (N'{0} (до переноса)', N'{0} (antes de la reprogramación)'),
 (N'Не опеределен', N'No definida'),
 (N'Не определен', N'No definida'),
@@ -1000,7 +1016,9 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Импортированные выпуски', N'Emisiones importadas'),
 (N'Использование бонусов', N'Uso de emisiones sin cargo'),
 (N'Использование роликов', N'Uso de spots'),
-(N'Кандидаты на оплату', N'Campañas pendientes de pago'),
+(N'Кандидаты на оплату', N'Campañas pendientes de pago');
+GO
+INSERT INTO #t ([source], [text]) VALUES
 (N'Комбо-модуль', N'Módulo combo'),
 (N'Линейная рекламная компания', N'Pauta publicitaria lineal'),
 (N'Менеджерский коэффициент', N'Coeficiente del ejecutivo'),
@@ -1016,9 +1034,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Платеж', N'Pago'),
 (N'Пользователь в группе', N'Usuario en grupo'),
 (N'Пользовательский коэффициент', N'Coeficiente de usuario'),
-(N'Пользовательский коэффициент (массовый)', N'Coeficiente de usuario (masivo)');
-GO
-INSERT INTO #t ([source], [text]) VALUES
+(N'Пользовательский коэффициент (массовый)', N'Coeficiente de usuario (masivo)'),
 (N'Права группы', N'Permisos del grupo'),
 (N'Прайс-Лист (Пакетная скидка)', N'Tarifario (descuento por paquete)'),
 (N'Прайс-лист', N'Tarifario'),
@@ -1502,7 +1518,9 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Сетки в Word', N'Grillas en Word'),
 (N'Файлы для эфира (DJin)', N'Archivos para emisión (DJin)'),
 (N'Выберите платёж — здесь появятся оплаченные им акции.', N'Seleccione un pago: aquí aparecerán las campañas pagadas con él.'),
-(N'Платёж ещё не распределён по акциям.', N'El pago aún no está distribuido entre campañas.'),
+(N'Платёж ещё не распределён по акциям.', N'El pago aún no está distribuido entre campañas.');
+GO
+INSERT INTO #t ([source], [text]) VALUES
 (N'Сумма платежа:', N'Monto del pago:'),
 (N'Осталось распределить:', N'Queda por distribuir:'),
 (N'Неоплаченных акций для этого платежа нет.', N'No hay campañas impagas para este pago.'),
@@ -1518,9 +1536,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'График размещения для рекламной акции № {0} для {1}.xlsx', N'Plan de medios de la campaña publicitaria N.º {0} para {1}.xlsx'),
 (N'График размещения по нескольким акциям № {0}', N'Plan de medios de varias campañas N.º {0}'),
 (N'График размещения для рекламной акции № {0}', N'Plan de medios de la campaña publicitaria N.º {0}'),
-(N'Частичный график размещения для рекламной акции № {0}', N'Plan de medios parcial de la campaña publicitaria N.º {0}');
-GO
-INSERT INTO #t ([source], [text]) VALUES
+(N'Частичный график размещения для рекламной акции № {0}', N'Plan de medios parcial de la campaña publicitaria N.º {0}'),
 (N'Программы:', N'Programas:'),
 (N'Всего трансляций: {0}', N'Total de emisiones: {0}'),
 (N'Время трансляций: {0}', N'Tiempo total al aire: {0}'),
@@ -2004,7 +2020,9 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Дата счёта', N'Fecha de proforma'),
 (N'Новая рекламная акция', N'Nueva campaña publicitaria'),
 (N'не выбрана', N'no seleccionada'),
-(N'Выберите фирму-заказчика.', N'Seleccione el anunciante.'),
+(N'Выберите фирму-заказчика.', N'Seleccione el anunciante.');
+GO
+INSERT INTO #t ([source], [text]) VALUES
 (N'Счёт выписан от', N'Proforma emitida por'),
 (N'У вас нет прав на выполнение данной операции!', N'¡No tiene permisos para realizar esta operación!'),
 (N'Пакетная скидка', N'Descuento por paquete'),
@@ -2020,9 +2038,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Отсутствуют:', N'Faltan:'),
 (N'Отметить все линейные кампании акции — веер по всем станциям', N'Marcar todas las pautas lineales de la campaña: en todas las emisoras a la vez'),
 (N'Одна кампания — неделя рекламных окон её радиостанции: ставить ролики, смотреть выпуски окна, переносить их. Несколько — веер: слоты по всем отмеченным станциям.', N'Con una pauta se ve la semana de tandas publicitarias de su emisora: colocar spots, ver las emisiones de la tanda y reprogramarlas. Con varias se trabaja en varias emisoras a la vez, por medias horas de todas las emisoras marcadas.'),
-(N'Выпусков акции за день по отмеченным кампаниям', N'Emisiones de la campaña en el día, en las pautas marcadas');
-GO
-INSERT INTO #t ([source], [text]) VALUES
+(N'Выпусков акции за день по отмеченным кампаниям', N'Emisiones de la campaña en el día, en las pautas marcadas'),
 (N'Рекламные окна, веер: отмечено кампаний — {0}', N'Tandas publicitarias en varias emisoras: pautas marcadas — {0}'),
 (N'выпуски акции у всех отмеченных кампаний', N'emisiones de la campaña en todas las pautas marcadas'),
 (N'не у всех', N'no en todas'),

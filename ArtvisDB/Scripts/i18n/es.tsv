@@ -590,6 +590,22 @@ code	Не как в тарифе: {0}	Distinto de la tarifa: {0}
 code	Не найден прайс-лист для модуля '{0}' на указанную дату.	No se encontró el tarifario del módulo «{0}» para la fecha indicada.
 code	Не найден прайс-лист для пакетного модуля '{0}' на указанную дату.	No se encontró el tarifario del paquete de módulos «{0}» para la fecha indicada.
 code	Не найден прайс-лист для программы '{0}' на указанную дату.	No se encontró el tarifario del programa «{0}» para la fecha indicada.
+message	У радиостанции не заполнены ролики обвязки политической агитации (карточка радиостанции, вкладка "Политическая агитация"). Активация невозможна.	La emisora no tiene cargados los spots de apertura y cierre de propaganda política (ficha de la emisora, pestaña «Propaganda política»). No es posible confirmar.
+message	Данная программа уже проспонсирована.	Este programa ya tiene auspicio.
+message	Рекламная кампания окончена.	La pauta publicitaria ya terminó.
+message	Невозможно активировать акцию из-за проблем со спонсорской компанией.	No se puede confirmar la campaña por problemas en la pauta de auspicio.
+message	Траффик-менеджер закрыл этот период	El responsable de tráfico cerró este período
+message	Рекламное окно заблокировано	La tanda está bloqueada
+message	Рекламное окно недоступно из-за профилактки передатчика.	La tanda no está disponible por mantenimiento del transmisor.
+message	Не может быть на этой позиции.	No puede ir en esta posición.
+message	Дата рекламного выпуска уже в прошлом	La fecha de la emisión ya pasó
+message	Активировано успешно	Confirmada correctamente
+message	Часть модуля	Parte de un módulo
+message	Часть пакетного модуля	Parte de un paquete de módulos
+message	Не назначен предмет рекламы.	No tiene rubro publicitario asignado.
+message	Бонус для рекламных роликов спонсорской программы слишком мал.	Los segundos sin cargo para spots del programa con auspicio no alcanzan.
+message	Превышено число допустимых роликов в данном окне.	Se superó la cantidad de spots permitida en esta tanda.
+message	Превышено максимально возможное время рекламы в данном окне.	Se superó el tiempo máximo de publicidad de esta tanda.
 code	{0} (до переноса)	{0} (antes de la reprogramación)
 code	Не опеределен	No definida
 code	Не определен	No definida

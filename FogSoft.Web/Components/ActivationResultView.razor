@@ -10,7 +10,7 @@
 
 @if (Value.FatalError != null)
 {
-    <div class="alert alert-danger">@Value.FatalError</div>
+    <div class="alert alert-danger">@Tr.T(Value.FatalError)</div>
 }
 
 <div class="summary">
@@ -54,8 +54,28 @@
     {
         if (data == null || data.Rows.Count == 0)
             return;
+        Localize(data);
         Entity entity = EntityManager.CreateVirtualEntity(id, caption, codeName, "issueID", columns);
         _blocks.Add(new Block(caption, entity, data));
+    }
+
+    // Названия позиции (iIssuePosition) и тексты статусов (iMessageToActivate) процедура берёт из базы только
+    // по-русски и без кодов: в испанской версии переводится сам текст. Один раз на таблицу.
+    private static void Localize(DataTable data)
+    {
+        const string transferred = " (до переноса)"; // i18n-ok: окончание названия в iIssuePosition
+        if (!Organization.SpanishRequisites || data.ExtendedProperties.ContainsKey(nameof(Localize)))
+            return;
+        data.ExtendedProperties[nameof(Localize)] = true;
+        foreach (DataRow row in data.Rows)
+        {
+            if (row["issuePosition"] is string position)
+                row["issuePosition"] = position.EndsWith(transferred)
+                    ? Tr.Format("{0} (до переноса)", Tr.T(position[..^transferred.Length]))
+                    : Tr.T(position);
+            if (row["statusDescription"] is string status)
+                row["statusDescription"] = Tr.T(status);
+        }
     }
 
     private static int Count(DataTable? t) => t?.Rows.Count ?? 0;
