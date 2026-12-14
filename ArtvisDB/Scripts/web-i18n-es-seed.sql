@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2428 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2429 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -608,6 +608,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Не найден прайс-лист для модуля ''{0}'' на указанную дату.', N'No se encontró el tarifario del módulo «{0}» para la fecha indicada.'),
 (N'Не найден прайс-лист для пакетного модуля ''{0}'' на указанную дату.', N'No se encontró el tarifario del paquete de módulos «{0}» para la fecha indicada.'),
 (N'Не найден прайс-лист для программы ''{0}'' на указанную дату.', N'No se encontró el tarifario del programa «{0}» para la fecha indicada.'),
+(N'{0} (до переноса)', N'{0} (antes de la reprogramación)'),
 (N'Не опеределен', N'No definida'),
 (N'Не определен', N'No definida'),
 (N'Не отмечено станций: {0}', N'Emisoras sin marcar: {0}'),
@@ -1015,10 +1016,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Платеж', N'Pago'),
 (N'Пользователь в группе', N'Usuario en grupo'),
 (N'Пользовательский коэффициент', N'Coeficiente de usuario'),
-(N'Пользовательский коэффициент (массовый)', N'Coeficiente de usuario (masivo)'),
-(N'Права группы', N'Permisos del grupo');
+(N'Пользовательский коэффициент (массовый)', N'Coeficiente de usuario (masivo)');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'Права группы', N'Permisos del grupo'),
 (N'Прайс-Лист (Пакетная скидка)', N'Tarifario (descuento por paquete)'),
 (N'Прайс-лист', N'Tarifario'),
 (N'Прайс-лист для Пакетных модулей', N'Tarifario para paquetes de módulos'),
@@ -1517,10 +1518,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'График размещения для рекламной акции № {0} для {1}.xlsx', N'Plan de medios de la campaña publicitaria N.º {0} para {1}.xlsx'),
 (N'График размещения по нескольким акциям № {0}', N'Plan de medios de varias campañas N.º {0}'),
 (N'График размещения для рекламной акции № {0}', N'Plan de medios de la campaña publicitaria N.º {0}'),
-(N'Частичный график размещения для рекламной акции № {0}', N'Plan de medios parcial de la campaña publicitaria N.º {0}'),
-(N'Программы:', N'Programas:');
+(N'Частичный график размещения для рекламной акции № {0}', N'Plan de medios parcial de la campaña publicitaria N.º {0}');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'Программы:', N'Programas:'),
 (N'Всего трансляций: {0}', N'Total de emisiones: {0}'),
 (N'Время трансляций: {0}', N'Tiempo total al aire: {0}'),
 (N'Стоимость спланированной рекламы: {0:c}', N'Precio de la publicidad planificada: {0:c}'),
@@ -2019,10 +2020,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Отсутствуют:', N'Faltan:'),
 (N'Отметить все линейные кампании акции — веер по всем станциям', N'Marcar todas las pautas lineales de la campaña: en todas las emisoras a la vez'),
 (N'Одна кампания — неделя рекламных окон её радиостанции: ставить ролики, смотреть выпуски окна, переносить их. Несколько — веер: слоты по всем отмеченным станциям.', N'Con una pauta se ve la semana de tandas publicitarias de su emisora: colocar spots, ver las emisiones de la tanda y reprogramarlas. Con varias se trabaja en varias emisoras a la vez, por medias horas de todas las emisoras marcadas.'),
-(N'Выпусков акции за день по отмеченным кампаниям', N'Emisiones de la campaña en el día, en las pautas marcadas'),
-(N'Рекламные окна, веер: отмечено кампаний — {0}', N'Tandas publicitarias en varias emisoras: pautas marcadas — {0}');
+(N'Выпусков акции за день по отмеченным кампаниям', N'Emisiones de la campaña en el día, en las pautas marcadas');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'Рекламные окна, веер: отмечено кампаний — {0}', N'Tandas publicitarias en varias emisoras: pautas marcadas — {0}'),
 (N'выпуски акции у всех отмеченных кампаний', N'emisiones de la campaña en todas las pautas marcadas'),
 (N'не у всех', N'no en todas'),
 (N'выпуски фирмы в других акциях на всех станциях', N'emisiones del anunciante en otras campañas en todas las emisoras'),

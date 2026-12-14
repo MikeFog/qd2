@@ -1711,7 +1711,7 @@ namespace Merlin.Classes
 			foreach (DataRow row in all.Rows)
 				if (Convert.ToInt32(row[Module.ParamNames.ModuleId]) == m.ModuleId)
 					result.ImportRow(row);
-			return result;
+			return WindowsSource.LocalizePositions(result);
 		}
 
 		/// <summary>Дочерние строки Issue выпуска модуля — по окну выхода (ModuleIssueContentRetrieve, загрузка сущности 155).</summary>

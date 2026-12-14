@@ -590,6 +590,7 @@ code	Не как в тарифе: {0}	Distinto de la tarifa: {0}
 code	Не найден прайс-лист для модуля '{0}' на указанную дату.	No se encontró el tarifario del módulo «{0}» para la fecha indicada.
 code	Не найден прайс-лист для пакетного модуля '{0}' на указанную дату.	No se encontró el tarifario del paquete de módulos «{0}» para la fecha indicada.
 code	Не найден прайс-лист для программы '{0}' на указанную дату.	No se encontró el tarifario del programa «{0}» para la fecha indicada.
+code	{0} (до переноса)	{0} (antes de la reprogramación)
 code	Не опеределен	No definida
 code	Не определен	No definida
 code	Не отмечено станций: {0}	Emisoras sin marcar: {0}

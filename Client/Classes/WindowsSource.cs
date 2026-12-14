@@ -1181,10 +1181,31 @@ namespace Merlin.Classes
 		public static WindowIssues LoadWindowIssues(OpenCampaign c, PlacementCell cell, bool showUnconfirmed) =>
 			LoadWindowIssues(cell.Key, c.CampaignId, showUnconfirmed);
 
+		/// <summary>
+		/// Название позиции в списках выпусков процедуры берут из iIssuePosition (только по-русски): в испанской
+		/// версии — перевод по коду позиции. Возвращает ту же таблицу.
+		/// </summary>
+		public static DataTable LocalizePositions(DataTable issues)
+		{
+			if (!Organization.SpanishRequisites || !issues.Columns.Contains(Issue.ParamNames.PositionName)
+				|| !issues.Columns.Contains(Issue.ParamNames.PositionId))
+				return issues;
+			foreach (DataRow row in issues.Rows)
+			{
+				RollerPositions position = (RollerPositions)ParseHelper.GetInt32FromObject(row[Issue.ParamNames.PositionId], 0);
+				string name = Issue.GetPositionDisplayName(position);
+				if (position == RollerPositions.FirstTransferred || position == RollerPositions.SecondTransferred
+					|| position == RollerPositions.LastTransferred)
+					name = Tr.Format("{0} (до переноса)", name);
+				row[Issue.ParamNames.PositionName] = name;
+			}
+			return issues;
+		}
+
 		/// <summary>То же по номеру окна и кампании — общее с вкладкой «Модули» (окна модуля в панели).</summary>
 		internal static WindowIssues LoadWindowIssues(int windowId, int campaignId, bool showUnconfirmed)
 		{
-			DataTable all = TariffWindowWithRollerIssues.LoadIssues(true, windowId);
+			DataTable all = LocalizePositions(TariffWindowWithRollerIssues.LoadIssues(true, windowId));
 			DataTable campaign = all.Clone();
 			DataTable shown = all.Clone();
 			foreach (DataRow row in all.Rows)

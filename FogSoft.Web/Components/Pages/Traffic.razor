@@ -294,7 +294,7 @@ else
         _selection.Retain(_week);
         // Ячейки после чтения — новые объекты: выбранное окно ищем по номеру.
         _selected = _selected == null ? null : FindCell(_selected.WindowId);
-        _issues = _selected == null ? null : TariffWindowWeek.LoadIssues(_selected);
+        _issues = _selected == null ? null : WindowsSource.LocalizePositions(TariffWindowWeek.LoadIssues(_selected));
     }
 
     private Task PreviousWeek()
@@ -429,7 +429,7 @@ else
     private Task SelectCell(TariffWindowCell cell)
     {
         _selected = cell;
-        return Busy.RunAsync(() => Try(() => _issues = TariffWindowWeek.LoadIssues(cell)));
+        return Busy.RunAsync(() => Try(() => _issues = WindowsSource.LocalizePositions(TariffWindowWeek.LoadIssues(cell))));
     }
 
     /// <summary>Клик по окну: выделение (Shift — прямоугольник, Ctrl/⌘ — добавить/убрать) и панель окна.</summary>
