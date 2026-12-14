@@ -86,7 +86,7 @@ namespace Merlin.Classes
 
 			DataSet ds = DataAccessor.LoadDataSet("RollerSubstitute", procParameters, days);
 
-			return (ds != null && ds.Tables.Count > 0) ? ds.Tables[0] : null;
+			return LocalizeRefusals(ds);
 		}
 
 		/// <summary>
@@ -112,7 +112,19 @@ namespace Merlin.Classes
 
 			DataSet ds = DataAccessor.LoadDataSet("RollerSubstitute", procParameters);
 
-			return (ds != null && ds.Tables.Count > 0) ? ds.Tables[0] : null;
+			return LocalizeRefusals(ds);
+		}
+
+		// Причину отказа процедура берёт из iMessageToSubtitute (по-русски, без кода): веб переводит по тексту,
+		// в десктопе переводчика нет и текст не меняется.
+		private static DataTable LocalizeRefusals(DataSet ds)
+		{
+			if (ds == null || ds.Tables.Count == 0)
+				return null;
+			foreach (DataRow row in ds.Tables[0].Rows)
+				if (row["message"] is string message)
+					row["message"] = Tr.T(message);
+			return ds.Tables[0];
 		}
 	}
 

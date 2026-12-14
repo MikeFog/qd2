@@ -606,6 +606,14 @@ message	Не назначен предмет рекламы.	No tiene rubro publ
 message	Бонус для рекламных роликов спонсорской программы слишком мал.	Los segundos sin cargo para spots del programa con auspicio no alcanzan.
 message	Превышено число допустимых роликов в данном окне.	Se superó la cantidad de spots permitida en esta tanda.
 message	Превышено максимально возможное время рекламы в данном окне.	Se superó el tiempo máximo de publicidad de esta tanda.
+message	Невозможно заменить рекламный ролик, так как дата выпуска уже в прошлом	No se puede reemplazar el spot porque la fecha de la emisión ya pasó
+message	Невозможно заменить рекламный ролик, так как трафик-менеджер уже закрыл данный день	No se puede reemplazar el spot porque el responsable de tráfico ya cerró ese día
+message	Ролик не может быть заменен в данном окне из-за зависимости от других неудавшихся замен (модуль, пакет)	El spot no se puede reemplazar en esta tanda porque depende de otros reemplazos que fallaron (módulo, paquete)
+message	На эту дату нельзя производить изменения	No se pueden hacer cambios en esta fecha
+message	На ролик локального промо нельзя заменить выпуск с позиционированием	No se puede poner un spot de promoción local en una emisión con posicionamiento
+message	На ролик с типом "Локальное СМИ" или "Федеральное СМИ" нельзя заменить выпуск с позиционированием	No se puede poner un spot de tipo "Identificación de la emisora" o "Identificación de la cadena" en una emisión con posicionamiento
+message	Бонус для рекламных роликов спонсорской программы слишком мал	Los segundos sin cargo para spots del programa con auspicio no alcanzan
+message	При замене будет превышено максимально возможное время в данном окне	Con el reemplazo se superaría el tiempo máximo de esta tanda
 code	{0} (до переноса)	{0} (antes de la reprogramación)
 code	Не опеределен	No definida
 code	Не определен	No definida

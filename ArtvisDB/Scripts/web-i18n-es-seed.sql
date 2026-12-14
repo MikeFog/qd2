@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2445 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2453 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -624,6 +624,14 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Бонус для рекламных роликов спонсорской программы слишком мал.', N'Los segundos sin cargo para spots del programa con auspicio no alcanzan.'),
 (N'Превышено число допустимых роликов в данном окне.', N'Se superó la cantidad de spots permitida en esta tanda.'),
 (N'Превышено максимально возможное время рекламы в данном окне.', N'Se superó el tiempo máximo de publicidad de esta tanda.'),
+(N'Невозможно заменить рекламный ролик, так как дата выпуска уже в прошлом', N'No se puede reemplazar el spot porque la fecha de la emisión ya pasó'),
+(N'Невозможно заменить рекламный ролик, так как трафик-менеджер уже закрыл данный день', N'No se puede reemplazar el spot porque el responsable de tráfico ya cerró ese día'),
+(N'Ролик не может быть заменен в данном окне из-за зависимости от других неудавшихся замен (модуль, пакет)', N'El spot no se puede reemplazar en esta tanda porque depende de otros reemplazos que fallaron (módulo, paquete)'),
+(N'На эту дату нельзя производить изменения', N'No se pueden hacer cambios en esta fecha'),
+(N'На ролик локального промо нельзя заменить выпуск с позиционированием', N'No se puede poner un spot de promoción local en una emisión con posicionamiento'),
+(N'На ролик с типом "Локальное СМИ" или "Федеральное СМИ" нельзя заменить выпуск с позиционированием', N'No se puede poner un spot de tipo "Identificación de la emisora" o "Identificación de la cadena" en una emisión con posicionamiento'),
+(N'Бонус для рекламных роликов спонсорской программы слишком мал', N'Los segundos sin cargo para spots del programa con auspicio no alcanzan'),
+(N'При замене будет превышено максимально возможное время в данном окне', N'Con el reemplazo se superaría el tiempo máximo de esta tanda'),
 (N'{0} (до переноса)', N'{0} (antes de la reprogramación)'),
 (N'Не опеределен', N'No definida'),
 (N'Не определен', N'No definida'),
@@ -1008,7 +1016,9 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'День модульной рекламной кампании (в модуле)', N'Día de pauta publicitaria modular (en módulo)'),
 (N'День пакетной рекламной кампании', N'Día de pauta publicitaria en paquete'),
 (N'День рекламной кампании', N'Día de pauta publicitaria'),
-(N'День рекламной кампании (в выпуске)', N'Día de pauta publicitaria (en emisión)'),
+(N'День рекламной кампании (в выпуске)', N'Día de pauta publicitaria (en emisión)');
+GO
+INSERT INTO #t ([source], [text]) VALUES
 (N'День спонсорской кампании в программе', N'Día de pauta de auspicio en programa'),
 (N'День спонсорской компании', N'Día de pauta de auspicio'),
 (N'Импортирование роликов', N'Importación de spots'),
@@ -1016,9 +1026,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Импортированные выпуски', N'Emisiones importadas'),
 (N'Использование бонусов', N'Uso de emisiones sin cargo'),
 (N'Использование роликов', N'Uso de spots'),
-(N'Кандидаты на оплату', N'Campañas pendientes de pago');
-GO
-INSERT INTO #t ([source], [text]) VALUES
+(N'Кандидаты на оплату', N'Campañas pendientes de pago'),
 (N'Комбо-модуль', N'Módulo combo'),
 (N'Линейная рекламная компания', N'Pauta publicitaria lineal'),
 (N'Менеджерский коэффициент', N'Coeficiente del ejecutivo'),
@@ -1510,7 +1518,9 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Выгрузка файлов работает в браузерах Chrome и Edge.', N'La exportación de archivos funciona en los navegadores Chrome y Edge.'),
 (N'Для эфира…', N'Archivo para emisión…'),
 (N'Записано файлов: {0}.', N'Archivos guardados: {0}.'),
-(N'Не выгружено станций: {0}', N'Emisoras no exportadas: {0}'),
+(N'Не выгружено станций: {0}', N'Emisoras no exportadas: {0}');
+GO
+INSERT INTO #t ([source], [text]) VALUES
 (N'Отметьте станции и дату, затем выберите папку: для каждой станции туда запишутся файл для эфирной программы (DJin) и сетка в Word. Файлы с теми же именами заменяются.', N'Marque las emisoras y la fecha y luego elija la carpeta: para cada emisora se guardarán el archivo para el software de automatización (DJin) y la grilla en Word. Los archivos con el mismo nombre se reemplazan.'),
 (N'Отметьте, что выгружать: файлы для эфира, сетки в Word или то и другое.', N'Marque qué exportar: archivos para emisión, grillas en Word o ambos.'),
 (N'Сохранить…', N'Guardar…'),
@@ -1518,9 +1528,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Сетки в Word', N'Grillas en Word'),
 (N'Файлы для эфира (DJin)', N'Archivos para emisión (DJin)'),
 (N'Выберите платёж — здесь появятся оплаченные им акции.', N'Seleccione un pago: aquí aparecerán las campañas pagadas con él.'),
-(N'Платёж ещё не распределён по акциям.', N'El pago aún no está distribuido entre campañas.');
-GO
-INSERT INTO #t ([source], [text]) VALUES
+(N'Платёж ещё не распределён по акциям.', N'El pago aún no está distribuido entre campañas.'),
 (N'Сумма платежа:', N'Monto del pago:'),
 (N'Осталось распределить:', N'Queda por distribuir:'),
 (N'Неоплаченных акций для этого платежа нет.', N'No hay campañas impagas para este pago.'),
@@ -2012,7 +2020,9 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'мин.', N'min.'),
 (N'отмеченное окно', N'tanda marcada'),
 (N'подходит под отбор', N'cumple el filtro'),
-(N'прайм-тайм', N'prime time'),
+(N'прайм-тайм', N'prime time');
+GO
+INSERT INTO #t ([source], [text]) VALUES
 (N'Выпуск изменили или удалили, пока выбиралось окно. Выберите выпуски заново.', N'La emisión fue modificada o eliminada mientras se elegía la tanda. Vuelva a seleccionar las emisiones.'),
 (N'Граница между панелями', N'Límite entre paneles'),
 (N'Потяните, чтобы изменить ширину. Двойной щелчок — исходная ширина', N'Arrastre para cambiar el ancho. Doble clic: ancho inicial'),
@@ -2020,9 +2030,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Дата счёта', N'Fecha de proforma'),
 (N'Новая рекламная акция', N'Nueva campaña publicitaria'),
 (N'не выбрана', N'no seleccionada'),
-(N'Выберите фирму-заказчика.', N'Seleccione el anunciante.');
-GO
-INSERT INTO #t ([source], [text]) VALUES
+(N'Выберите фирму-заказчика.', N'Seleccione el anunciante.'),
 (N'Счёт выписан от', N'Proforma emitida por'),
 (N'У вас нет прав на выполнение данной операции!', N'¡No tiene permisos para realizar esta operación!'),
 (N'Пакетная скидка', N'Descuento por paquete'),
