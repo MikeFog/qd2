@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2453 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2454 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -1428,6 +1428,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Удалить выходы рекламных роликов для времени {0} в соответствии с шаблоном?' + NCHAR(13) + NCHAR(10) + N'{3} [c {1} по {2}]', N'¿Eliminar las emisiones de spots publicitarios para la hora {0} según la plantilla?' + NCHAR(13) + NCHAR(10) + N'{3} [del {1} al {2}]'),
 (N'Указан некорректный Email. Пожалуйста, проверьте введённые данные.', N'El correo electrónico indicado no es válido. Por favor, verifique los datos ingresados.'),
 (N'Файл ролика ''{0}'' не найден.', N'No se encontró el archivo del spot ''{0}''.'),
+(N'Фирма не может быть удалена, так как у нее есть платежи. Операция прервана.', N'No es posible eliminar el anunciante porque tiene pagos. Operación cancelada.'),
 (N'Фирма не может быть удалена, так как у нее существуют ролики. Операция прервана.', N'No es posible eliminar el anunciante porque tiene spots. Operación cancelada.'),
 (N'Фирма с таким названием и ИНН уже существует. Пожалуйста, введите другое название или отредактируйте ИНН. Операция прервана.', N'Ya existe un anunciante con ese nombre y CUIT. Por favor, ingrese otro nombre o modifique el CUIT. Operación cancelada.'),
 (N'Цена рекламной акции изменилась с {0} на {1}.', N'El precio de la campaña publicitaria cambió de {0} a {1}.'),
@@ -1517,10 +1518,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Выгрузка сеток', N'Exportación de grillas'),
 (N'Выгрузка файлов работает в браузерах Chrome и Edge.', N'La exportación de archivos funciona en los navegadores Chrome y Edge.'),
 (N'Для эфира…', N'Archivo para emisión…'),
-(N'Записано файлов: {0}.', N'Archivos guardados: {0}.'),
-(N'Не выгружено станций: {0}', N'Emisoras no exportadas: {0}');
+(N'Записано файлов: {0}.', N'Archivos guardados: {0}.');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'Не выгружено станций: {0}', N'Emisoras no exportadas: {0}'),
 (N'Отметьте станции и дату, затем выберите папку: для каждой станции туда запишутся файл для эфирной программы (DJin) и сетка в Word. Файлы с теми же именами заменяются.', N'Marque las emisoras y la fecha y luego elija la carpeta: para cada emisora se guardarán el archivo para el software de automatización (DJin) y la grilla en Word. Los archivos con el mismo nombre se reemplazan.'),
 (N'Отметьте, что выгружать: файлы для эфира, сетки в Word или то и другое.', N'Marque qué exportar: archivos para emisión, grillas en Word o ambos.'),
 (N'Сохранить…', N'Guardar…'),
@@ -2019,10 +2020,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'заблокированное окно', N'tanda bloqueada'),
 (N'мин.', N'min.'),
 (N'отмеченное окно', N'tanda marcada'),
-(N'подходит под отбор', N'cumple el filtro'),
-(N'прайм-тайм', N'prime time');
+(N'подходит под отбор', N'cumple el filtro');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'прайм-тайм', N'prime time'),
 (N'Выпуск изменили или удалили, пока выбиралось окно. Выберите выпуски заново.', N'La emisión fue modificada o eliminada mientras se elegía la tanda. Vuelva a seleccionar las emisiones.'),
 (N'Граница между панелями', N'Límite entre paneles'),
 (N'Потяните, чтобы изменить ширину. Двойной щелчок — исходная ширина', N'Arrastre para cambiar el ancho. Doble clic: ancho inicial'),

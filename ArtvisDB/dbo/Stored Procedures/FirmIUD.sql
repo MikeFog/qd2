@@ -138,6 +138,27 @@ BEGIN
     END
     ELSE IF @actionName = 'DeleteItem'
     BEGIN
+        -- Причину отказа называем одну: акции, затем ролики, затем платежи. Без проверки платежи, не привязанные
+        -- к акциям, удалились бы вместе с фирмой (FK_Payment_Firm — ON DELETE CASCADE), а при привязанных
+        -- пользователь видел бы текст про удаление платежа
+        IF EXISTS (SELECT 1 FROM [Action] WHERE firmID = @firmID)
+        BEGIN
+            RAISERROR('FK_Action_Firm', 16, 1);
+            RETURN;
+        END
+
+        IF EXISTS (SELECT 1 FROM [Roller] WHERE firmID = @firmID)
+        BEGIN
+            RAISERROR('FK_Roller_Firm', 16, 1);
+            RETURN;
+        END
+
+        IF EXISTS (SELECT 1 FROM [Payment] WHERE firmID = @firmID)
+        BEGIN
+            RAISERROR('FirmHasPayments', 16, 1);
+            RETURN;
+        END
+
         DELETE FROM [Firm] WHERE firmID = @firmID;
 		DELETE FROM HeadCompany WHERE NOT EXISTS (SELECT 1 FROM Firm WHERE HeadCompany.headCompanyID = Firm.headCompanyID)
     END

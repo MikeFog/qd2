@@ -1408,6 +1408,7 @@ message	У радиостанции уже есть набор скидок с �
 message	Удалить выходы рекламных роликов для времени {0} в соответствии с шаблоном?\r\n{3} [c {1} по {2}]	¿Eliminar las emisiones de spots publicitarios para la hora {0} según la plantilla?\r\n{3} [del {1} al {2}]
 message	Указан некорректный Email. Пожалуйста, проверьте введённые данные.	El correo electrónico indicado no es válido. Por favor, verifique los datos ingresados.
 message	Файл ролика '{0}' не найден.	No se encontró el archivo del spot '{0}'.
+message	Фирма не может быть удалена, так как у нее есть платежи. Операция прервана.	No es posible eliminar el anunciante porque tiene pagos. Operación cancelada.
 message	Фирма не может быть удалена, так как у нее существуют ролики. Операция прервана.	No es posible eliminar el anunciante porque tiene spots. Operación cancelada.
 message	Фирма с таким названием и ИНН уже существует. Пожалуйста, введите другое название или отредактируйте ИНН. Операция прервана.	Ya existe un anunciante con ese nombre y CUIT. Por favor, ingrese otro nombre o modifique el CUIT. Operación cancelada.
 message	Цена рекламной акции изменилась с {0} на {1}.	El precio de la campaña publicitaria cambió de {0} a {1}.
