@@ -14,7 +14,8 @@
 @showUsed BIT = 1,
 @showUnused BIT = 1,
 @advertTypeID smallint = NULL,
-@showMuteRollers bit = 1
+@showMuteRollers bit = 1,
+@rolActionTypeID tinyint = NULL
 )
 WITH EXECUTE AS OWNER
 AS
@@ -44,6 +45,7 @@ Else
 			And (@firmID IS NULL OR (r.[firmID] = @firmID))
 			AND (@isCommonOnly = 0 OR r.[isCommon] = 1)
 			AND (@showSimpleRollers = 1 OR r.[rolActionTypeID] <> 1)
+			AND (@rolActionTypeID IS NULL OR r.[rolActionTypeID] = @rolActionTypeID)
 			and (@withoutID is null or (r.rollerID <> @withoutID))
 			And (@advertTypeID IS NULL OR (r.advertTypeID = @advertTypeID OR advt.parentID = @advertTypeID))
 			And r.parentID Is Null
