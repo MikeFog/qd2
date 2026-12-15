@@ -18,4 +18,12 @@ public sealed class MenuNode
 
 	/// <summary>Пункт-разделитель ("-" в имени) — десктоп рисует его отдельной чертой.</summary>
 	public bool IsSeparator => Name == "-";
+
+	/// <summary>
+	/// Есть ли в ветке хоть один доступный пункт: раздел и подпапку без доступных пунктов меню не показывает
+	/// (решение Миши 15.12.2026). Считается по пунктам, а не по <see cref="Enabled"/> самого раздела: пункт бывает
+	/// выдан и под закрытым разделом, и в вебе он открывается.
+	/// </summary>
+	public bool HasAvailableItems =>
+		Children.Count > 0 ? Children.Any(c => c.HasAvailableItems) : Enabled && !IsSeparator;
 }

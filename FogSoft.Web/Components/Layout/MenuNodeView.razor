@@ -8,11 +8,18 @@
     развёрнутый цикл в NavMenu.razor — потому что глубина дерева меню заранее
     не ограничена (в десктопе это ToolStripMenuItem.DropDownItems, тоже
     рекурсия, см. MenuManager.CreateChildrenMenus).
+
+    Раздел и подпапка, где пользователю не доступен ни один пункт, не рисуются; в остальных
+    недоступные пункты остаются серыми (MenuNode.HasAvailableItems).
 *@
 
 @if (Node.IsSeparator)
 {
     <div class="nav-separator"></div>
+}
+else if (Node.Children.Count > 0 && !Node.HasAvailableItems)
+{
+    @* Пустая для пользователя ветка — не показываем. *@
 }
 else if (Node.Children.Count > 0)
 {
