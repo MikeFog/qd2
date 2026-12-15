@@ -229,8 +229,9 @@ namespace Merlin.Classes.GridExport.DJinSerializer
             //    блока. Вместо влёта может быть метка места влёта (окно с влётом пустое) -
             //    промо встаёт перед ней. Нет ни того, ни другого - промо сразу за c-type-4
             // 4) джингл влёта (In)
-            // 5) локальное промо со спонсором (8) - сразу за влётом, а без влёта -
-            //    сразу за промо без спонсора
+            // 5) локальное промо со спонсором (8) - вплотную за влётом (или меткой места
+            //    влёта), в том числе в середине склеенного блока, а без влёта - сразу за
+            //    промо без спонсора
             // 6) обычные ролики в исходном порядке (позиционирование не трогаем)
             // 7) политическая часть: локальное СМИ (44) -> анонс (7) -> ролики
             //    агитации (6) -> федеральное СМИ (55).
@@ -248,7 +249,7 @@ namespace Merlin.Classes.GridExport.DJinSerializer
 
             int promoNoSponsorIndex = newMiddle.Count;
             newMiddle.AddRange(headLines);
-            newMiddle.AddRange(promoSponsorLines);
+            int promoSponsorIndex = newMiddle.Count;
 
             // Mantener orden original en las "otras"
             newMiddle.AddRange(bodyLines);
@@ -273,6 +274,8 @@ namespace Merlin.Classes.GridExport.DJinSerializer
                 newMiddle.Add(cType5Line);
 
             int inJingleIndex = newMiddle.FindIndex(line => GetTypeMarker(line) == DJinParam.strJingleIn || IsJingleInPlace(line));
+            // Сначала промо со спонсором: его место дальше, индекс промо без спонсора не сдвигается
+            newMiddle.InsertRange(inJingleIndex >= 0 ? inJingleIndex + 1 : promoSponsorIndex, promoSponsorLines);
             newMiddle.InsertRange(inJingleIndex >= 0 ? inJingleIndex : promoNoSponsorIndex, promoNoSponsorLines);
 
             return BuildBlock(btLine, newMiddle, eLine);
