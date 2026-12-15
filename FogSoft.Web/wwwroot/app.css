@@ -228,6 +228,12 @@ a:hover {
     padding: var(--s-2) var(--s-3);
 }
 
+/* Колонки списков приходят из метаданных, и названия бывают длинными (особенно испанские): когда таблица
+   не помещается по ширине, шапка переносится по словам, а не распирает колонку. */
+.table > thead > tr > th.sortable {
+    white-space: normal;
+}
+
 .table > tbody > tr > td {
     padding: 5px var(--s-3);
     vertical-align: middle;
