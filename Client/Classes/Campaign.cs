@@ -507,6 +507,11 @@ namespace Merlin.Classes
 			if (!ActionOnMassmedia.CheckLoggedUserRight(actionName, Action))
 				return false;
 
+			// Эфирная справка — только у подтверждённой акции и только при праве группы/пользователя (Deploy/111).
+			// Здесь, а не у наследников: строки кампаний страницы акции в вебе — базовый Campaign (сущность 78).
+			if (actionName == ActionNames.PrintOnAirInquire && !Action.IsConfirmed)
+				return false;
+
 			if (actionName == ActionNames.ShowDays)
 				return type == ViewType.Tree && ChildEntity != null && ChildEntity.Id != (int) Entities.CampaignDay;
 			if (actionName == ActionNames.ShowRollers)

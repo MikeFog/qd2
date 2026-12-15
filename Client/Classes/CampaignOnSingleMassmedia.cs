@@ -101,15 +101,6 @@ namespace Merlin.Classes
 			return dt;
 		}
 
-        public override bool IsActionEnabled(string actionName, ViewType type)
-        {
-            // Эфирная справка — только у подтверждённой акции и только при праве группы/пользователя (Deploy/111).
-            if (actionName == ActionNames.PrintOnAirInquire && !Action.IsConfirmed)
-                return false;
-            return base.IsActionEnabled(actionName, type);
-        }
-
-
         public DataTable Days(PresentationObject roller)
         {
             Dictionary<string, object> procParameters = DataAccessor.CreateParametersDictionary();

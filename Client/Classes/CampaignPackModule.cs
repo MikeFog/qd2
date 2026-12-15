@@ -96,8 +96,6 @@ namespace Merlin.Classes
                 return type == ViewType.Tree && ChildEntity != null && ChildEntity.Id != (int)Entities.PackCampaignDay;
             else if (actionName == PackActionNames.ShowPackModules)
 				return type == ViewType.Tree && ChildEntity != null && ChildEntity.Id != (int)Entities.PackModuleInCampaign;
-            else if (actionName == ActionNames.PrintOnAirInquire && !Action.IsConfirmed)
-                return false;
             else
                 return base.IsActionEnabled(actionName, type);
 		}

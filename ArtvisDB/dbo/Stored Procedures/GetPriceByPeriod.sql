@@ -219,5 +219,7 @@ BEGIN
 
 	SET @price = @packModulePrice * @sumPriceMM / @sumPrice
 	SET @tariffPrice = @tariffPricePM * @sumPriceMM / @sumPrice
+	-- НДС — той же долей, что и цена: до Deploy/118 станции доставался НДС всей кампании.
+	SET @taxPrice = @taxPrice * @sumPriceMM / @sumPrice
 	drop table #tmp
 END
