@@ -108,7 +108,12 @@ namespace Merlin.Classes
 		public static MediaPlanJob ForCampaign(PresentationObject campaign, bool selectively)
 		{
 			var c = (Campaign)campaign;
-			c.Refresh();
+			// Строки кампаний страницы акции — базовый Campaign (сущность 78), а построителю нужна кампания своего вида.
+			if (c is CampaignOnSingleMassmedia || c is CampaignPackModule)
+				c.Refresh();
+			else
+				c = Campaign.GetCampaignById(c.CampaignId)
+					?? throw new InvalidOperationException(Tr.T("Рекламная кампания удалена. Обновите страницу."));
 			return new MediaPlanJob(new List<Campaign> { c }, null, null, c.CampaignId,
 				selectively, c.StartDate, c.FinishDate);
 		}
