@@ -257,17 +257,19 @@ tbody tr.row-menu-open > td.col-price {
     font-weight: 600;
 }
 
-/* Обработанный день — затенение колонки и замок в заголовке. */
+/* Обработанный день — сплошная заливка колонки (в десктопе тоже сплошная, персиковая) и замок в заголовке.
+   Полупрозрачный слой поверх фона: цвета статусов окон (помечено, переполнено…) остаются видны. */
 .table > tbody > tr > td.closed {
-    background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0, 0, 0, .035) 6px 7px);
+    background-image: linear-gradient(rgba(84, 98, 124, .24), rgba(84, 98, 124, .24));
 }
 
 .table > thead > tr > th.closed {
     color: var(--c-text);
+    background-image: linear-gradient(rgba(84, 98, 124, .24), rgba(84, 98, 124, .24));
 }
 
 .cell-closed {
-    background-image: repeating-linear-gradient(135deg, var(--c-surface) 0 3px, var(--c-border) 3px 4px);
+    background: #cfd3dc;
 }
 
 /* Склейка — полоса слева в ячейке. */
