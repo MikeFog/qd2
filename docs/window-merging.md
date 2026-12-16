@@ -92,7 +92,7 @@ FK tariffUnionID → Tariff  (без каскада)
 | Место | Что делает |
 |---|---|
 | [`TariffWindowRetrieve.sql`](../ArtvisDB/dbo/Stored Procedures/TariffWindowRetrieve.sql):155 | флаг `IsTariffUnited` (1, если тариф участвует в союзе **любой** стороной: `f.tariffId = tu.tariffID OR f.tariffId = tu.tariffUnionID`); с 04.10.2026 и во второй ветке (`@excludeSpecialWindows = 1`, генерация окон) — через `EXISTS`, без размножения строк |
-| `rpt_Grid_v3` (`rpt_Grid` / `rpt_Grid_v2` удалены 06.10.2026) | `LEFT JOIN … ON t.tariffID = tu.tariffID`, прокидывают колонку `tariffUnionID` в грид/выгрузку; `ORDER BY … windowPrevId` |
+| `rpt_Grid_v3` (`rpt_Grid` / `rpt_Grid_v2` удалены 06.10.2026) | `LEFT JOIN … ON t.tariffID = tu.tariffID`, прокидывают колонку `tariffUnionID` в грид/выгрузку; `ORDER BY` время выхода, исходное время окна, окно раньше спонсорской программы, позиция, `windowPrevId` (Deploy/120). Объединение тарифов в сортировке не участвует |
 | [`ModuleTariffs.sql`](../ArtvisDB/dbo/Stored Procedures/ModuleTariffs.sql), [`sl_TariffRetrieve.sql`](../ArtvisDB/dbo/Stored Procedures/sl_TariffRetrieve.sql) | отдают `isUnionEnable` / `tariffUnionID` для списков тарифов модуля; `sl_TariffRetrieve` (список тарифов прайс-листа, `Tariffs`) с 04.10.2026 ещё и `row_style = 'united'` у тарифа, объединённого любой стороной, — строка списка бледно-зелёная (`SmartGrid.UnitedBackColor`, веб `ObjectList` `row-united`), как ячейка в трафике |
 | [`TariffWindowGrid.cs`](../Client/Controls/TariffWindowGrid.cs) (`MarkCellAsUnited`; трафик и генерация окон) | `IsTariffUnited` → красит ячейку в бледно-зелёный (`SmartGrid.UnitedBackColor` = `Color.FromArgb(217,242,208)`); веб — `WindowWeekGrid` `cell-united` (вкладка «Рекламные окна» и трафик) |
 | [`ExportDocument.cs`](../Client/Classes/GridExport/ExportDocument.cs) | **основной потребитель** — см. ниже |
@@ -100,7 +100,7 @@ FK tariffUnionID → Tariff  (без каскада)
 ### Семантика в DJin-выгрузке
 
 [`ExportDocument.ExportBlocks`](../Client/Classes/GridExport/ExportDocument.cs:63) идёт
-по строкам грида (отсортированным `tariffTime`, затем `windowPrevId`) и держит
+по строкам грида (отсортированным `tariffTime`, при равном — по исходному времени окна, Deploy/120; заголовок блока берётся с первой строки с роликом) и держит
 `lastTarrifID` / `lastTarrifUnionID`:
 
 - строка считается **продолжением** (`isExtension = true`), если
@@ -199,6 +199,15 @@ IX_TariffWindow_Prev (windowPrevId), IX_TariffWindow_Next (windowNextId)
 - **склейка / склеить окна** — действие оператора, создающее цепочку.
 - **объединение тарифов / тариф-продолжение** — `TariffUnion`. Отдельное слово,
   чтобы в речи не путать с оконной цепочкой.
+
+### Два окна на одно фактическое время (16.12.2026)
+
+Окно `19:59` переносят на `20:00`, где уже есть окно `20:00`: в выгрузке это один блок, а его
+заголовок (тип `BG`/`BM`, название, продолжительность) берётся с первой строки с роликом. До
+Deploy/120 порядок окон был любой. Теперь первым идёт окно с более ранним `windowDateOriginal` —
+единственное место, где исходное время окна влияет на порядок в эфирном файле, сделано намеренно.
+Не покрыто: `BroadcastGridExport.AdjustIssuePositions` после процедуры переставляет строки одного
+времени по позициям и предмету рекламы; продолжительности несклеенных окон не складываются.
 
 ### Корень проблемы
 

@@ -11,6 +11,11 @@ rpt_Grid_v3:
 - rollerDurationSum (2026-10-11): сумма под окном — хронометраж всего блока, то есть
   ролики всех типов (раньше только «Реклама», 1; новости, программы, СМИ, агитация,
   отбивки и промо шли как 0). Пустое окно — NULL, как раньше.
+- порядок окон с одинаковым временем выхода (2026-12-16): сначала окно с более ранним
+  исходным временем (19:59, перенесённое на 20:00, — перед окном 20:00), потом позиция.
+  Без этого порядок был любой, а выгрузка для эфира берёт заголовок блока (тип, название,
+  продолжительность) с первой строки времени. Спонсорская программа — по своему времени,
+  при равном времени — после рекламного окна.
 */
 
 CREATE   PROCEDURE [dbo].[rpt_Grid_v3]
@@ -62,7 +67,8 @@ BEGIN
         [openBlock] varchar(1),
         [openPhonogram] varchar(1),
         blockType varchar(1),
-        durationTotal smallint
+        durationTotal smallint,
+        windowDateOriginal datetime
     );
 
     INSERT INTO @grid1
@@ -86,7 +92,8 @@ BEGIN
         CASE WHEN t.[openBlock]=1 THEN 'K' ELSE '' END,
         CASE WHEN t.[openPhonogram]=1 THEN 'H' ELSE '' END,
         ISNULL(bt.code, ''),
-        tw.duration_total
+        tw.duration_total,
+        tw.windowDateOriginal
     FROM
         [TariffWindow] tw
         LEFT JOIN [Tariff] t ON tw.[tariffId] = t.[tariffID]
@@ -167,7 +174,8 @@ BEGIN
         [openBlock] varchar(1),
         [openPhonogram] varchar(1),
         blockType varchar(1),
-        durationTotal smallint
+        durationTotal smallint,
+        windowDateOriginal datetime
     );
 
     INSERT INTO @grid2
@@ -202,7 +210,8 @@ BEGIN
         g1.[openBlock],
         g1.[openPhonogram],
         g1.blockType,
-        g1.durationTotal
+        g1.durationTotal,
+        g1.windowDateOriginal
     FROM
         @grid1 g1
         LEFT JOIN @issue i
@@ -303,7 +312,8 @@ BEGIN
         g1.[openBlock],
         g1.[openPhonogram],
         g1.blockType,
-        g1.durationTotal
+        g1.durationTotal,
+        g1.windowDateOriginal
     FROM
         @grid1 g1
         LEFT JOIN @grid2 g2 ON g2.[time] = g1.[time]
@@ -345,7 +355,8 @@ BEGIN
         NULL,
         NULL,
         NULL,
-        0
+        0,
+        DATEADD(mi, DATEPART(hh, t.[time]) * 60 + DATEPART(mi, t.[time]), @theDate)
     FROM
         programIssue i
         INNER JOIN [SponsorProgram] sp ON i.[programID] = sp.[sponsorProgramID] AND sp.[massmediaID] = @massMediaID
@@ -397,7 +408,8 @@ BEGIN
         NULL,
         NULL,
         NULL,
-        0
+        0,
+        DATEADD(mi, DATEPART(hh, st.[time]) * 60 + DATEPART(mi, st.[time]), @theDate)
     FROM
         [SponsorProgram] sp
         INNER JOIN [SponsorProgramPricelist] sppl ON sp.[sponsorProgramID] = sppl.[sponsorProgramID]
@@ -450,7 +462,12 @@ BEGIN
     -------------------------------------------------------------------------
     -- финальный SELECT (как в исходнике)
     -------------------------------------------------------------------------
-    SELECT *
+    SELECT
+        tariffID, tariffTime, [Description], rollerDurationString, rollerDuration, cellRealDuration,
+        [PATH], [NAME], [fullDuration], suffix, [rolActionTypeID], [needExt], [needInJingle],
+        [needOutJingle], [isAlive], [currentPath], [TIME], positionId, [comment], isToday,
+        tariffUnionID, position, rollerDurationSum, broadcastStart, windowNextId, windowPrevId,
+        advertTypeId, [notEarly], [notLater], [openBlock], [openPhonogram], blockType, durationTotal
     FROM
     (
         SELECT
@@ -486,7 +503,8 @@ BEGIN
             [openBlock],
             [openPhonogram],
             blockType,
-            durationTotal
+            durationTotal,
+            windowDateOriginal
         FROM @grid2
         -- Тип 6 (политическая агитация) - обычный оплаченный ролик: он может стоять
         -- в окне несколько раз, поэтому идёт в ветку БЕЗ DISTINCT. Иначе два
@@ -497,7 +515,7 @@ BEGIN
 
         UNION ALL
 
-        SELECT DISTINCT
+        SELECT
             tariffID,
             tariffTime,
             [Description],
@@ -530,14 +548,24 @@ BEGIN
             [openBlock],
             [openPhonogram],
             blockType,
-            durationTotal
+            durationTotal,
+            MIN(windowDateOriginal)
         FROM @grid2
-        -- DISTINCT здесь защищает служебные строки (новости, программы,
-        -- идентификаторы СМИ, анонс агитации) - они по одной на окно
+        -- GROUP BY (бывший DISTINCT) защищает служебные строки (новости, программы,
+        -- идентификаторы СМИ, анонс агитации) - они по одной на окно. Исходное время
+        -- окна в ключ не входит, чтобы набор строк остался прежним
         WHERE ([rolActionTypeID] = 2 OR ([rolActionTypeID] >= 3 AND [rolActionTypeID] NOT IN (6, 8, 9)))
+        GROUP BY
+            tariffID, tariffTime, [Description], rollerDurationString, rollerDuration, cellRealDuration,
+            [PATH], [NAME], [fullDuration], suffix, [rolActionTypeID], [needExt], [needInJingle],
+            [needOutJingle], [isAlive], [currentPath], [TIME], positionId, [comment], tariffUnionID,
+            position, broadcastStart, windowNextId, windowPrevId, advertTypeId, [notEarly], [notLater],
+            [openBlock], [openPhonogram], blockType, durationTotal
     ) X
     ORDER BY
         CASE WHEN [Time] < broadcastStart THEN '1' ELSE '0' END + [tariffTime],
+        windowDateOriginal,
+        CASE WHEN tariffID IS NULL THEN 1 ELSE 0 END,
         positionId,
         windowPrevId;
 
