@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data;
 using System.Globalization;
 
 namespace FogSoft.WinForm.Classes
@@ -64,6 +65,26 @@ namespace FogSoft.WinForm.Classes
 			if(index >= 0)
 				return format == WeekDayNameFormat.Full ? WeekDayNames[index] : WeekDayNamesShort[index];
 			return string.Empty;
+		}
+
+		/// <summary>
+		/// Есть ли в колонке хоть одно значение со временем, отличным от полуночи. Показ дат в таблицах и Excel
+		/// решается по колонке целиком: в колонке со временем полночь — это «00:00» (окно 00:00), а не дата без
+		/// времени; по одному значению их не отличить.
+		/// </summary>
+		public static bool HasTimeOfDay(DataTable table, string column)
+		{
+			if (!table.Columns.Contains(column) || table.Columns[column].DataType != typeof(DateTime))
+				return false;
+			foreach (DataRow row in table.Rows)
+				if (row.RowState != DataRowState.Deleted && HasTimeOfDay(row[column]))
+					return true;
+			return false;
+		}
+
+		public static bool HasTimeOfDay(object value)
+		{
+			return value is DateTime date && date.TimeOfDay != TimeSpan.Zero;
 		}
 
 		public static string ToDateTimeString(DateTime date)

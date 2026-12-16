@@ -158,6 +158,8 @@ else
     private readonly HashSet<DataRow> _selectedRows = new();
     private DataTable? _data;
     private IReadOnlyList<Entity.Attribute> _columns = Array.Empty<Entity.Attribute>();
+    // Колонки дат, где есть время: в них полночь показывается как «00:00» (DisplayFormat.Value).
+    private HashSet<string> _timeColumns = new();
     private Entity? _entity;
     private string? _error;
 
@@ -177,6 +179,8 @@ else
             // Как десктопный SmartGrid (SetColumnHeaders): колонки сущности, которых нет в наборе, не показываем.
             _columns = entity.SortedAttributes
                 .Where(a => _data.Columns.Contains(a.Name) && !Merlin.Classes.Organization.IsHiddenRequisite(a.Name)).ToList();
+
+            _timeColumns = _columns.Select(a => a.Name).Where(name => DateTimeUtils.HasTimeOfDay(_data, name)).ToHashSet();
 
             if (InitialSelectedRows != null)
                 foreach (DataRow row in InitialSelectedRows)
@@ -304,7 +308,7 @@ else
             return "";
         object v = row[attribute.Name];
         if (v is DateTime date)
-            return DisplayFormat.Value(date, attribute.DataType is "date" or "date2");
+            return DisplayFormat.Value(date, attribute.DataType is "date" or "date2", _timeColumns.Contains(attribute.Name));
         if (v == DBNull.Value)
             return "";
         // Деньги и дроби — как в списках и десктопном окне выбора (SmartGrid), а не «0,8000».

@@ -322,8 +322,15 @@ else
             }
         }
 
+        // До ApplySort: быстрый поиск идёт по показанному тексту.
+        _timeColumns = Columns.Select(a => a.Name)
+            .Where(name => Data != null && DateTimeUtils.HasTimeOfDay(Data, name)).ToHashSet();
+
         ApplySort();
     }
+
+    // Колонки дат, где есть время: в них полночь показывается как «00:00» (DisplayFormat.Value).
+    private HashSet<string> _timeColumns = new();
 
     protected override Task OnParametersSetAsync()
     {
@@ -369,7 +376,7 @@ else
             return number;
 
         if (v is DateTime date)
-            return DisplayFormat.Value(date, attribute.DataType is "date" or "date2");
+            return DisplayFormat.Value(date, attribute.DataType is "date" or "date2", _timeColumns.Contains(attribute.Name));
 
         return v.ToString() ?? "";
     }

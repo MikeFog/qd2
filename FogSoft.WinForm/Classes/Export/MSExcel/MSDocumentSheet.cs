@@ -93,21 +93,25 @@ namespace FogSoft.WinForm.Classes.Export.MSExcel
 
 		// Excel 2010 (прод-сервер) оставляет DateTime из массива в «Общем» формате и показывает число
 		// (46296); Excel 16 ставит формат даты сам. Поэтому формат задаём явно — одним вызовом на
-		// каждый непрерывный кусок колонки. Форматы колонок по метаданным (SetFormatForCell) ставятся
-		// позже и перекрывают этот.
+		// каждый непрерывный кусок колонки. Время решается по колонке целиком, как в гриде: есть хоть
+		// одно — полночь тоже со временем (DateTimeUtils.HasTimeOfDay). Форматы колонок по метаданным
+		// (SetFormatForCell) ставятся позже и перекрывают этот.
 		private void SetDateTimeFormats(int top, int left, object[,] data)
 		{
 			int rows = data.GetLength(0);
 			int cols = data.GetLength(1);
 			for (int c = 0; c < cols; c++)
 			{
+				bool hasTime = false;
+				for (int r = 0; r < rows && !hasTime; r++)
+					hasTime = DateTimeUtils.HasTimeOfDay(data[r, c]);
+				string dateFormat = hasTime ? "dd/mm/yyyy hh:mm" : "dd/mm/yyyy";
+
 				int start = -1;
 				string runFormat = null;
 				for (int r = 0; r <= rows; r++)
 				{
-					string format = r < rows && data[r, c] is DateTime dt
-						? (dt.TimeOfDay == TimeSpan.Zero ? "dd/mm/yyyy" : "dd/mm/yyyy hh:mm")
-						: null;
+					string format = r < rows && data[r, c] is DateTime ? dateFormat : null;
 					if (format == runFormat)
 						continue;
 					if (runFormat != null)

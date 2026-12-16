@@ -123,15 +123,64 @@ namespace FogSoft.WinForm.Controls
         /// <summary>
         /// Дата со временем — час двумя цифрами («09:30», не «9:30»): без формата грид берёт короткое
         /// время культуры «H:mm», и при выравнивании дат вправо строки с часом до 10 съезжают.
-        /// Дата без времени — как раньше, только дата; явный формат колонки не трогаем.
+        /// Полночь — «00:00», если в колонке есть другое время (выпуски окна 00:00), иначе только дата:
+        /// решает колонка целиком (<see cref="ColumnHasTime"/>). Явный формат колонки не трогаем.
         /// </summary>
         private void DataGrid_DateTimeCellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.FormattingApplied || !(e.Value is DateTime date)) return;
-            if (date.TimeOfDay == TimeSpan.Zero || !string.IsNullOrEmpty(e.CellStyle.Format)) return;
+            if (!string.IsNullOrEmpty(e.CellStyle.Format)) return;
+            if (date.TimeOfDay == TimeSpan.Zero && !ColumnHasTime(dataGrid.Columns[e.ColumnIndex].DataPropertyName)) return;
 
             e.Value = date.ToString(System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern + " HH:mm");
             e.FormattingApplied = true;
+        }
+
+        // Колонки дат текущего источника: есть ли в колонке время. Считается один раз при первом показе
+        // полуночи, дальше поддерживается по изменениям строк — без обхода таблицы на каждую ячейку.
+        private readonly Dictionary<string, bool> timeColumns = new Dictionary<string, bool>();
+        private DataView timeColumnsView;
+
+        private bool ColumnHasTime(string columnName)
+        {
+            if (timeColumnsView == null || string.IsNullOrEmpty(columnName)) return false;
+            if (!timeColumns.TryGetValue(columnName, out bool hasTime))
+                timeColumns[columnName] = hasTime = DateTimeUtils.HasTimeOfDay(timeColumnsView.Table, columnName);
+            return hasTime;
+        }
+
+        /// <summary>Подписываться до привязки грида: автоподбор ширины при добавлении строки форматирует ячейки.</summary>
+        private void TrackTimeColumns(DataView view)
+        {
+            if (timeColumnsView != null) timeColumnsView.ListChanged -= TimeColumnsView_ListChanged;
+            timeColumns.Clear();
+            timeColumnsView = view;
+            if (timeColumnsView != null) timeColumnsView.ListChanged += TimeColumnsView_ListChanged;
+        }
+
+        private void TimeColumnsView_ListChanged(object sender, ListChangedEventArgs e)
+        {
+            if (e.ListChangedType == ListChangedType.Reset)
+            {
+                timeColumns.Clear();
+                return;
+            }
+            // ItemMoved — правка значения в колонке сортировки: строка переехала.
+            if (e.ListChangedType != ListChangedType.ItemAdded && e.ListChangedType != ListChangedType.ItemChanged
+                && e.ListChangedType != ListChangedType.ItemMoved) return;
+            if (e.NewIndex < 0 || e.NewIndex >= timeColumnsView.Count) return;
+
+            DataRowView row = timeColumnsView[e.NewIndex];
+            foreach (string columnName in timeColumns.Where(c => !c.Value).Select(c => c.Key).ToList())
+            {
+                if (!timeColumnsView.Table.Columns.Contains(columnName) || !DateTimeUtils.HasTimeOfDay(row[columnName])) continue;
+                timeColumns[columnName] = true;
+                dataGrid.Invalidate(); // полночь в уже показанных строках — теперь «00:00»
+                // Ручная ширина (AdjustColumnsWidthExt после первой строки) посчитана по дате без времени.
+                foreach (DataGridViewColumn column in dataGrid.Columns)
+                    if (column.DataPropertyName == columnName && column.InheritedAutoSizeMode == DataGridViewAutoSizeColumnMode.None)
+                        dataGrid.AutoResizeColumn(column.Index, DataGridViewAutoSizeColumnMode.AllCells);
+            }
         }
 
         private string GetRowNumberText(int rowIndex)
@@ -295,6 +344,7 @@ namespace FogSoft.WinForm.Controls
                 dataGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
                 dataGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
                 if (value == null) return;
+                TrackTimeColumns(value);
 
                 if (entity != null)
                 {
@@ -859,6 +909,7 @@ namespace FogSoft.WinForm.Controls
         public void Clear()
         {
             dataGrid.DataSource = null;
+            TrackTimeColumns(null);
             dataGrid.Columns.Clear();
             lbQuickSearch.Text = QuickSearchText;
             ClearQuickSearch();

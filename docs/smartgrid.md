@@ -71,6 +71,11 @@
 `SelectedObject` `638` (get/set), `SelectObject()` `1447` (private, есть развилка сортированный/
 несортированный `DataView` — см. риски).
 
+**Даты** — колонка без явного формата: «дд.мм.гггг HH:mm», полночь — «00:00», если в колонке есть
+другое время, иначе только дата (`DataGrid_DateTimeCellFormatting`, `ColumnHasTime`; то же правило в
+вебе и Excel — `DateTimeUtils.HasTimeOfDay`). Решает колонка целиком: по одному значению окно 00:00
+не отличить от даты без времени.
+
 **Опциональные колонки** — `CheckBoxes`, `ShowMultiselectColumn`, `ShowRowNumbers` (см. таблицу
 выше); нативный `MultiSelect` `1866` — **другое понятие**, см. риски.
 

@@ -116,7 +116,8 @@ public static class GridExcelExport
 
     // ---------- Лист ----------
 
-    private enum Kind { Text, Boolean, Money, Float, Time, Date }
+    // DateTime — в колонке есть время: полночь пишется со временем, как в списке (DateTimeUtils.HasTimeOfDay).
+    private enum Kind { Text, Boolean, Money, Float, Time, Date, DateTime }
 
     private static Kind KindOf(Entity entity, Entity.Attribute attribute)
     {
@@ -128,7 +129,7 @@ public static class GridExcelExport
         if (ColumnInfo.IsMoneyData(info, attribute)) return Kind.Money;
         if (ColumnInfo.IsFloatData(info, attribute)) return Kind.Float;
         if (attribute.DataType == "time") return Kind.Time;
-        if (attribute.DataType == "date2") return Kind.Date;
+        if (attribute.DataType is "date" or "date2") return Kind.Date;
         return Kind.Text;
     }
 
@@ -145,6 +146,10 @@ public static class GridExcelExport
         double[] widths = new double[columns.Count];
         for (int i = 0; i < columns.Count; i++)
             widths[i] = (columns[i].Alias?.Length ?? 0) * 1.2 + 2;   // подпись жирная
+
+        for (int i = 0; i < columns.Count; i++)
+            if (kinds[i] == Kind.Text && exists[i] && DateTimeUtils.HasTimeOfDay(rows[0].Table, columns[i].Name))
+                kinds[i] = Kind.DateTime;
 
         MeasureWidths(columns, kinds, exists, rows, widths);
 
@@ -219,7 +224,7 @@ public static class GridExcelExport
                     _ => v switch
                     {
                         string s => s.Length + 2,
-                        DateTime dt => dt.TimeOfDay == TimeSpan.Zero ? 12 : 20,
+                        DateTime => kinds[i] == Kind.DateTime ? 20 : 12,
                         TimeSpan => 10,
                         _ => 12,
                     },
@@ -272,8 +277,7 @@ public static class GridExcelExport
             if (date < MinExcelDate)
                 return StringCell(strings, date.ToString(CultureInfo.CurrentCulture), StText);
 
-            bool dateOnly = kind == Kind.Date || date.TimeOfDay == TimeSpan.Zero;
-            return NumberCell(Invariant(date.ToOADate()), dateOnly ? StDate : StDateTime);
+            return NumberCell(Invariant(date.ToOADate()), kind == Kind.DateTime ? StDateTime : StDate);
         }
 
         if (v is TimeSpan span)
