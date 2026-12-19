@@ -583,6 +583,16 @@ namespace Merlin.Forms
 			}
 		}
 
+		/// <summary>
+		/// Кнопка «Установить цену акции» доступна, когда цена по тарифу не нулевая. Шаблон в веере
+		/// перерисовывает сетку только если его даты пересекаются с показанным периодом, поэтому
+		/// после него доступность пересчитываем явно (акция уже пересчитана в FrmGenerator).
+		/// </summary>
+		private void UpdateSetActionPriceEnabled()
+		{
+			tbSetActionPrice.Enabled = CampaignAction != null && CampaignAction.TariffPrice != 0;
+		}
+
 		private void CampaignStatusChanged()
 		{
 			using (OperationScope.Start("CampaignStatusChanged"))
@@ -664,6 +674,8 @@ namespace Merlin.Forms
 						}
 						if (!(_tariffGrid is TariffWithRangeGrid))
 							CampaignStatusChanged();
+						else
+							UpdateSetActionPriceEnabled();
 					}
 				}
 
@@ -1871,6 +1883,7 @@ namespace Merlin.Forms
 
 						if (_template.IsDateCovered(_tariffGrid.StartDate, _tariffGrid.FinishDate))
 							RefreshGrid();
+						UpdateSetActionPriceEnabled();
 						// CampaignStatusChanged() not called — consistent with Path 1 range
 					}
 					else
@@ -1954,6 +1967,7 @@ namespace Merlin.Forms
 
 						if (_template.IsDateCovered(_tariffGrid.StartDate, _tariffGrid.FinishDate))
 							RefreshGrid();
+						UpdateSetActionPriceEnabled();
 						// CampaignStatusChanged() не вызывается — как и для остальных range-путей
 						return;
 					}
