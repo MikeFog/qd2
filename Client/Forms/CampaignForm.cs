@@ -425,6 +425,27 @@ namespace Merlin.Forms
             }
         }
 
+		/// <summary>В кампании уже есть выпуски: Campaign.startDate ведёт ActionRecalculate (MIN даты выпуска).</summary>
+		private bool CampaignHasIssues()
+		{
+			if (_campaign == null || _campaign.IsNew) return false;
+			// ReloadData, не Refresh: Refresh поднимает ObjectChanged для родительской ActionForm (см. CampaignStatusChanged).
+			_campaign.ReloadData();
+			return _campaign.StartDate != DateTime.MinValue;
+		}
+
+		/// <summary>Дата первого выпуска модуля в этой кампании (CampaignModuleIssuesRetrieve сортирует по issueDate).</summary>
+		private DateTime? GetFirstModuleIssueDate(Module module)
+		{
+			if (_campaign == null || _campaign.IsNew || !IsModuleCampaign) return null;
+			Dictionary<string, object> ps = DataAccessor.CreateParametersDictionary();
+			ps["campaignId"] = _campaign.CampaignId;
+			ps["moduleId"] = module.ModuleId;
+			DataTable issues = DataAccessor.LoadDataSet("CampaignModuleIssuesRetrieve", ps).Tables[0];
+			if (issues.Rows.Count == 0) return null;
+			return Convert.ToDateTime(issues.Rows[0]["issueDate"]).Date;
+		}
+
 		private void InitModule(object module, string title, bool fNeedRefresh)
 		{
 			_tariffGrid.Clear();
@@ -434,7 +455,24 @@ namespace Merlin.Forms
 				tbbPosition.DropDownItems[0].PerformClick();
 
 
-            if (module is Module currentModule && currentModule.ClosestPricelistStartDate > DateTime.Today)
+            // Работа уже начата (есть выпуски) - остаёмся на неделе, где стоим; прыжок на старт
+            // прайс-листа нужен только пока в кампании выпусков нет.
+            // У самого модуля есть выпуски в этой кампании - открываем неделю его первого выпуска
+            // (каждый модуль в кампании - отдельная работа); иначе остаёмся на текущей неделе.
+            bool keepWeek = false;
+            if (module is Module)
+            {
+                DateTime? firstIssue = GetFirstModuleIssueDate((Module)module);
+                if (firstIssue.HasValue)
+                {
+                    _tariffGrid.CurrentDate = firstIssue.Value;
+                    keepWeek = true;
+                }
+            }
+            if (!keepWeek)
+                keepWeek = module != null && CampaignHasIssues();
+
+            if (!keepWeek && module is Module currentModule && currentModule.ClosestPricelistStartDate > DateTime.Today)
                 _tariffGrid.CurrentDate = currentModule.ClosestPricelistStartDate;
 
             ((IRollerGrid)_tariffGrid).Module = (PresentationObject)module;
@@ -446,7 +484,7 @@ namespace Merlin.Forms
 			{
                 tbbPosition.Enabled = !_tariffGrid.Pricelist.CheckTariffWithMaxCapacity();
 				tsbMuteRoller.Enabled = !_tariffGrid.Pricelist.HasRollerAssigned;
-				if (_tariffGrid.Pricelist.StartDate > DateTime.Today)
+				if (!keepWeek && _tariffGrid.Pricelist.StartDate > DateTime.Today)
 				{
 					_tariffGrid.CurrentDate = _tariffGrid.Pricelist.StartDate;
                     Jump2CurrentDate();
