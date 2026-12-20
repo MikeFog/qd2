@@ -69,6 +69,13 @@ namespace Merlin.Classes.GridExport.DJinSerializer
                 typePreffix = DJinParam.strRoller + $"-type-{type}";
                 volume = mm.VolumeNStr;
             }
+            else if (type == 10)
+            {
+                // Музыка: в файле метка "m" (BlockManager.NormalizeAgitationMarker); до этого - временная,
+                // иначе её не отличить от музыкальной добивки (strEtc = "m"), которую BlockManager держит в хвосте блока
+                typePreffix = DJinParam.strRollerMusicTemp;
+                volume = mm.VolumeMStr;
+            }
             else if (type == 6 || type == 8 || type == 9)
             {
                 // Ролик политической агитации и локальное промо (8 - со спонсором,
@@ -107,7 +114,7 @@ namespace Merlin.Classes.GridExport.DJinSerializer
 			// 6/8/9 - агитация и локальное промо (обычные ролики кампании, как тип 1),
 			// 7/44/55 - файлы станции, как ручные 4/5: суффикс с датой к имени файла не добавляется
 			if (type != 1 && type != 4 && type != 5 && type != 6 && type != 7 && type != 8 && type != 9
-				&& type != 44 && type != 55)
+				&& type != 10 && type != 44 && type != 55)
 			{
 				fileName = string.Format("{0}{1}{2}{3}"
 				                         , Path.GetFileNameWithoutExtension(fileName)
@@ -127,7 +134,7 @@ namespace Merlin.Classes.GridExport.DJinSerializer
 			if (!isExtension)
 			{
 				string blockName =
-					string.Format(DJinParam.strBlockComment, type > 1 ? description : DJinParam.strAdvert,
+					string.Format(DJinParam.strBlockComment, type > 1 && type != 10 ? description : DJinParam.strAdvert,
 					              ((DateTime) lastBlock).ToString("t"));
 				string blockStart = string.Format("B{0}{1}{2}{3}{4}T", block["blockType"], block["notEarly"], block["notLater"], block["openBlock"], block["openPhonogram"]);
 				PrintLine(file, blockStart, string.Empty, ((DateTime) lastBlock).ToString("T"),

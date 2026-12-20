@@ -511,7 +511,8 @@ BEGIN
         -- одинаковых ролика кандидата в одном окне схлопывались бы в один выход.
         -- Типы 8/9 (локальное промо со спонсором / без) - по той же причине:
         -- число промо в окне не ограничено, один ролик может стоять дважды
-        WHERE ([rolActionTypeID] IN (1, 6, 8, 9) OR [rolActionTypeID] IS NULL)
+        -- Тип 10 (музыка) - обычный ролик, каждая строка отдельно, как у типов 1/6/8/9
+        WHERE ([rolActionTypeID] IN (1, 6, 8, 9, 10) OR [rolActionTypeID] IS NULL)
 
         UNION ALL
 
@@ -554,7 +555,7 @@ BEGIN
         -- GROUP BY (бывший DISTINCT) защищает служебные строки (новости, программы,
         -- идентификаторы СМИ, анонс агитации) - они по одной на окно. Исходное время
         -- окна в ключ не входит, чтобы набор строк остался прежним
-        WHERE ([rolActionTypeID] = 2 OR ([rolActionTypeID] >= 3 AND [rolActionTypeID] NOT IN (6, 8, 9)))
+        WHERE ([rolActionTypeID] = 2 OR ([rolActionTypeID] >= 3 AND [rolActionTypeID] NOT IN (6, 8, 9, 10)))
         GROUP BY
             tariffID, tariffTime, [Description], rollerDurationString, rollerDuration, cellRealDuration,
             [PATH], [NAME], [fullDuration], suffix, [rolActionTypeID], [needExt], [needInJingle],

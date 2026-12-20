@@ -22,6 +22,8 @@ namespace Merlin.Classes.GridExport.DJinSerializer
         public const string strLine2 = "\"{0}\",\"{1}\",\"{2}\",\"{3}\",\"{4}\",\"{5}\",\"{6}\"";
         public const string strRoller = "c";
 		public const string strRollerNews = "n";
+		// Музыка (тип 10): в файл пишется как "m", но до BlockManager метка другая - "m" уже у музыкальной добивки (strEtc)
+		public const string strRollerMusicTemp = "m-roller";
 		public const string strRollerProgram = "p";
 		public const string strDefaultExt = ".mp3";
 

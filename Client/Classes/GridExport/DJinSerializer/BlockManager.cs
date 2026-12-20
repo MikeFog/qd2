@@ -341,6 +341,10 @@ namespace Merlin.Classes.GridExport.DJinSerializer
             if (marker == DJinParam.strJingleIn)
                 return ReplaceTypeMarker(line, DJinParam.strJingle);
 
+            // Музыка (тип 10): временная метка -> "m"
+            if (marker == DJinParam.strRollerMusicTemp)
+                return ReplaceTypeMarker(line, DJinParam.strEtc);
+
             if (marker == TypeAgitLocalSmi || marker == TypeAgitFederalSmi
                 || marker == TypeAgitAnnounce || marker == TypeAgitation
                 || marker == TypePromoSponsor)
