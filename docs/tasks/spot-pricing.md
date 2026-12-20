@@ -400,5 +400,5 @@ SQL — три ветки `RollerSubstitute` (`:277` модули, `:315` пак
 
 - `ActionActivate` автоперенос с галочкой «разрешить другую цену» (`@allowDifferentWindowPrice = 1`, `:304`) может
   выбрать особое окно без тарифа с ценой 0: кандидаты проверяют только `isForModuleOnly` (`:271`, `:285`).
-- `PricelistIUD` (`:25-35`, `PLPeriodIntersection`) не ловит прайс-лист, целиком накрывающий существующий;
-  `fn_GetPricelistIDByDate` тогда возьмёт любой.
+- `PricelistIUD` (`PLPeriodIntersection`) не ловил прайс-лист, целиком накрывающий существующий;
+  исправлено 20.12.2026 (Deploy/122, заодно `PackModulePricelistIUD` и `sponsorPLIUD`).

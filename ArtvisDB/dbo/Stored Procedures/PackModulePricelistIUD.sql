@@ -31,8 +31,7 @@ IF @actionName IN('AddItem', 'UpdateItem', 'Clone') BEGIN
 	IF EXISTS(
 		SELECT * FROM PackModulePricelist	
 		WHERE 
-			(@startDate between startDate and finishDate Or 
-			@finishDate between startDate and finishDate) and
+			startDate <= @finishDate and finishDate >= @startDate and
 			(IsNull(@pricelistID, 0) <> pricelistID OR @actionName <> 'UpdateItem') and
 			packModuleID = @packModuleID
 		) BEGIN

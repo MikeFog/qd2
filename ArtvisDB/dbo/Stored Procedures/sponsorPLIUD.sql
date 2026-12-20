@@ -40,8 +40,7 @@ IF @actionName IN('AddItem', 'UpdateItem', 'Clone') BEGIN
 		SELECT * 
 			FROM SponsorProgramPricelist	
 		WHERE 
-			(@startDate between startDate and finishDate Or 
-			@finishDate between startDate and finishDate) and
+			startDate <= @finishDate and finishDate >= @startDate and
 			(IsNull(@pricelistID, 0) <> pricelistID Or @actionName <> 'UpdateItem') and
 			sponsorProgramID = @sponsorProgramID
 		) BEGIN
