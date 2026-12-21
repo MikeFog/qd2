@@ -37,7 +37,8 @@ select distinct
 	hc.name as headCompanyName,
 	m.name as massmediaName,
 	m.groupName,
-	u.userName as actionCreator
+	u.userName as actionCreator,
+	tu.userName as transferredBy
 From
 	TransferLog tl
 	Inner Join Issue i ON i.issueID = tl.issueID
@@ -47,6 +48,8 @@ From
 	Inner Join HeadCompany hc on hc.headCompanyID = f.headCompanyID
 	Inner Join vMassmedia m ON m.massmediaID = c.massmediaID
 	Inner Join [User] u on u.userID = a.userID
+	-- автор переноса (трафик или тот, кто активировал акцию); actionCreator — менеджер акции
+	left join [User] tu on tu.userID = tl.userID
 	left join GroupMember gm on a.userID = gm.userID
 	left join @ugroups ug on gm.groupID = ug.id
 where

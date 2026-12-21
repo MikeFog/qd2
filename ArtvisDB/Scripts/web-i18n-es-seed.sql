@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2454 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2455 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -250,6 +250,7 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Корректировка громкости в Дб', N'Ajuste de volumen en dB'),
 (N'Коэфициент:', N'Coeficiente:'),
 (N'Кто дал скидку', N'Quién otorgó el descuento'),
+(N'Кто перенёс', N'Reprogramado por'),
 (N'Лицензиар:', N'Licenciante:'),
 (N'Логин:', N'Nombre de usuario:'),
 (N'Локальное СМИ (агитация):', N'Identificación de la emisora (propaganda política):'),
@@ -513,10 +514,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Акции с разбивкой на фирмы', N'Campañas desglosadas por anunciante'),
 (N'Атрибутов: {0}', N'Atributos: {0}'),
 (N'В окне уже есть ролик «{0}».', N'La tanda ya contiene el spot «{0}».'),
-(N'В окне уже есть ролики фирмы «{0}».', N'La tanda ya contiene spots del anunciante «{0}».'),
-(N'Введите имя пользователя и пароль', N'Ingrese el nombre de usuario y la contraseña');
+(N'В окне уже есть ролики фирмы «{0}».', N'La tanda ya contiene spots del anunciante «{0}».');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'Введите имя пользователя и пароль', N'Ingrese el nombre de usuario y la contraseña'),
 (N'Войти', N'Iniciar sesión'),
 (N'Восстанавливаем связь с сервером…', N'Restableciendo la conexión con el servidor…'),
 (N'Время', N'Hora'),
@@ -1015,10 +1016,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'День модульной рекламной кампании', N'Día de pauta publicitaria modular'),
 (N'День модульной рекламной кампании (в модуле)', N'Día de pauta publicitaria modular (en módulo)'),
 (N'День пакетной рекламной кампании', N'Día de pauta publicitaria en paquete'),
-(N'День рекламной кампании', N'Día de pauta publicitaria'),
-(N'День рекламной кампании (в выпуске)', N'Día de pauta publicitaria (en emisión)');
+(N'День рекламной кампании', N'Día de pauta publicitaria');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'День рекламной кампании (в выпуске)', N'Día de pauta publicitaria (en emisión)'),
 (N'День спонсорской кампании в программе', N'Día de pauta de auspicio en programa'),
 (N'День спонсорской компании', N'Día de pauta de auspicio'),
 (N'Импортирование роликов', N'Importación de spots'),
@@ -1517,10 +1518,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Выгрузка остановлена: обработано станций {0} из {1}.', N'Exportación detenida: emisoras procesadas {0} de {1}.'),
 (N'Выгрузка сеток', N'Exportación de grillas'),
 (N'Выгрузка файлов работает в браузерах Chrome и Edge.', N'La exportación de archivos funciona en los navegadores Chrome y Edge.'),
-(N'Для эфира…', N'Archivo para emisión…'),
-(N'Записано файлов: {0}.', N'Archivos guardados: {0}.');
+(N'Для эфира…', N'Archivo para emisión…');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'Записано файлов: {0}.', N'Archivos guardados: {0}.'),
 (N'Не выгружено станций: {0}', N'Emisoras no exportadas: {0}'),
 (N'Отметьте станции и дату, затем выберите папку: для каждой станции туда запишутся файл для эфирной программы (DJin) и сетка в Word. Файлы с теми же именами заменяются.', N'Marque las emisoras y la fecha y luego elija la carpeta: para cada emisora se guardarán el archivo para el software de automatización (DJin) y la grilla en Word. Los archivos con el mismo nombre se reemplazan.'),
 (N'Отметьте, что выгружать: файлы для эфира, сетки в Word или то и другое.', N'Marque qué exportar: archivos para emisión, grillas en Word o ambos.'),
@@ -2019,10 +2020,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'выпуски этой кампании', N'emisiones de esta pauta'),
 (N'заблокированное окно', N'tanda bloqueada'),
 (N'мин.', N'min.'),
-(N'отмеченное окно', N'tanda marcada'),
-(N'подходит под отбор', N'cumple el filtro');
+(N'отмеченное окно', N'tanda marcada');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'подходит под отбор', N'cumple el filtro'),
 (N'прайм-тайм', N'prime time'),
 (N'Выпуск изменили или удалили, пока выбиралось окно. Выберите выпуски заново.', N'La emisión fue modificada o eliminada mientras se elegía la tanda. Vuelva a seleccionar las emisiones.'),
 (N'Граница между панелями', N'Límite entre paneles'),
