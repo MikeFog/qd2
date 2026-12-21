@@ -21,8 +21,7 @@ IF @actionName IN('AddItem', 'UpdateItem') BEGIN
 	IF EXISTS(
 		SELECT * FROM agencyTax	
 		WHERE 
-			(@startDate between startDate and finishDate Or 
-			@finishDate between startDate and finishDate) and
+			startDate <= @finishDate and finishDate >= @startDate and
 			(IsNull(@agencyTaxID, 0) <> agencyTaxID OR @actionName <> 'UpdateItem') and
 			agencyID = @agencyID
 		) BEGIN
