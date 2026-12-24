@@ -1,5 +1,5 @@
 /*
-    Диаграмма статистики. Высота постоянная: остаток экрана забирает таблица.
+    Диаграмма статистики. Высота — по содержимому: остаток экрана забирает таблица.
     Цвета рядов — --c-series-* в app.css; порядок их там не случаен.
 */
 
@@ -53,16 +53,17 @@
 .ring-label {
     position: absolute;
     transform: translate(-50%, -50%);
-    color: #ffffff;
+    color: var(--c-text);
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
     pointer-events: none;
 }
 
-/* На жёлтом белый не читается. */
-.ring-label.ink-4 {
-    color: var(--c-text);
+/* Белый читается только на синем и зелёном, на остальных цветах контраст ниже 3:1. */
+.ring-label.ink-1,
+.ring-label.ink-6 {
+    color: #ffffff;
 }
 
 .ring-total {

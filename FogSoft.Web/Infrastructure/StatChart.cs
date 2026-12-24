@@ -8,7 +8,7 @@ public enum StatChartKind
 {
 	None,
 
-	/// <summary>Кольцо долей: «Объем реализации (Сводный)», одна разбивка и не больше <see cref="StatChart.MaxSeries"/> строк.</summary>
+	/// <summary>Кольцо долей: «Объем реализации (Сводный)», одна разбивка; длинный список — крупнейшие и «Остальные».</summary>
 	Ring,
 
 	/// <summary>Столбцы по месяцам: «За период (с разбивкой по месяцам)», без разбивки или с одной.</summary>
@@ -33,7 +33,7 @@ public sealed record StatMonth(DateTime Month, bool Partial, decimal[] Values)
 /// </summary>
 public sealed record StatChart(StatChartKind Kind, IReadOnlyList<StatSeries> Series, IReadOnlyList<StatMonth> Months)
 {
-	/// <summary>Больше рядов глаз не различает: в столбцах остаток сворачивается в «Остальные», кольцо не показывается.</summary>
+	/// <summary>Столько цветов в палитре, больше глаз и не различает: остаток сворачивается в «Остальные».</summary>
 	public const int MaxSeries = 6;
 
 	public decimal Total => Series.Sum(s => s.Total);
@@ -85,13 +85,16 @@ public sealed record StatChart(StatChartKind Kind, IReadOnlyList<StatSeries> Ser
 			.Select(g => (Name: g.Key, Total: g.Sum(row => ValueOf(row, valueColumn))))
 			.OrderByDescending(p => p.Total)
 			.ToList();
-		if (parts.Count is < 2 or > MaxSeries || parts.Any(p => p.Total <= 0))
+		if (parts.Count < 2 || parts.Any(p => p.Total <= 0))
 			return null;
 
-		IReadOnlyDictionary<string, int> slots = memory.Slots(dimension, parts.Select(p => p.Name).ToList());
-		return new StatChart(StatChartKind.Ring,
-			parts.Select(p => new StatSeries(p.Name, slots[p.Name], p.Total)).OrderBy(s => s.Slot).ToList(),
-			Array.Empty<StatMonth>());
+		var shown = parts.Take(MaxSeries).ToList();
+		IReadOnlyDictionary<string, int> slots = memory.Slots(dimension, shown.Select(p => p.Name).ToList());
+		// По убыванию суммы, а не по номеру цвета: «первые шесть» должны и читаться как первые шесть.
+		List<StatSeries> series = shown.Select(p => new StatSeries(p.Name, slots[p.Name], p.Total)).ToList();
+		if (parts.Count > shown.Count)
+			series.Add(new StatSeries(Tr.T("Остальные"), 0, parts.Skip(shown.Count).Sum(p => p.Total)));
+		return new StatChart(StatChartKind.Ring, series, Array.Empty<StatMonth>());
 	}
 
 	private static StatChart? BuildMonths(DataTable data, string? column, string dimension,
