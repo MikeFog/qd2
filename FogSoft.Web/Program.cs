@@ -83,6 +83,8 @@ builder.Services.AddScoped<CircuitEntityCacheState>();
 builder.Services.AddScoped<MenuAccess>();
 // Применённый отбор экранов — на время сеанса, см. FilterMemory.
 builder.Services.AddScoped<FilterMemory>();
+// Цвета рядов и «скрыть диаграмму» в статистике — на время сеанса, см. ChartMemory.
+builder.Services.AddScoped<ChartMemory>();
 // Последнее размещение на странице акции («Рекламные окна» или «Модули», одна запись на акцию) — для «Отменить последнее», см. PlacementUndo.
 builder.Services.AddScoped<PlacementUndo>();
 // Строки «Показать модули» вкладки «Модули» и созданные ею кампании — на время сеанса, см. ModuleRowsMemory.

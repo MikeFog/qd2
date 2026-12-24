@@ -2455,3 +2455,11 @@ menu	Создание и изменение фирм	Altas y cambios de anuncian
 message	Не указан расчетный счет агентства в выбранном банке. Операция прервана.	No se indicó la cuenta bancaria de la razón social en el banco elegido. Operación cancelada.
 column	Стоимость по агентству	Costo por razón social
 caption	Дата начала акции	Fecha de inicio de la campaña
+code	Диаграмма	Gráfico
+code	Показать диаграмму	Mostrar gráfico
+code	Скрыть диаграмму	Ocultar gráfico
+code	Остальные	Otros
+code	Не указано	Sin especificar
+code	млн	M
+code	тыс.	mil
+code	Светлее — месяц, который ещё не закончился или вошёл в период не целиком	Más claro: mes que aún no terminó o que entró solo en parte en el período

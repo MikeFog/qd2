@@ -1,0 +1,190 @@
+@using System.Globalization
+@using FogSoft.Web.Infrastructure
+@using FogSoft.WinForm.Classes
+
+@*
+    Диаграмма статистики над таблицей журнала: кольцо долей или столбцы по месяцам
+    (StatChart — что и когда показывать, здесь только рисунок).
+
+    Без библиотеки графиков и без JS: столбцы — разметка с высотами в процентах,
+    подсказка появляется по :hover/:focus из CSS, поэтому движение мыши не ходит на
+    сервер. Точные суммы есть и без подсказки — в таблице под диаграммой.
+
+    Числа в стилях и координатах — всегда через Css(): у культуры ru-RU дробная
+    запятая, и «width: 12,5%» браузер молча отбросил бы.
+*@
+
+<section class="stat-chart" aria-label="@(Tr.T("Диаграмма"))">
+    @if (Chart.Kind == StatChartKind.Ring)
+    {
+        <div class="ring">
+            <div class="ring-plot">
+                <svg viewBox="0 0 180 180" width="180" height="180" aria-hidden="true">
+                    @foreach (var a in Arcs())
+                    {
+                        <path d="@a.Path" class="@Color(a.Series)"><title>@a.Series.Name: @Money(a.Series.Total)</title></path>
+                    }
+                </svg>
+                @foreach (var a in Arcs().Where(a => a.Share >= MinLabelShare))
+                {
+                    <span class="ring-label ink-@a.Series.Slot" style="left: @Css(a.LabelX)px; top: @Css(a.LabelY)px">@a.Share.ToString("P0")</span>
+                }
+                <div class="ring-total">
+                    <span class="ring-number">@Short(Chart.Total)</span>
+                    <span class="ring-unit">@UnitText</span>
+                </div>
+            </div>
+            <table class="ring-legend">
+                <tbody>
+                    @foreach (var s in Chart.Series)
+                    {
+                        <tr>
+                            <td><span class="swatch @Color(s)"></span>@s.Name</td>
+                            <td class="num">@Money(s.Total)</td>
+                            <td class="num">@((s.Total / Chart.Total).ToString("P1"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="legend">
+            <span class="unit">@UnitText</span>
+            @if (Chart.Series.Count > 1)
+            {
+                @foreach (var s in Chart.Series)
+                {
+                    <span><span class="swatch @Color(s)"></span>@s.Name</span>
+                }
+            }
+            @if (Chart.Months.Any(m => m.Partial))
+            {
+                <span class="legend-note">@Tr.T("Светлее — месяц, который ещё не закончился или вошёл в период не целиком")</span>
+            }
+        </div>
+        <div class="plot" style="--months: @Chart.Months.Count">
+            @for (decimal tick = 0; tick <= _axisMax; tick += _axisStep)
+            {
+                <div class="tick" style="bottom: @Percent(tick)"><span>@((tick / _unit).ToString("#,0.##"))</span></div>
+            }
+            <div class="columns">
+                @for (int i = 0; i < Chart.Months.Count; i++)
+                {
+                    StatMonth m = Chart.Months[i];
+                    <div class="column @(m.Partial ? "partial" : "") @(i >= Chart.Months.Count / 2 ? "tip-left" : "")" tabindex="0"
+                         aria-label="@MonthName(m.Month): @Money(m.Total)">
+                        <div class="bar" style="height: @Percent(m.Total)">
+                            @for (int k = 0; k < Chart.Series.Count; k++)
+                            {
+                                if (m.Values[k] > 0)
+                                {
+                                    <div class="segment @Color(Chart.Series[k])" style="flex-grow: @Css(m.Values[k] / m.Total)"></div>
+                                }
+                            }
+                        </div>
+                        @if (ShowEveryLabel)
+                        {
+                            <span class="cap" style="bottom: @Percent(m.Total)">@Short(m.Total)</span>
+                        }
+                        <span class="month">
+                            @if (ShowEveryLabel || m.Month.Month % 3 == 1)
+                            {
+                                @m.Month.ToString("MMM").TrimEnd('.')
+                                @* Год — под январём и под первым подписанным месяцем. *@
+                                @if (m.Month.Month == 1 || i < (ShowEveryLabel ? 1 : 3))
+                                {
+                                    <span class="year">@m.Month.Year</span>
+                                }
+                            }
+                        </span>
+                        <div class="tip">
+                            <div class="tip-head">@MonthName(m.Month)</div>
+                            <div><b>@Money(m.Total)</b> @(Chart.Series.Count > 1 ? Tr.T("Всего") : "")</div>
+                            @if (Chart.Series.Count > 1)
+                            {
+                                @for (int k = 0; k < Chart.Series.Count; k++)
+                                {
+                                    <div><span class="tip-key @Color(Chart.Series[k])"></span><b>@Money(m.Values[k])</b> @Chart.Series[k].Name</div>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public StatChart Chart { get; set; } = default!;
+
+    // Доля, с которой подпись помещается в дугу кольца.
+    private const double MinLabelShare = 0.06;
+
+    // Ширина столбца при большем числе месяцев уже не вмещает подписи.
+    private bool ShowEveryLabel => Chart.Months.Count <= 24;
+
+    private decimal _unit = 1;
+    private string _unitName = "";
+    private decimal _axisStep = 1;
+    private decimal _axisMax = 1;
+
+    protected override void OnParametersSet()
+    {
+        decimal max = Chart.Kind == StatChartKind.Ring ? Chart.Total : Chart.Months.Max(m => m.Total);
+        (_unit, _unitName) = max >= 1_000_000 ? (1_000_000m, Tr.T("млн"))
+            : max >= 10_000 ? (1_000m, Tr.T("тыс.")) : (1m, "");
+
+        // Шаг шкалы — «круглый» (1, 2, 2,5 или 5 на степень десяти), делений не больше пяти.
+        decimal rough = Math.Max(max, 1) / 5, power = 1;
+        while (power * 10 <= rough)
+            power *= 10;
+        _axisStep = new[] { 1m, 2m, 2.5m, 5m, 10m }.First(k => k * power >= rough) * power;
+        _axisMax = Math.Ceiling(Math.Max(max, 1) / _axisStep) * _axisStep;
+    }
+
+    private string UnitText => $"{_unitName} {CultureInfo.CurrentCulture.NumberFormat.CurrencySymbol}".Trim();
+
+    /// <summary>Сумма в единицах шкалы: «23,7» миллиона, «433» тысячи; то, что округлилось бы до нуля, — «&lt;0,1».</summary>
+    private string Short(decimal value)
+    {
+        (string format, decimal least) = _unit == 1_000_000 ? ("N1", 0.1m) : ("N0", 1m);
+        decimal scaled = value / _unit;
+        return scaled > 0 && scaled < least / 2 ? "<" + least.ToString(format) : scaled.ToString(format);
+    }
+
+    private static string Money(decimal value) => value.ToString("C0");
+
+    private static string MonthName(DateTime month) => month.ToString("Y");
+
+    private static string Color(StatSeries series) => "series-" + series.Slot;
+
+    private static string Css(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private static string Css(decimal value) => value.ToString("0.######", CultureInfo.InvariantCulture);
+
+    private string Percent(decimal value) => Css(value / _axisMax * 100) + "%";
+
+    private sealed record Arc(StatSeries Series, double Share, string Path, double LabelX, double LabelY);
+
+    /// <summary>Дуги кольца по часовой стрелке от верха. Просвет между ними — обводка цветом фона (css).</summary>
+    private IEnumerable<Arc> Arcs()
+    {
+        const double center = 90, outer = 88, inner = 54;
+        double from = 0;
+        foreach (StatSeries s in Chart.Series)
+        {
+            double share = (double)(s.Total / Chart.Total);
+            double to = from + share * 2 * Math.PI, middle = (from + to) / 2;
+            string Point(double angle, double radius) =>
+                Css(center + radius * Math.Sin(angle)) + "," + Css(center - radius * Math.Cos(angle));
+            int large = share > 0.5 ? 1 : 0;
+            yield return new Arc(s, share,
+                $"M{Point(from, outer)}A{outer},{outer} 0 {large} 1 {Point(to, outer)}L{Point(to, inner)}A{inner},{inner} 0 {large} 0 {Point(from, inner)}Z",
+                center + (outer + inner) / 2 * Math.Sin(middle), center - (outer + inner) / 2 * Math.Cos(middle));
+            from = to;
+        }
+    }
+}

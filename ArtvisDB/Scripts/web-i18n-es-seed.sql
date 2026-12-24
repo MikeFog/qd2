@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2455 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2463 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -2476,7 +2476,15 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Создание и изменение фирм', N'Altas y cambios de anunciantes'),
 (N'Не указан расчетный счет агентства в выбранном банке. Операция прервана.', N'No se indicó la cuenta bancaria de la razón social en el banco elegido. Operación cancelada.'),
 (N'Стоимость по агентству', N'Costo por razón social'),
-(N'Дата начала акции', N'Fecha de inicio de la campaña');
+(N'Дата начала акции', N'Fecha de inicio de la campaña'),
+(N'Диаграмма', N'Gráfico'),
+(N'Показать диаграмму', N'Mostrar gráfico'),
+(N'Скрыть диаграмму', N'Ocultar gráfico'),
+(N'Остальные', N'Otros'),
+(N'Не указано', N'Sin especificar'),
+(N'млн', N'M'),
+(N'тыс.', N'mil'),
+(N'Светлее — месяц, который ещё не закончился или вошёл в период не целиком', N'Más claro: mes que aún no terminó o que entró solo en parte en el período');
 GO
 INSERT INTO #t ([context], [source], [text]) VALUES
 (N'remainder', N'Остаток', N'Saldo disponible');

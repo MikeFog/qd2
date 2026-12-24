@@ -57,6 +57,18 @@ public static class MenuRoutes
 	/// <summary>Пункт «Выход»: в вебе — выход из сеанса, как кнопка «Выйти» в верхней полосе.</summary>
 	public const string Exit = "miExit";
 
+	/// <summary>
+	/// «Сводный» в вебе открывается за текущий месяц целиком с разбивкой по группам станций (решение Миши 24.12.2026):
+	/// так его и запускали — 153 раза из 251 по логу десктопа за 04–15.12.2026. В метаданных — последняя неделя без
+	/// разбивки, десктоп открывается по ним. Объявлено до <see cref="SimpleJournal"/>: статические поля заполняются по порядку.
+	/// </summary>
+	private static readonly FilterDefault[] SummaryDefaults =
+	{
+		new("StartDay", PageControl.InitialValueAbbreviations.StartOfTheMonth),
+		new("FinishDay", PageControl.InitialValueAbbreviations.EndOfTheMonth),
+		new("IsGroupByMassmediaGroupType", "true"),
+	};
+
 	public static readonly IReadOnlyDictionary<string, JournalRoute> SimpleJournal =
 		new Dictionary<string, JournalRoute>(StringComparer.OrdinalIgnoreCase)
 		{
@@ -107,18 +119,22 @@ public static class MenuRoutes
 				Caption: "Фактическое размещение спонсорских программ") }, // i18n-ok: переводится при показе (Journal.razor, Title)
 			{ "miStats.VolumeByPaymentType", new JournalRoute(Entities.StatVolumeByPaymentType, ManagerFilter: true) },
 			// Действующий код десктопа — простой журнал; рядом закомментирован вариант с графиком (GraphForm).
-			{ "miStats.VolumeOfRealization", new JournalRoute(Entities.StatsVolumeofRealization, ManagerFilter: true) },
+			// Диаграмма веба своя (StatChart), с GraphForm не связана.
+			{ "miStats.VolumeOfRealization", new JournalRoute(Entities.StatsVolumeofRealization, ManagerFilter: true,
+				Chart: StatChartKind.Ring, ScreenDefaults: SummaryDefaults) },
 			{ "miStats.VolumeOfRealizationSec", new JournalRoute(Entities.StatVolumeOfRealizationSec, ManagerFilter: true) },
-			{ "miStats.VolumeRealizationByMonth", new JournalRoute(Entities.StatVolumeOfRealiztionByMonth, ManagerFilter: true) },
+			{ "miStats.VolumeRealizationByMonth", new JournalRoute(Entities.StatVolumeOfRealiztionByMonth, ManagerFilter: true,
+				Chart: StatChartKind.Months) },
 			{ "miTransferJournal", new JournalRoute(Entities.TransferLog) },
 			// Пункт администратора, не из iMenu: «Журнал пользователей» Protector (AdminScreens, docs/tasks/web-protector.md).
 			{ AdminScreens.Users, new JournalRoute((Entities)(int)Protector.Domain.Entities.User) },
 			// MDIForm.ShowGraphVolumeOfRealizationByPerson: те же данные, что у miStats.VolumeOfRealization,
-			// но менеджер по умолчанию — текущий пользователь. Диаграммы десктопа (GraphForm)
-			// отложены (решение владельца, 2026-09-21), пока показываем таблицу.
+			// но менеджер по умолчанию — текущий пользователь. Вместо диаграмм десктопа (GraphForm) —
+			// таблица с кольцом, как у miStats.VolumeOfRealization.
 			// Стоит после miStats.VolumeOfRealization: запасной поиск по сущности берёт первый маршрут.
 			{ "VolumeOfRealizationByManager", new JournalRoute(Entities.StatsVolumeofRealization, ManagerFilter: true,
-				FilterDefault: new FilterDefault("managerID", PageControl.InitialValueAbbreviations.LoggedUser)) },
+				FilterDefault: new FilterDefault("managerID", PageControl.InitialValueAbbreviations.LoggedUser),
+				Chart: StatChartKind.Ring, ScreenDefaults: SummaryDefaults) },
 		};
 
 	/// <summary>
@@ -342,7 +358,7 @@ public static class ScreenRoutes
 /// (<c>MDIForm.ShowGraphVolumeOfRealizationByPerson</c>: <c>managerID</c> = текущий
 /// пользователь). Свойство пункта, а не сущности: у сущности в <c>XmlFilter</c> этого
 /// поля значения по умолчанию нет, и второй пункт на ту же сущность
-/// (<c>miStats.VolumeOfRealization</c>) должен открываться с пустым отбором.
+/// (<c>miStats.VolumeOfRealization</c>) должен открываться без менеджера.
 /// <c>null</c> — отбор только из метаданных.
 /// </param>
 /// <param name="AttributeSelector">
@@ -350,9 +366,19 @@ public static class ScreenRoutes
 /// показывает «Идентификатор», а выбор фирмы — нет (<c>Firm.JournalAttributeSelector</c>, как в десктопе
 /// <c>MDIForm.ShowFirms</c>). Журнал тогда работает с клоном сущности.
 /// </param>
+/// <param name="Chart">
+/// Диаграмма над таблицей (<see cref="StatChart"/>). Показывается, только когда читаема: при двух и более
+/// разбивках или слишком многих строках журнал остаётся таблицей.
+/// </param>
+/// <param name="ScreenDefaults">
+/// С каким отбором экран открывается вместо умолчаний метаданных — период и разбивка. В отличие от
+/// <paramref name="FilterDefault"/>, не различает пункты меню одной сущности и не сужает данные до чьих-то,
+/// поэтому запасному выбору маршрута по сущности (Journal.ResolveRoute) не мешает.
+/// </param>
 public sealed record JournalRoute(Entities Entity, bool ManagerFilter = false, string? Caption = null,
 	EntitySwitch? EntitySwitch = null, BulkAction? BulkAction = null, FilterDefault? FilterDefault = null,
-	int AttributeSelector = 0)
+	int AttributeSelector = 0, StatChartKind Chart = StatChartKind.None,
+	IReadOnlyList<FilterDefault>? ScreenDefaults = null)
 {
 	public int EntityId => (int)Entity;
 }

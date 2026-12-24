@@ -60,6 +60,17 @@
     --c-prime-soft: #ede5f7;
     --c-marked-soft: #dde6f0;
 
+    /* Ряды диаграмм статистики (StatChartView). Порядок подобран так, чтобы соседние цвета
+       различались и при дальтонизме: менять местами или вставлять в середину нельзя. */
+    --c-series-1: #257de0;
+    --c-series-2: #f47230;
+    --c-series-3: #00b894;
+    --c-series-4: #f2a600;
+    --c-series-5: #ee7fac;
+    --c-series-6: #008a17;
+    --c-series-rest: #a3a9b3;
+    --c-chart-grid: #e7e7e7;
+
     /* Оболочка */
     --shell-nav-width: 260px;
     --shell-top-height: 48px;

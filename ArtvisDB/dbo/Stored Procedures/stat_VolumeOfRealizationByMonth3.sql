@@ -133,6 +133,8 @@ INNER JOIN Firm f ON f.firmId = d.firmId
 SELECT
     ROW_NUMBER() OVER(ORDER BY d.y, d.m) AS RowNum,
     REPLACE(REPLACE(@tPeriod, N''{0}'', MAX(iMonthName.name)), N''{1}'', CAST(d.[y] AS varchar)) AS [period],
+    -- период числами — для диаграммы веба (StatChart); в iEntityAttribute колонок нет, таблица их не показывает
+    d.y AS periodYear, d.m AS periodMonth,
 ';
 
     IF @IsGroupByMassmedia <> 0
