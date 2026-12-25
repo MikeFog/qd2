@@ -5,11 +5,14 @@ using System.Windows.Forms;
 using FogSoft.WinForm;
 using FogSoft.WinForm.Classes;
 using FogSoft.WinForm.Classes.Export;
+using log4net;
 
 namespace Merlin.Forms
 {
 	public partial class RollersCopyFrm : Form
 	{
+		private static readonly ILog Log = LogManager.GetLogger(typeof(RollersCopyFrm));
+
 		private readonly string path;
 
 		public RollersCopyFrm()
@@ -90,14 +93,18 @@ namespace Merlin.Forms
 			{
 				row.Cells["status"].Value = "Копируется";
 				string status = "Скопирован";
+				string source = row.Cells["filePath"].Value.ToString();
 				try
 				{
-					File.Copy(row.Cells["filePath"].Value.ToString(),
-					          path + Path.DirectorySeparatorChar + Path.GetFileName(row.Cells["filePath"].Value.ToString()));
+					string target = Path.Combine(path, Path.GetFileName(source));
+					if (File.Exists(target)) // существующие файлы не заменяем
+						throw new IOException("файл уже есть в папке");
+					File.Copy(source, target);
 				}
-				catch
+				catch (Exception ex)
 				{
-					status = "Не удалось";
+					status = "Не удалось: " + ex.Message;
+					Log.Warn($"Roller copy failed: {source} -> {path}: {ex.Message}");
 				}
 				finally
 				{
@@ -107,6 +114,7 @@ namespace Merlin.Forms
 				Application.DoEvents();
 				Update();
 			}
+			grid.SetColumnsWidth(); // причина отказа длиннее исходного «...»
 		}
 	}
 }

@@ -42,7 +42,7 @@
             this.tsProgressBar});
 			this.toolStrip1.Location = new System.Drawing.Point(0, 0);
 			this.toolStrip1.Name = "toolStrip1";
-			this.toolStrip1.Size = new System.Drawing.Size(439, 25);
+			this.toolStrip1.Size = new System.Drawing.Size(900, 25);
 			this.toolStrip1.TabIndex = 0;
 			this.toolStrip1.Text = "toolStrip1";
 			// 
@@ -70,13 +70,13 @@
 			this.grid.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
 			this.grid.Location = new System.Drawing.Point(0, 28);
 			this.grid.Name = "grid";
-			this.grid.Size = new System.Drawing.Size(439, 351);
+			this.grid.Size = new System.Drawing.Size(900, 571);
 			this.grid.TabIndex = 1;
 			// 
 			// RollersCopyFrm
 			// 
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Inherit;
-			this.ClientSize = new System.Drawing.Size(439, 380);
+			this.ClientSize = new System.Drawing.Size(900, 600);
 			this.Controls.Add(this.grid);
 			this.Controls.Add(this.toolStrip1);
 			this.Font = new System.Drawing.Font("Tahoma", 8.25F);
@@ -85,6 +85,7 @@
 			this.Name = "RollersCopyFrm";
 			this.ShowIcon = false;
 			this.ShowInTaskbar = false;
+			this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
 			this.Text = "Копирование роликов";
 			this.toolStrip1.ResumeLayout(false);
 			this.toolStrip1.PerformLayout();
