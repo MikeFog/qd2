@@ -63,3 +63,5 @@ where
 	tl.transferDate < Coalesce(@endOfInterval, tl.transferDate + 1)
 ORDER BY
 	tl.transferDate desc
+-- отбор необязательный: общий план шёл от всех кампаний к их выпускам (8-9 с на 350 строк), а не от журнала
+OPTION (RECOMPILE)

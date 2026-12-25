@@ -238,6 +238,8 @@ namespace Merlin.Controls
 		public virtual void Clear()
 		{
 			RawDataGridView.DataSource = null;
+			// Окна прошлой недели: если на новую нет прайс-листа, сетка останется пустой и красить по ним нечего.
+			_tariffWindows = null;
 			Caption.Caption = string.Empty;
 		}
 

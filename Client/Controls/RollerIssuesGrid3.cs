@@ -448,6 +448,9 @@ namespace Merlin.Controls
 		// выключении ShowRollerNumbers и при перезагрузке недели, пока режим включён.
 		public void RefreshCellTexts()
 		{
+			if (_tariffWindows == null) // пустая сетка — см. TariffGrid.Clear
+				return;
+
 			int rowCount = _tariffWindows.GetLength(0);
 			int columnCount = _tariffWindows.GetLength(1);
 

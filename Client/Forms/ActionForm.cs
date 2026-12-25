@@ -209,10 +209,12 @@ namespace Merlin.Forms
 				if (presentationObject.Delete())
 				{
 					this.UseWaitCursor = true;	
-                    Application.DoEvents();
+                    // Строку убираем сразу и без DoEvents: пока удалённая из базы кампания стоит в списке,
+                    // повторное «Удалить» (или удаление после упавшего пересчёта) попадает на неё.
+                    grdCampaign.DeleteRow(presentationObject, false); // пересчёт — ниже
+                    Cursor.Current = Cursors.WaitCursor;
 
                     _action.Recalculate();
-                    grdCampaign.DeleteRow(presentationObject, false); // пересчёт уже сделан выше
 					RefreshActionStats(true);
                     LoadCampaigns();
 

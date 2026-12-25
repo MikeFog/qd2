@@ -75,7 +75,8 @@ namespace Merlin.Forms.GridReport
 
         private void btnExport_Click(object sender, EventArgs e)
 		{
-			if (Directory.Exists(txtPath2SaveTxt.Text))
+			if (CanWriteToFolder(txtPath2SaveTxt.Text)
+				&& (string.IsNullOrEmpty(txtPath2SaveWord.Text) || CanWriteToFolder(txtPath2SaveWord.Text)))
 			{
 				progressBar.Maximum = grdRadiostations.Added2Checked.Count * 2;
 				progressBar.Value = 0;
@@ -83,8 +84,40 @@ namespace Merlin.Forms.GridReport
 				SetControlStatus(false);
 				backgroundWorker.RunWorkerAsync(grdRadiostations.Added2Checked);
 			}
-			else
+		}
+
+		/// <summary>
+		/// Папка есть и в неё можно записать файл — до выгрузки, а не отказом по каждой станции
+		/// (корень C:\ обычному пользователю Windows создавать файлы не даёт). Причину отказа показывает сама.
+		/// </summary>
+		private static bool CanWriteToFolder(string path)
+		{
+			if (!Directory.Exists(path))
+			{
 				UserMessage.ShowExclamation(Resources.ExportProblemDirectoryDosntExist);
+				return false;
+			}
+
+			string probe = Path.Combine(path, Path.GetRandomFileName());
+			try
+			{
+				File.WriteAllBytes(probe, new byte[0]);
+			}
+			catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException)
+			{
+				UserMessage.ShowExclamation(string.Format(Resources.ExportProblemDirectoryNotWritable, path));
+				return false;
+			}
+
+			try
+			{
+				File.Delete(probe);
+			}
+			catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException)
+			{
+				// Папка с правом записи, но без удаления: выгрузке это не мешает.
+			}
+			return true;
 		}
 
 		private void SetControlStatus(bool enabled)
