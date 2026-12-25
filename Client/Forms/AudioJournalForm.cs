@@ -145,7 +145,7 @@ namespace Merlin.Forms
 		{
 			FolderBrowserDialog dlg = new FolderBrowserDialog();
 			dlg.Description = "Выбирете каталог для сохранения роликов";
-			if (dlg.ShowDialog(this) == DialogResult.OK)
+			if (dlg.ShowDialog(this) == DialogResult.OK && FolderAccess.EnsureWritable(dlg.SelectedPath))
 			{
 				RollersCopyFrm frm = new RollersCopyFrm(Grid.DataSource, dlg.SelectedPath);
 				frm.ShowDialog(this);

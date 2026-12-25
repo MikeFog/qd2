@@ -253,24 +253,6 @@ namespace Merlin.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Указанная дирректория не существует. Убедитесь в правильности ввода и попробуйте снова..
-        /// </summary>
-        public static string ExportProblemDirectoryDosntExist {
-            get {
-                return ResourceManager.GetString("ExportProblemDirectoryDosntExist", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Нет возможности записать файлы в папку «{0}». Выберите другую папку..
-        /// </summary>
-        public static string ExportProblemDirectoryNotWritable {
-            get {
-                return ResourceManager.GetString("ExportProblemDirectoryNotWritable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
         public static byte[] Fan {

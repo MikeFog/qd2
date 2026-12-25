@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows.Forms;
 using FogSoft.WinForm;
+using FogSoft.WinForm.Classes;
 
 namespace Merlin.Classes.GridExport
 {
@@ -20,7 +21,7 @@ namespace Merlin.Classes.GridExport
 
 				FolderBrowserDialog dlg = new FolderBrowserDialog();
 				Application.DoEvents();
-				if (dlg.ShowDialog(Globals.MdiParent) == DialogResult.OK)
+				if (dlg.ShowDialog(Globals.MdiParent) == DialogResult.OK && FolderAccess.EnsureWritable(dlg.SelectedPath))
 				{
 					string mmName = mm.Name;
 					mmName = ExportHelper.RemoveInvalidFileNameChars(mmName);

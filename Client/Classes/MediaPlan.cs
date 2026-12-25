@@ -118,6 +118,13 @@ namespace Merlin.Classes
 				_printSettings = frmSettings.Settings;
 				_builder.Settings = _printSettings;
 
+				// Папка есть, но писать в неё нельзя: раньше ошибка уходила только в лог, медиаплан не появлялся.
+				if (_printSettings.SaveDirectlyToDisk && pathIsSet && !FolderAccess.CanWrite(savedPath))
+				{
+					UserMessage.ShowExclamation($"Нет возможности записать файл в папку «{savedPath}». Медиаплан откроется без сохранения.");
+					_printSettings.SaveDirectlyToDisk = false;
+				}
+
 				Application.UseWaitCursor = true;
 				Application.DoEvents();
 

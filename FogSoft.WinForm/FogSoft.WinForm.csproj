@@ -255,6 +255,7 @@
     </Compile>
     <Compile Include="Classes\ErrorManager.cs" />
     <Compile Include="Classes\ErrorManager.WinForms.cs" />
+    <Compile Include="Classes\FolderAccess.cs" />
     <Compile Include="Classes\ObjectContainer.WinForms.cs" />
     <Compile Include="Globals.Core.cs" />
     <Compile Include="Passport\Classes\PageControl.Constants.cs" />

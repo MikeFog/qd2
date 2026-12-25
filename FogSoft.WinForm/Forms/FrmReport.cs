@@ -212,7 +212,7 @@ namespace FogSoft.WinForm.Forms
             try
             {
                 string folder = UserSettings.Load(Path2SaveReports) ?? string.Empty;
-                if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+                if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder) || !FolderAccess.EnsureWritable(folder))
                 {
                     btnSave_Click(sender, e);
                     return;
