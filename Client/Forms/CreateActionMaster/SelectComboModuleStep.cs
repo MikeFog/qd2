@@ -20,11 +20,21 @@ namespace Merlin.Forms.CreateActionMaster
 	public partial class SelectComboModuleStep : Form
 	{
 		private readonly Dictionary<int, int> _agencyByMassmedia = new Dictionary<int, int>();
+		private readonly DataTable _actionCampaigns;
 		private DataTable _paymentTypes;
 
 		public SelectComboModuleStep()
 		{
 			InitializeComponent();
+		}
+
+		/// <summary>
+		/// Комбо-модуль для готовой акции: тип оплаты - по её кампаниям
+		/// (<see cref="ActionOnMassmedia.PaymentTypesForModules"/>).
+		/// </summary>
+		public SelectComboModuleStep(DataTable actionCampaigns) : this()
+		{
+			_actionCampaigns = actionCampaigns;
 		}
 
 		#region Результаты шага -------------------------------
@@ -66,8 +76,20 @@ namespace Merlin.Forms.CreateActionMaster
 			procParameters["ShowActive"] = true;
 			_paymentTypes = DataAccessor.LoadDataSet("PaymentTypesLoad", procParameters).Tables[0];
 
+			int? suggested = null;
+			if (_actionCampaigns != null)
+				_paymentTypes = ActionOnMassmedia.PaymentTypesForModules(
+					_paymentTypes, Campaign.ParamNames.PaymentTypeID, _actionCampaigns, out suggested);
+
 			lookUpPaymentType.ColumnWithID = Campaign.ParamNames.PaymentTypeID;
 			lookUpPaymentType.DataSource = _paymentTypes.DefaultView;
+
+			// список сам встаёт на первую строку («Безналичные»); взять тип неоткуда - пусто, выбирает
+			// пользователь, как в вебе: ошибочно подставленная оплата бьёт по счетам
+			if (suggested.HasValue)
+				lookUpPaymentType.SelectedValue = suggested.Value;
+			else
+				lookUpPaymentType.SelectedIndex = -1;
 		}
 
 		private void DisplayComboModules()

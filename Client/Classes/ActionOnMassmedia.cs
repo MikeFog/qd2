@@ -4,6 +4,7 @@ using FogSoft.WinForm.DataAccess;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 
 namespace Merlin.Classes
 {
@@ -593,6 +594,48 @@ namespace Merlin.Classes
         {
             if (ArePaymentKindsMixed(campaigns))
                 throw new InvalidOperationException(MessageAccessor.GetMessage(PaymentKindMixedMessage));
+        }
+
+        /// <summary>
+        /// Типы оплаты для новых модульных кампаний готовой акции (комбо-модуль: десктопный
+        /// SelectComboModuleStep, веб — «Показать модули»). Остаются только типы того вида, который
+        /// CampaignIUD примет: у смешанной старой акции и акции без кампаний — все.
+        /// </summary>
+        /// <param name="paymentTypes">Действующие типы оплаты.</param>
+        /// <param name="idColumn">Колонка номера типа в <paramref name="paymentTypes"/>.</param>
+        /// <param name="campaigns">Кампании акции (Campaigns).</param>
+        /// <param name="suggested">
+        /// Тип, который подставить: единственный у модульных кампаний, а если их нет — у остальных.
+        /// null — типы разные, кампаний нет или тип больше не действует: выбирает пользователь.
+        /// </param>
+        public static DataTable PaymentTypesForModules(DataTable paymentTypes, string idColumn, DataTable campaigns, out int? suggested)
+        {
+            HashSet<int> all = new HashSet<int>(), modular = new HashSet<int>();
+            foreach (DataRow campaign in campaigns.Rows)
+            {
+                int id = Convert.ToInt32(campaign[Campaign.ParamNames.PaymentTypeID]);
+                all.Add(id);
+                if (Convert.ToInt32(campaign[Campaign.ParamNames.CampaignTypeId]) == (int)Campaign.CampaignTypes.Module)
+                    modular.Add(id);
+            }
+
+            HashSet<int> excluded = PaymentTypesExcludedFromBill();
+            bool hasExcluded = all.Any(excluded.Contains);
+            bool anyKind = all.Count == 0 || hasExcluded && !all.All(excluded.Contains);
+
+            HashSet<int> used = modular.Count > 0 ? modular : all;
+            suggested = null;
+            DataTable result = paymentTypes.Clone();
+            foreach (DataRow row in paymentTypes.Rows)
+            {
+                int id = Convert.ToInt32(row[idColumn]);
+                if (!anyKind && excluded.Contains(id) != hasExcluded)
+                    continue;
+                result.ImportRow(row);
+                if (used.Count == 1 && used.Contains(id))
+                    suggested = id;
+            }
+            return result;
         }
 
         // ---- Карточка акции: кампании и цена (ActionForm в десктопе, страница акции в вебе) ----

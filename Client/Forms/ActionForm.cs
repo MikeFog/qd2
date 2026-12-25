@@ -469,7 +469,7 @@ namespace Merlin.Forms
                 ComboModulePlacementForm form;
                 if (selectComboModule)
                 {
-                    SelectComboModuleStep step = new SelectComboModuleStep();
+                    SelectComboModuleStep step = new SelectComboModuleStep(_action.IsNew ? null : _action.Campaigns(true));
                     if (step.ShowDialog(this) != DialogResult.OK) return;
                     form = new ComboModulePlacementForm(_action, step);
                 }

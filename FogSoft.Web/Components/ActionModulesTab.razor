@@ -1035,6 +1035,10 @@
             bool canAdd = CanAddRows;
             ModuleRowsForm.Model model = await Busy.RunAsync(() =>
             {
+                int? paymentTypeId = null;
+                DataTable paymentTypes = canAdd
+                    ? ActionOnMassmedia.PaymentTypesForModules(ActionWorkspace.LoadNewCampaignChoices().PaymentTypes, "id", Campaigns, out paymentTypeId)
+                    : new DataTable();
                 ModuleRowsForm.Model m = new ModuleRowsForm.Model
                 {
                     Scope = scope!,
@@ -1042,7 +1046,8 @@
                     CanAdd = canAdd,
                     Campaigns = campaigns,
                     CampaignReason = campaignReason,
-                    PaymentTypes = canAdd ? ActionWorkspace.LoadNewCampaignChoices().PaymentTypes : new DataTable(),
+                    PaymentTypes = paymentTypes,
+                    PaymentTypeId = paymentTypeId,
                 };
                 // Одна отмеченная кампания — по В-24 второй модуль ставят в неё: источник выбран сразу.
                 if (campaigns.Count == 1)
