@@ -159,7 +159,13 @@
   80 → 27 тыс.; старая процедура, скомпилированная на маленькой акции, считала тот же месяц 2,1 с — вероятная причина
   выбросов прода. Сверка — `Deploy/README.md`, запись 50
 - `Grid`, `IssuesDays`
-- `stat_GetPrice_proc`, `stat_GetPriceByMonth_proc`, `stat_RollerStatistic`, `statFactorAnalysis`
+- `stat_GetPrice_proc`, `stat_RollerStatistic`
+- `statFactorAnalysis` — **сделано 26.12.2026, `Deploy/132`**: отбор линейных кампаний до чтения выпусков; месяц к месяцу
+  5–7 → 1,7 с, год к году больше 60 → 8,5 с на ArtvisDev
+- `stat_GetPriceByMonth_proc` — **сделано 26.12.2026, `Deploy/131`** (другим приёмом): дело было не в hash-соединении, а в
+  join с `f_months` + `EXISTS` по `TariffWindow` — выпуски перечитывались на каждый месяц. Свёртка `#linearPrice` и месяц из
+  дня окна: 18,8 → 5,3 с за 15 месяцев на ArtvisDev. `OPTION (RECOMPILE)` не убирать: на плане, собранном под один день,
+  те же 15 месяцев идут 13–15 с. Проба вложенными циклами (`LOOP JOIN` от кампаний) — вдвое медленнее свёртки
 - `RollerSubstitutionPassport`, `RollerSubstitute`, `CampaignsIssueDelete`, `TariffWindowWithAdvertTypeRetrieve`
 - `ActionRecalculate` (фаза 1A) и `hlp_CampaignRecalc` — там агрегат по всем кампаниям акции сразу, hash может быть и оправдан; 12 мс, низкий приоритет
 

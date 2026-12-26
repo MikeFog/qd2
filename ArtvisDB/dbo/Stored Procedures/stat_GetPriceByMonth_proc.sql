@@ -88,7 +88,44 @@ BEGIN
 
     ------------------------------------------------------------
     -- 1) Линейная (campaignTypeID=1) — 1:1 как в fn_statGetPriceByMonth
+    --    Сначала сворачиваем выпуски по узкому ключу, реквизиты кампании присоединяем к итогу.
+    --    Месяц берём из дня окна: join с f_months + EXISTS по TariffWindow заставлял сервер
+    --    перечитывать все выпуски на каждый месяц периода (16 с из 19 на 15 месяцах).
     ------------------------------------------------------------
+    CREATE TABLE #linearPrice
+    (
+        y smallint NOT NULL,
+        m tinyint NOT NULL,
+        campaignID int NOT NULL,
+        rollerID int NOT NULL,
+        price decimal(38,12) NOT NULL -- без округления: округляем итог по предмету рекламы
+    );
+
+    INSERT INTO #linearPrice (y, m, campaignID, rollerID, price)
+    SELECT
+        YEAR(tw.dayOriginal),
+        MONTH(tw.dayOriginal),
+        i.campaignID,
+        i.rollerID,
+        SUM(i.tariffPrice * i.ratio)
+    FROM Campaign c
+        JOIN Action a
+            ON a.actionID = c.actionID
+           AND a.isConfirmed = 1
+           AND a.isSpecial = 0
+        JOIN Issue i ON i.campaignID = c.campaignID
+        JOIN TariffWindow tw
+            ON tw.windowId = i.actualWindowID
+           AND tw.dayOriginal BETWEEN @startDate AND @finishDate
+    WHERE c.campaignTypeID = 1
+      AND c.startDate <= @finishDate
+      AND c.finishDate >= @startDate
+    GROUP BY
+        YEAR(tw.dayOriginal), MONTH(tw.dayOriginal),
+        i.campaignID,
+        i.rollerID
+    OPTION (RECOMPILE); -- план для одного дня и для года разный
+
     INSERT INTO #Result
     (
         y, m,
@@ -96,8 +133,8 @@ BEGIN
         startDate, finishDate, finalPrice, userID, firmID, discount, massmediaGroupID, price
     )
     SELECT
-        mn.y,
-        mn.m,
+        lp.y,
+        lp.m,
         c.campaignID,
         r.advertTypeID,
         c.actionID,
@@ -112,28 +149,14 @@ BEGIN
         a.firmID,
         a.discount,
         m.massmediaGroupID,
-        CAST(ROUND(SUM(i.tariffPrice * i.ratio), 2) AS decimal(18,2)) AS price
-    FROM dbo.f_months(@startDate, @finishDate) mn
-        JOIN Campaign c
-            ON c.campaignTypeID = 1
-           AND c.startDate <= @finishDate
-           AND c.finishDate >= @startDate
-        JOIN Action a
-            ON a.actionID = c.actionID
-           AND a.isConfirmed = 1
-           AND a.isSpecial = 0
+        CAST(ROUND(SUM(lp.price), 2) AS decimal(18,2)) AS price
+    FROM #linearPrice lp
+        JOIN Campaign c ON c.campaignID = lp.campaignID
+        JOIN Action a ON a.actionID = c.actionID
         JOIN MassMedia m ON m.massmediaID = c.massmediaID
-        JOIN Issue i ON i.campaignID = c.campaignID
-        JOIN Roller r ON r.rollerID = i.rollerID
-    WHERE EXISTS
-    (
-        SELECT 1
-        FROM TariffWindow tw
-        WHERE tw.windowId = i.actualWindowID
-          AND tw.dayOriginal BETWEEN mn.startDate AND mn.finishDate
-    )
+        JOIN Roller r ON r.rollerID = lp.rollerID
     GROUP BY
-        mn.y, mn.m,
+        lp.y, lp.m,
         c.campaignID,
         r.advertTypeID,
         c.actionID, c.massmediaID, c.paymentTypeID, c.campaignTypeID, c.agencyID,

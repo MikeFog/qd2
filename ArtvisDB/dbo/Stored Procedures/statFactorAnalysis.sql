@@ -79,6 +79,57 @@ BEGIN
 		headCompanyID int
 	)
 	
+	-- Линейные кампании: сначала отбираем кампании, потом читаем только их выпуски. Подзапрос от Issue читал все выпуски
+	-- базы на каждый из двух периодов. RECOMPILE — план для месяца и для года разный.
+	create table #linearCampaign (campaignID int primary key, startDate datetime, finishDate datetime)
+
+	insert into #linearCampaign (campaignID, startDate, finishDate)
+	select c.campaignID, c.startDate, c.finishDate
+	from Campaign c
+		inner join [Action] a on a.actionID = c.actionID
+	where c.campaignTypeID = 1 and a.isSpecial = 0 and a.isConfirmed = 1
+		and ((c.startDate <= @FinishDay and c.finishDate >= @StartDay)
+			or (c.startDate <= @ComparedFinishDay and c.finishDate >= @ComparedStartDay))
+
+	-- period: 1 — отчётный, 2 — сравниваемый
+	create table #linear
+	(
+		period tinyint not null,
+		campaignID int not null,
+		price decimal(38,12) not null,
+		cWithCapacity int not null,
+		duration int not null,
+		primary key (period, campaignID)
+	)
+
+	insert into #linear (period, campaignID, price, cWithCapacity, duration)
+	select 1, i.campaignID,
+		sum(case when tw.maxCapacity > 0 then 0 else i.tariffPrice * i.ratio end),
+		sum(case when tw.maxCapacity > 0 then 1 else 0 end),
+		sum(case when tw.maxCapacity > 0 then 0 else r.duration end)
+	from #linearCampaign lc
+		inner join Issue i on i.campaignID = lc.campaignID
+		inner join TariffWindow tw on tw.windowId = i.actualWindowID
+			and tw.dayOriginal between @StartDay and @FinishDay
+		inner join Roller r on r.rollerID = i.rollerID
+	where lc.startDate <= @FinishDay and lc.finishDate >= @StartDay
+	group by i.campaignID
+	option (recompile)
+
+	insert into #linear (period, campaignID, price, cWithCapacity, duration)
+	select 2, i.campaignID,
+		sum(case when tw.maxCapacity > 0 then 0 else i.tariffPrice * i.ratio end),
+		sum(case when tw.maxCapacity > 0 then 1 else 0 end),
+		sum(case when tw.maxCapacity > 0 then 0 else r.duration end)
+	from #linearCampaign lc
+		inner join Issue i on i.campaignID = lc.campaignID
+		inner join TariffWindow tw on tw.windowId = i.actualWindowID
+			and tw.dayOriginal between @ComparedStartDay and @ComparedFinishDay
+		inner join Roller r on r.rollerID = i.rollerID
+	where lc.startDate <= @ComparedFinishDay and lc.finishDate >= @ComparedStartDay
+	group by i.campaignID
+	option (recompile)
+
 	insert into #res 
 	select 0 as comparedPrice,
 		x.price as price,
@@ -117,24 +168,7 @@ BEGIN
 			inner join dbo.[Action] a on c.actionID = a.actionID
 			inner join dbo.MassMedia mm on c.massmediaID = mm.massmediaID
 			inner join @massmedias mmu on mm.massmediaID = mmu.massmediaID
-			inner join 
-			(
-				select	c.campaignID, 
-					sum(case when tw.maxCapacity > 0 then 0 else i.[tariffPrice] * i.[ratio] end) as price, 
-					sum(case when tw.maxCapacity > 0 then 1 else 0 end) as cWithCapacity, 
-					sum(case when tw.maxCapacity > 0 then 0 else 1 end) as cWithoutCapacity, 
-					sum(case when tw.maxCapacity > 0 then 0 else r.duration end) as duration
-				from	
-					Issue i
-					inner JOIN Roller r on i.rollerID = r.rollerID
-					inner join TariffWindow tw on i.actualWindowID = tw.windowId
-					inner join Campaign c on i.campaignID = c.campaignID
-					inner join PaymentType pt On pt.PaymenttypeId = c.paymenttypeId
-						and (@showBlack = 1 or pt.IsHidden = 0)
-				where c.campaignTypeID = 1 and
-					tw.dayOriginal between @StartDay and @FinishDay 
-				group by c.campaignID 
-			) i on i.campaignID = c.campaignID
+			inner join #linear i on i.campaignID = c.campaignID and i.period = 1
 			inner join dbo.PaymentType pt on c.paymentTypeID = pt.paymentTypeID
 		where c.campaignTypeID = 1 and a.isSpecial = 0 and a.isConfirmed = 1
 			and c.StartDate <= @FinishDay and c.FinishDate >= @StartDay
@@ -350,23 +384,7 @@ BEGIN
 			inner join dbo.[Action] a on c.actionID = a.actionID
 			inner join dbo.MassMedia mm on c.massmediaID = mm.massmediaID
 			inner join @massmedias mmu on mm.massmediaID = mmu.massmediaID
-			inner join 
-			(
-				select c.campaignID, 
-					sum(case when tw.maxCapacity > 0 then 0 else i.[tariffPrice] * i.[ratio] end) as price, 
-					sum(case when tw.maxCapacity > 0 then 1 else 0 end) as cWithCapacity, 
-					sum(case when tw.maxCapacity > 0 then 0 else 1 end) as cWithoutCapacity, 
-					sum(case when tw.maxCapacity > 0 then 0 else r.duration end) as duration
-				from Issue i
-					inner JOIN Roller r on i.rollerID = r.rollerID
-					inner join TariffWindow tw on i.actualWindowID = tw.windowId
-					inner join Campaign c on i.campaignID = c.campaignID
-					inner join PaymentType pt On pt.PaymenttypeId = c.paymenttypeId
-						and (@showBlack = 1 or pt.IsHidden = 0)
-				where c.campaignTypeID = 1 and
-					tw.dayOriginal between @ComparedStartDay and @ComparedFinishDay 
-				group by c.campaignID 
-			) i on i.campaignID = c.campaignID
+			inner join #linear i on i.campaignID = c.campaignID and i.period = 2
 			inner join dbo.PaymentType pt on c.paymentTypeID = pt.paymentTypeID
 		where c.campaignTypeID = 1 and a.isSpecial = 0 and a.isConfirmed = 1
 			and c.StartDate <= @ComparedFinishDay and c.FinishDate >= @ComparedStartDay
@@ -541,6 +559,8 @@ BEGIN
 		(@ShowBlack <> 0 or x.isHidden = 0) and
 		(@MassmediaID is null or x.massmediaID = @MassmediaID) and
 		(@massmediaGroupID is null or x.massmediaGroupId = @massmediaGroupID)
+	-- на плане, собранном под один день, год шёл 21 с вместо 8
+	option (recompile)
 
 
 	declare	@SQLString NVARCHAR(max),
