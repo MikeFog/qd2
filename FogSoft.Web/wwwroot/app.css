@@ -72,6 +72,10 @@
     --c-series-rest: #a3a9b3;
     --c-chart-grid: #e7e7e7;
 
+    /* Тепловая карта (StatHeatView): пусто — полно. */
+    --c-heat-low: #d6e8fd;
+    --c-heat-high: #0e3d7e;
+
     /* Оболочка */
     --shell-nav-width: 260px;
     --shell-top-height: 48px;

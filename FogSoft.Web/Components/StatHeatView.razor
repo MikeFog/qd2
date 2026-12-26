@@ -1,0 +1,73 @@
+@using System.Globalization
+@using FogSoft.Web.Infrastructure
+@using FogSoft.WinForm.Classes
+
+@*
+    Тепловая карта «% заполнения» над таблицей журнала: строки — станции или окна
+    одной станции, колонки — дни (StatChart.BuildHeat — что и когда показывать).
+
+    Цвет клетки считает css по проценту в --v, цифры лежат в клетках всегда и
+    только спрятаны: так их читают и экранный диктор, и поиск по странице.
+*@
+
+<section class="stat-heat" aria-label="@(Tr.T("Диаграмма"))">
+    <div class="heat-legend">
+        @if (Heat.Station.Length > 0)
+        {
+            <b>@Heat.Station</b>
+        }
+        <span>0 %<span class="ramp"></span>@(Heat.Top == 100 ? "100 %" : Tr.Format("{0} % и больше", Heat.Top))</span>
+        <span><span class="none-key"></span>@Tr.T("в отчёте нет строки")</span>
+        <label><input type="checkbox" @bind="_numbers" /> @Tr.T("Показать цифры в клетках")</label>
+    </div>
+    <div class="heat-box">
+        <table class="heat @(_numbers ? "numbers" : "")" style="max-width: @(220 + Heat.Days.Count * 44)px">
+            <thead>
+                <tr>
+                    <th class="name"></th>
+                    @foreach (DateTime day in Heat.Days)
+                    {
+                        <th class="@(day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? "weekend" : "")">
+                            <span class="heat-month">@(day.Day == 1 || day == Heat.Days[0] ? day.ToString("MMM").TrimEnd('.') : "")</span>
+                            @day.Day<br />@day.ToString("ddd").TrimEnd('.')
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @{ string group = ""; }
+                @foreach (StatHeatRow row in Heat.Rows)
+                {
+                    if (row.Group != group)
+                    {
+                        group = row.Group;
+                        <tr><th class="name group" colspan="@(Heat.Days.Count + 1)">@group</th></tr>
+                    }
+                    <tr>
+                        <th class="name">@row.Name</th>
+                        @for (int i = 0; i < row.Cells.Length; i++)
+                        {
+                            string place = $"{row.Name}{(row.Group.Length > 0 ? $" ({row.Group})" : "")}, {Heat.Days[i]:ddd d MMMM}";
+                            if (row.Cells[i] is { } cell)
+                            {
+                                decimal shade = Math.Clamp(cell.Fill / Heat.Top * 100, 0, 100);
+                                <td class="@(shade >= 45 ? "dark" : "")" style="--v: @shade.ToString("0.#", CultureInfo.InvariantCulture)%"
+                                    title="@place: @cell.Fill.ToString("0.#") %, @cell.Time">@cell.Fill.ToString("0")</td>
+                            }
+                            else
+                            {
+                                <td class="none" title="@place: @(Tr.T("в отчёте нет строки"))"></td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public StatHeat Heat { get; set; } = default!;
+
+    private bool _numbers;
+}

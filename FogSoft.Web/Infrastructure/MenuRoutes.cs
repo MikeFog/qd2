@@ -108,11 +108,13 @@ public static class MenuRoutes
 			{ "miStats.BalanceManager", new JournalRoute(Entities.StatsBalanceManager, ManagerFilter: true) },
 			{ "miStats.FactorAnalysis", new JournalRoute(Entities.StatsFactorAnalysis, ManagerFilter: true) },
 			// Единственный из miStats.*, который десктоп открывает без ManagerFilter.
-			{ "miStats.FillPercentage", new JournalRoute(Entities.StatsFillPercentage) },
-			{ "miStats.ModuleFinancy", new JournalRoute(Entities.StatModuleFinancy, ManagerFilter: true) },
+			{ "miStats.FillPercentage", new JournalRoute(Entities.StatsFillPercentage, Chart: StatChartKind.Heat) },
+			{ "miStats.ModuleFinancy", new JournalRoute(Entities.StatModuleFinancy, ManagerFilter: true,
+				Chart: StatChartKind.Ring) },
 			{ "miStats.ModuleLoading", new JournalRoute(Entities.StatModuleLoading, ManagerFilter: true,
 				Caption: "Фактическое размещение рекламных модулей") }, // i18n-ok: переводится при показе (Journal.razor, Title)
-			{ "miStats.PackModuleFinancy", new JournalRoute(Entities.StatPackModuleFinancy, ManagerFilter: true) },
+			{ "miStats.PackModuleFinancy", new JournalRoute(Entities.StatPackModuleFinancy, ManagerFilter: true,
+				Chart: StatChartKind.Ring) },
 			{ "miStats.PackModuleLoading", new JournalRoute(Entities.StatPackModuleLoading, ManagerFilter: true,
 				Caption: "Фактическое размещение пакетных рекламных модулей") }, // i18n-ok: переводится при показе (Journal.razor, Title)
 			{ "miStats.SponsorBusiness", new JournalRoute(Entities.StatsSponsorBusiness, ManagerFilter: true,
@@ -122,7 +124,8 @@ public static class MenuRoutes
 			// Диаграмма веба своя (StatChart), с GraphForm не связана.
 			{ "miStats.VolumeOfRealization", new JournalRoute(Entities.StatsVolumeofRealization, ManagerFilter: true,
 				Chart: StatChartKind.Ring, ScreenDefaults: SummaryDefaults) },
-			{ "miStats.VolumeOfRealizationSec", new JournalRoute(Entities.StatVolumeOfRealizationSec, ManagerFilter: true) },
+			{ "miStats.VolumeOfRealizationSec", new JournalRoute(Entities.StatVolumeOfRealizationSec, ManagerFilter: true,
+				Chart: StatChartKind.Ring) },
 			{ "miStats.VolumeRealizationByMonth", new JournalRoute(Entities.StatVolumeOfRealiztionByMonth, ManagerFilter: true,
 				Chart: StatChartKind.Months) },
 			{ "miTransferJournal", new JournalRoute(Entities.TransferLog) },
@@ -367,8 +370,8 @@ public static class ScreenRoutes
 /// <c>MDIForm.ShowFirms</c>). Журнал тогда работает с клоном сущности.
 /// </param>
 /// <param name="Chart">
-/// Диаграмма над таблицей (<see cref="StatChart"/>). Показывается, только когда читаема: при двух и более
-/// разбивках журнал остаётся таблицей.
+/// Диаграмма или тепловая карта над таблицей (<see cref="StatChart"/>). Когда по отбору её не построить,
+/// на её месте пишется причина.
 /// </param>
 /// <param name="ScreenDefaults">
 /// С каким отбором экран открывается вместо умолчаний метаданных — период и разбивка. В отличие от

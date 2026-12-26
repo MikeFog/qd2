@@ -22,7 +22,7 @@
                 <svg viewBox="0 0 180 180" width="180" height="180" aria-hidden="true">
                     @foreach (var a in Arcs())
                     {
-                        <path d="@a.Path" class="@Color(a.Series)"><title>@a.Series.Name: @Money(a.Series.Total)</title></path>
+                        <path d="@a.Path" class="@Color(a.Series)"><title>@a.Series.Name: @Exact(a.Series.Total)</title></path>
                     }
                 </svg>
                 @foreach (var a in Arcs().Where(a => a.Share >= MinLabelShare))
@@ -40,7 +40,7 @@
                     {
                         <tr>
                             <td><span class="swatch @Color(s)"></span>@s.Name</td>
-                            <td class="num">@Money(s.Total)</td>
+                            <td class="num">@Exact(s.Total)</td>
                             <td class="num">@((s.Total / Chart.Total).ToString("P1"))</td>
                         </tr>
                     }
@@ -74,7 +74,7 @@
                 {
                     StatMonth m = Chart.Months[i];
                     <div class="column @(m.Partial ? "partial" : "") @(i >= Chart.Months.Count / 2 ? "tip-left" : "")" tabindex="0"
-                         aria-label="@MonthName(m.Month): @Money(m.Total)">
+                         aria-label="@MonthName(m.Month): @Exact(m.Total)">
                         <div class="bar" style="height: @Percent(m.Total)">
                             @for (int k = 0; k < Chart.Series.Count; k++)
                             {
@@ -101,12 +101,12 @@
                         </span>
                         <div class="tip">
                             <div class="tip-head">@MonthName(m.Month)</div>
-                            <div><b>@Money(m.Total)</b> @(Chart.Series.Count > 1 ? Tr.T("Всего") : "")</div>
+                            <div><b>@Exact(m.Total)</b> @(Chart.Series.Count > 1 ? Tr.T("Всего") : "")</div>
                             @if (Chart.Series.Count > 1)
                             {
                                 @for (int k = 0; k < Chart.Series.Count; k++)
                                 {
-                                    <div><span class="tip-key @Color(Chart.Series[k])"></span><b>@Money(m.Values[k])</b> @Chart.Series[k].Name</div>
+                                    <div><span class="tip-key @Color(Chart.Series[k])"></span><b>@Exact(m.Values[k])</b> @Chart.Series[k].Name</div>
                                 }
                             }
                         </div>
@@ -134,7 +134,8 @@
     protected override void OnParametersSet()
     {
         decimal max = Chart.Kind == StatChartKind.Ring ? Chart.Total : Chart.Months.Max(m => m.Total);
-        (_unit, _unitName) = max >= 1_000_000 ? (1_000_000m, Tr.T("млн"))
+        (_unit, _unitName) = Chart.IsTime ? (3600m, Tr.T("ч"))
+            : max >= 1_000_000 ? (1_000_000m, Tr.T("млн"))
             : max >= 10_000 ? (1_000m, Tr.T("тыс.")) : (1m, "");
 
         // Шаг шкалы — «круглый» (1, 2, 2,5 или 5 на степень десяти), делений не больше пяти.
@@ -145,17 +146,20 @@
         _axisMax = Math.Ceiling(Math.Max(max, 1) / _axisStep) * _axisStep;
     }
 
-    private string UnitText => $"{_unitName} {CultureInfo.CurrentCulture.NumberFormat.CurrencySymbol}".Trim();
+    private string UnitText => Chart.IsTime
+        ? _unitName : $"{_unitName} {CultureInfo.CurrentCulture.NumberFormat.CurrencySymbol}".Trim();
 
     /// <summary>Сумма в единицах шкалы: «23,7» миллиона, «433» тысячи; то, что округлилось бы до нуля, — «&lt;0,1».</summary>
     private string Short(decimal value)
     {
-        (string format, decimal least) = _unit == 1_000_000 ? ("N1", 0.1m) : ("N0", 1m);
+        (string format, decimal least) = _unit == 1_000_000 || Chart.IsTime ? ("N1", 0.1m) : ("N0", 1m);
         decimal scaled = value / _unit;
         return scaled > 0 && scaled < least / 2 ? "<" + least.ToString(format) : scaled.ToString(format);
     }
 
-    private static string Money(decimal value) => value.ToString("C0");
+    /// <summary>Сумма целиком: деньги или часы и минуты.</summary>
+    private string Exact(decimal value) => Chart.IsTime
+        ? $"{(int)value / 3600}:{(int)value / 60 % 60:00}" : value.ToString("C0");
 
     private static string MonthName(DateTime month) => month.ToString("Y");
 

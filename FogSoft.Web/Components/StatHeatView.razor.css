@@ -1,0 +1,130 @@
+/*
+    Тепловая карта. Прокручивается сама, шапка с днями и названия строк остаются на месте:
+    станций больше сорока, а таблице под картой тоже нужна высота.
+*/
+
+.stat-heat {
+    flex: 0 0 auto;
+    margin-bottom: var(--s-3);
+    padding: var(--s-3) var(--s-4);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 4px;
+}
+
+.heat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-4);
+    margin-bottom: var(--s-2);
+    font-size: 13px;
+}
+
+.ramp {
+    display: inline-block;
+    width: 120px;
+    height: 10px;
+    margin: 0 6px;
+    border-radius: 2px;
+    background: linear-gradient(in oklab 90deg, var(--c-heat-low), var(--c-heat-high));
+}
+
+.none-key {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 2px;
+    background: var(--c-chart-grid);
+    vertical-align: -1px;
+}
+
+.heat-box {
+    max-height: 50vh;
+    overflow: auto;
+}
+
+.heat {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2px;
+}
+
+.heat th {
+    padding: 0;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--c-text-muted);
+    background: var(--c-surface);
+}
+
+.heat thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    min-width: 22px;
+    vertical-align: bottom;
+}
+
+.heat .weekend {
+    font-weight: 600;
+    color: var(--c-text);
+}
+
+.heat-month {
+    display: block;
+    min-height: 1.25em;
+    font-weight: 600;
+    color: var(--c-text);
+}
+
+.heat .name {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 1%;
+    padding-right: var(--s-2);
+    font-size: 12.5px;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--c-text);
+}
+
+.heat thead .name {
+    z-index: 3;
+}
+
+.heat .group {
+    padding: 6px 0 2px;
+    font-weight: 600;
+}
+
+.heat td {
+    height: 18px;
+    padding: 0;
+    font-size: 10.5px;
+    line-height: 18px;
+    text-align: center;
+    border-radius: 2px;
+    color: transparent;
+    background: color-mix(in oklab, var(--c-heat-high) var(--v), var(--c-heat-low));
+}
+
+.heat td.none {
+    background: var(--c-chart-grid);
+}
+
+.heat td:hover {
+    outline: 2px solid var(--c-text);
+}
+
+.numbers td {
+    color: var(--c-text);
+}
+
+.numbers td.dark {
+    color: #ffffff;
+}

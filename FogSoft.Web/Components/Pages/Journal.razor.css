@@ -14,6 +14,20 @@
     margin-right: 0;
 }
 
+/* Строка на месте диаграммы, когда построить её нельзя: рамка та же, что у StatChartView. */
+.chart-note {
+    flex: 0 0 auto;
+    margin-bottom: var(--s-3);
+    padding: var(--s-2) var(--s-4);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 4px;
+}
+
+.chart-note .bi {
+    margin-right: 6px;
+}
+
 /* ---------- Список ---------- */
 
 /* Экран — колонка: шапка и отбор занимают сколько нужно, список забирает

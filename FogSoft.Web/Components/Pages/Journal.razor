@@ -90,7 +90,7 @@ else
         {
             <button class="btn btn-sm btn-outline-secondary" disabled="@(_bulkPending == 0)" @onclick="RunBulkAction"><i class="bi bi-check2-all" aria-hidden="true"></i>@Tr.T(bulk.Caption)</button>
         }
-        @if (_chart != null)
+        @if (_chart != null || _chartNote != null)
         {
             string chartHint = Charts.Hidden ? Tr.T("Показать диаграмму") : Tr.T("Скрыть диаграмму");
             <button class="btn btn-sm btn-outline-secondary chart-toggle" title="@chartHint" aria-label="@chartHint"
@@ -108,7 +108,18 @@ else
     @* ---------- Диаграмма ---------- *@
     @if (_chart != null && !Charts.Hidden)
     {
-        <StatChartView Chart="_chart" />
+        @if (_chart.Heat != null)
+        {
+            <StatHeatView Heat="_chart.Heat" />
+        }
+        else
+        {
+            <StatChartView Chart="_chart" />
+        }
+    }
+    else if (_chartNote != null && !Charts.Hidden)
+    {
+        <p class="chart-note text-muted"><i class="bi bi-info-circle" aria-hidden="true"></i>@_chartNote</p>
     }
 
     @* ---------- Список ---------- *@
@@ -165,6 +176,9 @@ else
     // Диаграмма над таблицей (JournalRoute.Chart). Собирается вместе с чтением данных, а не при отрисовке:
     // панель меняет _filterValues до «Применить», а диаграмма должна соответствовать прочитанным строкам.
     private StatChart? _chart;
+
+    // Почему диаграммы нет, хотя в этом отчёте она бывает: строка на её месте.
+    private string? _chartNote;
     private readonly Dictionary<string, object> _filterValues =
         new(StringComparer.InvariantCultureIgnoreCase);
     private IReadOnlyList<PassportPage> _filterPages = Array.Empty<PassportPage>();
@@ -220,6 +234,7 @@ else
         _entity = null;
         _data = null;
         _chart = null;
+        _chartNote = null;
         _error = null;
 
         await Busy.RunAsync(InitJournal);
@@ -354,7 +369,7 @@ else
             _dataEntity = DataEntityFor();
             _dataEntity.ClearCache();
             _data = _dataEntity.GetContent(_filterValues);
-            _chart = StatChart.Build(_route?.Chart ?? StatChartKind.None, _data, _filterValues, DateTime.Today, Charts);
+            _chart = StatChart.Build(_route?.Chart ?? StatChartKind.None, _data, _filterValues, DateTime.Today, Charts, out _chartNote);
             Filters.Remember(FilterScreen, _filterValues);
             _bulkPending = BulkTargets().Count;
         }

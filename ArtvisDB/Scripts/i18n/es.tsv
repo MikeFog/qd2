@@ -2464,3 +2464,17 @@ code	Не указано	Sin especificar
 code	млн	M
 code	тыс.	mil
 code	Светлее — месяц, который ещё не закончился или вошёл в период не целиком	Más claro: mes que aún no terminó o que entró solo en parte en el período
+code	Чтобы увидеть диаграмму, отметьте разбивку в отборе.	Para ver el gráfico, marque un desglose en el filtro.
+code	Диаграмма строится только по одной разбивке.	El gráfico se construye con un solo desglose.
+code	Для диаграммы нужны продажи хотя бы в двух месяцах.	Para el gráfico se necesitan ventas en al menos dos meses.
+code	Диаграмма не строится: в отчёте есть отрицательные суммы.	El gráfico no se construye: hay importes negativos en el informe.
+code	Для диаграммы нужно хотя бы две ненулевые строки.	Para el gráfico se necesitan al menos dos filas distintas de cero.
+code	Для диаграммы нужно хотя бы два модуля с ненулевой суммой.	Para el gráfico se necesitan al menos dos módulos con importe distinto de cero.
+code	С разбивкой по типу оплаты или типу кампаний тепловая карта не строится.	El mapa de calor no se construye con desglose por tipo de pago o tipo de pauta.
+code	Чтобы увидеть тепловую карту, отметьте в отборе разбивку по дням.	Para ver el mapa de calor, marque en el filtro el desglose por días.
+code	Тепловая карта по рекламным окнам строится для одной радиостанции: выберите её в отборе.	El mapa de calor por tandas se construye para una sola emisora: selecciónela en el filtro.
+code	Тепловая карта строится за период не больше двух месяцев.	El mapa de calor se construye para un período de hasta dos meses.
+code	{0} % и больше	{0} % o más
+code	в отчёте нет строки	sin fila en el informe
+code	Показать цифры в клетках	Mostrar cifras en las celdas
+code	ч	h
