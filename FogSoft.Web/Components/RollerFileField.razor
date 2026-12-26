@@ -3,12 +3,14 @@
 @using Merlin.Classes
 @inject DialogService Dialogs
 @inject BusyService Busy
+@implements IDisposable
 
 @*
     «Загрузить с диска» в карточке ролика (RollerPassportForm.OnLoadButtonClicked). В десктопе
     пользователь под RDP выбирал файл прямо в папке роликов на сервере — туда файлы приходят по
     FTP. В вебе два пути (решение владельца 2026-10-02): выбрать файл в той же папке или
-    загрузить с компьютера в неё; файл с таким именем уже есть — отказ, чужой не затирается.
+    загрузить с компьютера в неё. Копия остаётся в папке и после удаления ролика, и после «Отмены»
+    в карточке, поэтому имя бывает занято — что тогда делать, решает Place.
 
     Дальше — как в десктопе: путь к файлу, название = имя файла без расширения, продолжительность
     по файлу. Не удалось определить продолжительность — сообщение, путь и название всё равно
@@ -42,6 +44,9 @@
 
     private string? _error;
     private bool _uploading;
+
+    /// <summary>Загруженный файл, который ещё не получил своего имени.</summary>
+    private string? _temp;
 
     private string Path => Convert.ToString(Roller[Roller.ParamNames.Path]) ?? "";
 
@@ -79,15 +84,28 @@
             return;
         }
 
+        string name = System.IO.Path.GetFileName(file.Name);
+        if (!RollerFiles.IsSound(name))
+        {
+            _error = Tr.Format("Нужен звуковой файл: {0}.", string.Join(", ", RollerFiles.Extensions));
+            return;
+        }
+
         _uploading = true;
+        int openDialogs = Dialogs.Open.Count;
         try
         {
-            await using Stream source = file.OpenReadStream(RollerFiles.MaxUploadBytes);
-            (string? path, string? refusal) = await RollerFiles.SaveUploadAsync(file.Name, source);
-            if (refusal != null)
-                _error = refusal;
-            else
-                await Busy.RunAsync(() => Apply(path!));
+            await using (Stream source = file.OpenReadStream(RollerFiles.MaxUploadBytes))
+                _temp = await RollerFiles.SaveTempAsync(source);
+
+            // Карточку закрыли, пока файл принимался: ставить его уже не для чего. Смотрим на окна, а не на Dispose:
+            // этот компонент исчезает и при переходе на другую вкладку карточки, а файл тогда нужен.
+            if (Dialogs.Open.Count < openDialogs)
+                return;
+
+            string path = System.IO.Path.Combine(RollerFiles.Folder!, name);
+            if (await Place(_temp, path))
+                await Busy.RunAsync(() => Apply(path));
         }
         catch (Exception ex)
         {
@@ -95,8 +113,57 @@
         }
         finally
         {
+            Dispose();
             _uploading = false;
         }
+    }
+
+    /// <summary>
+    /// Ставит загруженный файл в папку роликов под его именем. Имя занято (решение владельца 2026-12-25):
+    /// содержимое то же — берём файл, который уже лежит; другое и файл ничей — спрашиваем о замене;
+    /// другое и файл записан у ролика — отказ, чужой ролик не затирается.
+    /// </summary>
+    /// <returns>false — файл не поставлен: отказ (_error) или пользователь не стал заменять.</returns>
+    private async Task<bool> Place(string temp, string path)
+    {
+        if (RollerFiles.TryPlace(temp, path) || await Busy.RunAsync(() => RollerFiles.SameContent(temp, path)))
+            return true;
+
+        if (await RefuseIfOwned(path))
+            return false;
+
+        var existing = new FileInfo(path);
+        string question = Tr.Format("Файл {0} уже есть в папке роликов (изменён {1}, {2} КБ), но не записан ни у одного ролика. Заменить его вашим?",
+            existing.Name, DisplayFormat.DateAndTime(existing.LastWriteTime), (existing.Length + 1023) / 1024);
+        if (await Dialogs.ShowAsync(Tr.T("Загрузить с компьютера"), builder => builder.AddContent(0, question),
+                okText: Tr.T("Заменить")) != DialogOutcome.Ok)
+            return false;
+
+        // Пока вопрос был открыт, файл могли записать ролику.
+        if (await RefuseIfOwned(path))
+            return false;
+
+        RollerFiles.Replace(temp, path);
+        return true;
+    }
+
+    private async Task<bool> RefuseIfOwned(string path)
+    {
+        string? owner = await Busy.RunAsync(() => RollerFiles.Owner(path));
+        if (owner == null)
+            return false;
+
+        _error = Tr.Format("Файл {0} уже есть в папке роликов и записан у ролика {1}, а содержимое у вашего файла другое. Переименуйте свой файл.",
+            System.IO.Path.GetFileName(path), owner);
+        return true;
+    }
+
+    /// <summary>Временный файл убирается и тогда, когда вкладку закрыли на вопросе о замене.</summary>
+    public void Dispose()
+    {
+        if (_temp != null)
+            RollerFiles.DeleteTemp(_temp);
+        _temp = null;
     }
 
     private void Apply(string path)

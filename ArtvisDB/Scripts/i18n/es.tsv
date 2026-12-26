@@ -1845,7 +1845,8 @@ code	Удаление роликов	Eliminación de spots
 code	Удалено роликов: {0} из {1}.	Spots eliminados: {0} de {1}.
 code	Удалить отмеченные ролики ({0}) вместе с физическими файлами?	¿Eliminar los spots marcados ({0}) junto con sus archivos físicos?
 code	Удалить с файлами ({0})	Eliminar con archivos ({0})
-code	Файл {0} уже есть в папке роликов. Выберите его из списка или переименуйте файл.	El archivo {0} ya existe en la carpeta de spots. Elíjalo de la lista o cambie el nombre del archivo.
+code	Файл {0} уже есть в папке роликов (изменён {1}, {2} КБ), но не записан ни у одного ролика. Заменить его вашим?	El archivo {0} ya existe en la carpeta de spots (modificado {1}, {2} KB), pero no está asignado a ningún spot. ¿Reemplazarlo por el suyo?
+code	Файл {0} уже есть в папке роликов и записан у ролика {1}, а содержимое у вашего файла другое. Переименуйте свой файл.	El archivo {0} ya existe en la carpeta de spots y está asignado al spot {1}, pero su archivo tiene otro contenido. Cambie el nombre de su archivo.
 code	Файл больше {0} МБ.	El archivo supera {0} MB.
 code	Файл не выбран.	No se eligió ningún archivo.
 code	Файл ролика	Archivo del spot

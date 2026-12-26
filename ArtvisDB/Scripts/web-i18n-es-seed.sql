@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2463 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2464 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -1867,7 +1867,8 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Удалено роликов: {0} из {1}.', N'Spots eliminados: {0} de {1}.'),
 (N'Удалить отмеченные ролики ({0}) вместе с физическими файлами?', N'¿Eliminar los spots marcados ({0}) junto con sus archivos físicos?'),
 (N'Удалить с файлами ({0})', N'Eliminar con archivos ({0})'),
-(N'Файл {0} уже есть в папке роликов. Выберите его из списка или переименуйте файл.', N'El archivo {0} ya existe en la carpeta de spots. Elíjalo de la lista o cambie el nombre del archivo.'),
+(N'Файл {0} уже есть в папке роликов (изменён {1}, {2} КБ), но не записан ни у одного ролика. Заменить его вашим?', N'El archivo {0} ya existe en la carpeta de spots (modificado {1}, {2} KB), pero no está asignado a ningún spot. ¿Reemplazarlo por el suyo?'),
+(N'Файл {0} уже есть в папке роликов и записан у ролика {1}, а содержимое у вашего файла другое. Переименуйте свой файл.', N'El archivo {0} ya existe en la carpeta de spots y está asignado al spot {1}, pero su archivo tiene otro contenido. Cambie el nombre de su archivo.'),
 (N'Файл больше {0} МБ.', N'El archivo supera {0} MB.'),
 (N'Файл не выбран.', N'No se eligió ningún archivo.'),
 (N'Файл ролика', N'Archivo del spot'),
@@ -2019,10 +2020,10 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'выпуски фирмы в других кампаниях', N'emisiones del anunciante en otras pautas'),
 (N'выпуски этой кампании', N'emisiones de esta pauta'),
 (N'заблокированное окно', N'tanda bloqueada'),
-(N'мин.', N'min.'),
-(N'отмеченное окно', N'tanda marcada');
+(N'мин.', N'min.');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'отмеченное окно', N'tanda marcada'),
 (N'подходит под отбор', N'cumple el filtro'),
 (N'прайм-тайм', N'prime time'),
 (N'Выпуск изменили или удалили, пока выбиралось окно. Выберите выпуски заново.', N'La emisión fue modificada o eliminada mientras se elegía la tanda. Vuelva a seleccionar las emisiones.'),
