@@ -14,8 +14,8 @@ namespace Merlin.Forms
 {
 	// «Загрузить график размещения» (docs/tasks/web-mediaplan-import.md): Excel в формате нашего медиаплана — макет
 	// рекламной акции. Веб — /media-plan-import, общая часть — MediaPlanImport. Найденное в базе подставлено, остальное
-	// выбирает пользователь; как только всё выбрано, окна подбираются сами и видно, что не загрузится. До «Создать» база
-	// не меняется.
+	// выбирает пользователь; как только выбраны станции, окна подбираются сами и видно, что не загрузится. «Создать» ждёт
+	// ещё фирму, агентства и тип оплаты. До «Создать» база не меняется.
 	public class MediaPlanImportForm : Form
 	{
 		private const string NotSelected = "— выберите —";
@@ -41,6 +41,7 @@ namespace Merlin.Forms
 		private readonly FlowLayoutPanel _pnlNearest = NewFlow(FlowDirection.TopDown);
 		private readonly Label _lblRefusals = NewLabel(RefusalsTitle);
 		private readonly DataGridView _refusals = NewGrid(false);
+		private readonly Label _lblCreateMissing = NewLabel("");
 		private readonly Button _btnCreate = NewButton("Создать");
 
 		private MediaPlanImport _import;
@@ -80,6 +81,7 @@ namespace Merlin.Forms
 					// Файл может быть открыт в Excel — читаем, не мешая ему.
 					using (FileStream stream = new FileStream(dialog.FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
 						_import = MediaPlanImport.Load(stream);
+					_plan = _import.BuildPlan();
 				});
 				ShowImport();
 			}
@@ -93,14 +95,14 @@ namespace Merlin.Forms
 					return;
 				string id = selector.SelectedObject.IDs[0].ToString();
 				Change(() => _import.SetFirm(_import.Firms.Rows.Cast<DataRow>()
-					.First(r => r[Firm.ParamNames.FirmId].ToString() == id)));
+					.First(r => r[Firm.ParamNames.FirmId].ToString() == id)), false);
 			}
 		}
 
 		private void PaymentTypeChanged(object sender, EventArgs e)
 		{
 			if (!_filling)
-				Change(() => _import.PaymentTypeId = IdOf(_cmbPaymentType.SelectedValue));
+				Change(() => _import.PaymentTypeId = IdOf(_cmbPaymentType.SelectedValue), false);
 		}
 
 		private void StationCellChanged(object sender, DataGridViewCellEventArgs e)
@@ -113,7 +115,7 @@ namespace Merlin.Forms
 				Change(() => station.Set(_import.StationRows.Rows.Cast<DataRow>()
 					.FirstOrDefault(r => Convert.ToInt32(r[Massmedia.ParamNames.MassmediaId]) == id)));
 			else if (e.ColumnIndex == 2)
-				Change(() => station.AgencyId = id);
+				Change(() => station.AgencyId = id, false);
 		}
 
 		private void RollerCellChanged(object sender, DataGridViewCellEventArgs e)
@@ -129,14 +131,16 @@ namespace Merlin.Forms
 				Change(() => _import.TakeNearest = sender == _rbNearest);
 		}
 
-		/// <summary>Правка выбора и сразу подбор окон, если выбрано всё.</summary>
-		private void Change(System.Action change)
+		/// <summary>Правка выбора и сразу подбор окон.</summary>
+		/// <param name="replan">false — выбор на окна и стоимость не влияет: готовый расчёт остаётся.</param>
+		private void Change(System.Action change, bool replan = true)
 		{
-			_plan = null;
+			if (replan)
+				_plan = null;
 			Run(() =>
 			{
 				change();
-				if (_import.Missing() == null)
+				if (_plan == null)
 					_plan = _import.BuildPlan();
 			});
 			// Список в ячейке ещё закрывается: перестраивать таблицу можно только после его события.
@@ -272,12 +276,13 @@ namespace Merlin.Forms
 				: "";
 			_rbNearest.Checked = _import?.TakeNearest == true;
 			_rbSkip.Checked = _import?.TakeNearest == false;
-			bool waiting = _import != null && _plan == null;
-			_lblMissing.Visible = waiting;
-			_lblMissing.Text = waiting ? _import.Missing() : "";
+			string missing = _import?.Missing();
+			_lblMissing.Visible = _plan == null && missing != null;
+			_lblMissing.Text = missing;
+			_lblCreateMissing.Text = _plan == null ? "" : missing;
 			_lblRefusals.Text = _plan == null ? RefusalsTitle
 				: string.Format(RefusalsTitle + ": {0} из {1}", _plan.Refusals.Count, _plan.Issues);
-			_btnCreate.Enabled = _plan != null && _plan.Placed > 0 && (!nearest || _import.TakeNearest != null);
+			_btnCreate.Enabled = _plan != null && missing == null && _plan.Placed > 0 && (!nearest || _import.TakeNearest != null);
 		}
 
 		private static void FillRefusals(DataGridView grid, IEnumerable<MediaPlanImport.Refusal> refusals)
@@ -470,7 +475,7 @@ namespace Merlin.Forms
 			btnCancel.DialogResult = DialogResult.Cancel;
 			_btnCreate.Click += Create;
 			FlowLayoutPanel buttons = NewFlow(FlowDirection.RightToLeft);
-			buttons.Controls.AddRange(new Control[] { btnCancel, _btnCreate });
+			buttons.Controls.AddRange(new Control[] { btnCancel, _btnCreate, _lblCreateMissing });
 
 			_layout.Dock = DockStyle.Fill;
 			_layout.Padding = new Padding(9);

@@ -257,10 +257,10 @@ namespace Merlin.Classes
 		/// <summary>Выбирает фирму и заново подбирает ролики: ролик той же длительности с тем же названием, иначе пустышка.</summary>
 		public void SetFirm(DataRow firm)
 		{
-			Firm = firm;
 			List<DataRow> rollers = firm == null
 				? new List<DataRow>()
 				: new Firm(firm).GetRollers().Rows.Cast<DataRow>().ToList();
+			Firm = firm; // после чтения: при сбое базы остаются прежние фирма и её ролики
 			foreach (RollerChoice choice in Rollers)
 			{
 				choice.Candidates = rollers.Where(r => Convert.ToInt32(r[Roller.ParamNames.Duration]) == choice.Duration).ToList();
@@ -302,16 +302,16 @@ namespace Merlin.Classes
 
 		private static string RollerKey(MediaPlanFile.RollerLine roller) => Key(roller.Name) + "|" + roller.Duration;
 
-		/// <summary>Чего не хватает для подбора окон; null — всё выбрано.</summary>
+		/// <summary>Чего не хватает для <see cref="Create"/>; null — всё выбрано. Станции первыми: без них нет и расчёта.</summary>
 		public string Missing()
 		{
+			Station station = Stations.FirstOrDefault(s => s.Row == null);
+			if (station != null)
+				return Tr.Format("Выберите радиостанцию для «{0}».", station.Text);
 			if (Firm == null)
 				return Tr.T("Выберите фирму-заказчика.");
 			if (PaymentTypeId == null)
 				return Tr.T("Выберите тип оплаты.");
-			Station station = Stations.FirstOrDefault(s => s.Row == null);
-			if (station != null)
-				return Tr.Format("Выберите радиостанцию для «{0}».", station.Text);
 			station = Stations.FirstOrDefault(s => s.AgencyId == null);
 			return station == null ? null : Tr.Format("Выберите агентство для «{0}».", station.Text);
 		}
@@ -428,12 +428,12 @@ namespace Merlin.Classes
 		/// Подбирает окна, ничего не записывая. Сначала точное время, потом интервалы от коротких к длинным: у широкого
 		/// выбора больше. В интервале — окно без выпусков этой загрузки, из них самое свободное с учётом макетов, из равных —
 		/// случайное (зерно постоянное: повторный подбор по тем же данным даёт те же окна).
+		/// Нужны только станции: фирма, агентство и тип оплаты на окна и стоимость не влияют. null — выбраны не все станции.
 		/// </summary>
 		public Plan BuildPlan()
 		{
-			string missing = Missing();
-			if (missing != null)
-				throw new InvalidOperationException(missing);
+			if (Stations.Any(s => s.Row == null))
+				return null;
 
 			Plan plan = new Plan();
 			Random random = new Random(1);
@@ -564,6 +564,9 @@ namespace Merlin.Classes
 		{
 			if (!CanImport())
 				throw new InvalidOperationException(Tr.T(Properties.Resources.OperationNotAllowed));
+			string missing = Missing();
+			if (missing != null)
+				throw new InvalidOperationException(missing);
 
 			Result result = new Result();
 			ActionOnMassmedia action = new ActionOnMassmedia(EntityManager.GetEntity((int)Entities.Firm).CreateObject(Firm));

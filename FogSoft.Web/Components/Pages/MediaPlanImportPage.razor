@@ -11,7 +11,8 @@
 @*
     «Загрузить график размещения» (docs/tasks/web-mediaplan-import.md): Excel в формате нашего медиаплана — макет рекламной
     акции. Десктоп — MediaPlanImportForm, общая часть — MediaPlanImport. Найденное в базе подставлено, остальное выбирает
-    пользователь; как только всё выбрано, окна подбираются сами и видно, что не загрузится. До «Создать» база не меняется.
+    пользователь; как только выбраны станции, окна подбираются сами и видно, что не загрузится. «Создать» ждёт ещё фирму,
+    агентства и тип оплаты. До «Создать» база не меняется.
 *@
 
 <PageTitle>@Tr.T("Загрузить график размещения")</PageTitle>
@@ -34,6 +35,10 @@ else
 {
     <div class="plan-import">
         <ScreenToolbar Title="@(Tr.T("Загрузить график размещения"))">
+            @if (_plan != null && _import?.Missing() is { } missing)
+            {
+                <span class="text-muted align-self-center">@missing</span>
+            }
             <button type="button" class="btn btn-sm btn-primary" disabled="@(!CanCreate)" @onclick="Create">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i>@Tr.T("Создать")
             </button>
@@ -241,7 +246,8 @@ else
     private MediaPlanImport? _import;
     private MediaPlanImport.Plan? _plan;
 
-    private bool CanCreate => !_creating && _plan is { Placed: > 0 } && (_plan.Nearest.Count == 0 || _import?.TakeNearest != null);
+    private bool CanCreate => !_creating && _plan is { Placed: > 0 } && _import?.Missing() == null
+        && (_plan.Nearest.Count == 0 || _import?.TakeNearest != null);
 
     protected override async Task OnInitializedAsync()
     {
@@ -266,7 +272,11 @@ else
             await using (Stream stream = e.File.OpenReadStream(MaxSize))
                 await stream.CopyToAsync(buffer);
             buffer.Position = 0;
-            _import = await Busy.RunAsync(() => MediaPlanImport.Load(buffer));
+            await Busy.RunAsync(() =>
+            {
+                _import = MediaPlanImport.Load(buffer);
+                _plan = _import.BuildPlan();
+            });
         }
         catch (MediaPlanFormatException ex)
         {
@@ -291,10 +301,10 @@ else
         };
         if (await Dialogs.ShowAsync(Tr.T("Фирма-заказчик"), body, okText: Tr.T("Выбрать")) == DialogOutcome.Ok
             && selector?.SelectedRow is DataRow row)
-            await Change(import => import.SetFirm(row));
+            await Change(import => import.SetFirm(row), false);
     }
 
-    private Task PaymentTypeChanged(ChangeEventArgs e) => Change(import => import.PaymentTypeId = ParseId(e));
+    private Task PaymentTypeChanged(ChangeEventArgs e) => Change(import => import.PaymentTypeId = ParseId(e), false);
 
     private Task StationChanged(MediaPlanImport.Station station, ChangeEventArgs e)
     {
@@ -303,25 +313,27 @@ else
             .FirstOrDefault(r => Convert.ToInt32(r["massmediaID"]) == id)));
     }
 
-    private Task AgencyChanged(MediaPlanImport.Station station, ChangeEventArgs e) => Change(_ => station.AgencyId = ParseId(e));
+    private Task AgencyChanged(MediaPlanImport.Station station, ChangeEventArgs e) => Change(_ => station.AgencyId = ParseId(e), false);
 
     private Task NearestChanged(bool take) => Change(import => import.TakeNearest = take);
 
     private static int? ParseId(ChangeEventArgs e) => int.TryParse(Convert.ToString(e.Value), out int id) ? id : null;
 
-    /// <summary>Правка выбора и сразу подбор окон, если выбрано всё.</summary>
-    private async Task Change(Action<MediaPlanImport> change)
+    /// <summary>Правка выбора и сразу подбор окон.</summary>
+    /// <param name="replan">false — выбор на окна и стоимость не влияет: готовый расчёт остаётся.</param>
+    private async Task Change(Action<MediaPlanImport> change, bool replan = true)
     {
         if (_import is not { } import)
             return;
         _error = null;
-        _plan = null;
+        MediaPlanImport.Plan? ready = replan ? null : _plan;
+        _plan = ready;
         try
         {
             _plan = await Busy.RunAsync(() =>
             {
                 change(import);
-                return import.Missing() == null ? import.BuildPlan() : null;
+                return ready ?? import.BuildPlan();
             });
         }
         catch (Exception ex)
