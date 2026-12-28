@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2478 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2516 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -2499,7 +2499,47 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'{0} % и больше', N'{0} % o más'),
 (N'в отчёте нет строки', N'sin fila en el informe'),
 (N'Показать цифры в клетках', N'Mostrar cifras en las celdas'),
-(N'ч', N'h');
+(N'ч', N'h'),
+(N'Загрузить график размещения', N'Cargar plan de medios'),
+(N'Файл Excel (.xlsx)', N'Archivo de Excel (.xlsx)'),
+(N'В файле прочитано не всё:', N'No se pudo leer todo el archivo:'),
+(N'В файле: {0}', N'En el archivo: {0}'),
+(N'Радиостанция в файле', N'Emisora en el archivo'),
+(N'Ролик в файле', N'Spot en el archivo'),
+(N'Длительность', N'Duración'),
+(N'Создать пустышку с названием из файла', N'Crear un spot vacío con el nombre del archivo'),
+(N'Выпусков в файле', N'Emisiones en el archivo'),
+(N'Встанет', N'Se colocarán'),
+(N'Стоимость по нашим тарифам', N'Precio según nuestras tarifas'),
+(N'Стоимость в файле', N'Precio en el archivo'),
+(N'Точного окна нет, ближайшее по времени:', N'No hay una tanda a esa hora exacta; la más cercana:'),
+(N'Ставить в ближайшее окно', N'Colocar en la tanda más cercana'),
+(N'Пропустить эти выпуски', N'Omitir estas emisiones'),
+(N'Не встанет выпусков: {0}', N'Emisiones que no se colocarán: {0}'),
+(N'Поставлено выпусков: {0}, не поставлено: {1}', N'Emisiones colocadas: {0}, no colocadas: {1}'),
+(N'Выберите радиостанцию для «{0}».', N'Seleccione la emisora para «{0}».'),
+(N'Выберите агентство для «{0}».', N'Seleccione la razón social para «{0}».'),
+(N'Нет рекламного окна на это время.', N'No hay una tanda publicitaria en ese horario.'),
+(N'Точного окна нет, ближайшее — {0}.', N'No hay una tanda a esa hora exacta; la más cercana es la de las {0}.'),
+(N'Трафик-менеджер закрыл этот период.', N'El responsable de tráfico cerró este período.'),
+(N'Дата выхода уже наступила.', N'La fecha de emisión ya llegó.');
+GO
+INSERT INTO #t ([source], [text]) VALUES
+(N'В рекламном окне нет места.', N'No hay espacio en la tanda publicitaria.'),
+(N'Позиция в рекламном окне занята.', N'La posición en la tanda publicitaria está ocupada.'),
+(N'Файл не открывается как книга Excel. Нужен файл .xlsx.', N'El archivo no se abre como libro de Excel. Se necesita un archivo .xlsx.'),
+(N'Это не похоже на график размещения: в файле нет строки «Радиостанция:» и таблицы «Время».', N'Esto no parece un plan de medios: el archivo no tiene la línea «Emisora:» ni la tabla «Hora».'),
+(N'спонсорские программы радиостанции {0} не загружаются, поставьте их вручную.', N'los programas con auspicio de la emisora {0} no se cargan; colóquelos manualmente.'),
+(N'у радиостанции {0} нет списка роликов или таблицы выпусков.', N'la emisora {0} no tiene la lista de spots o la tabla de emisiones.'),
+(N'у ролика №{0} в списке указано выпусков {1}, а в таблице их {2}.', N'el spot N.º {0} figura en la lista con {1} emisiones, pero en la tabla hay {2}.'),
+(N'у радиостанции {0} нет ни одного выпуска.', N'la emisora {0} no tiene ninguna emisión.'),
+(N'Лист «{0}»: {1}', N'Hoja «{0}»: {1}'),
+(N'не распознана длительность ролика №{0}, ячейка {1}.', N'no se reconoció la duración del spot N.º {0}, celda {1}.'),
+(N'не распознана дата «{0}», ячейка {1}: выпуски этого дня пропущены.', N'no se reconoció la fecha «{0}», celda {1}: se omitieron las emisiones de ese día.'),
+(N'дата {0:dd.MM.yyyy} — не «{1}», ячейка {2}: выпуски этого дня пропущены.', N'la fecha {0:dd.MM.yyyy} no es «{1}», celda {2}: se omitieron las emisiones de ese día.'),
+(N'не распознано время «{0}», ячейка {1}: выпуски строки пропущены.', N'no se reconoció la hora «{0}», celda {1}: se omitieron las emisiones de la fila.'),
+(N'не распознан ролик «{0}», ячейка {1}.', N'no se reconoció el spot «{0}», celda {1}.'),
+(N'Показаны первые {0} из {1}.', N'Se muestran los primeros {0} de {1}.');
 GO
 INSERT INTO #t ([context], [source], [text]) VALUES
 (N'remainder', N'Остаток', N'Saldo disponible');

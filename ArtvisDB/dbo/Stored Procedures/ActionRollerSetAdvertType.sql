@@ -60,7 +60,9 @@ If @isCommon = 1 Or Exists (Select 1 From Roller Where rollerID = @rollerID And 
 Else If @isMute = 1
 	Begin
 	-- это случай ролика-пустышки. Тут надо поискать, вдруг у данной фирмы уже есть пустышка с таким временем и предметом рекламы
+	-- Название тоже должно совпасть (как в GetMuteRoller): пустышки из загруженного графика размещения - разные ролики
 	Select @newRollerId = rollerID From Roller Where firmID = @firmID And isMute = 1 And advertTypeID = @advertTypeID And duration = @duration
+		And [name] = (Select [name] From Roller Where rollerID = @rollerID)
 
 	If @newRollerId Is Null
 		Begin

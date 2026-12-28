@@ -148,6 +148,8 @@ namespace Merlin.Forms
 					MasterCreateAction();
 				else if (strMiName == "miComboModulePlacement")
 					MasterPlaceComboModules();
+				else if (strMiName == "miMediaPlanImport")
+					ImportMediaPlan();
 				else if (strMiName == "miActionJournalTraffic" || strMiName == "miActionJournalBuh"
 					|| strMiName == "miActionJournal")
 					ShowMassmediaActions(mi, RelationScenarios.ConfirmedAction, "Подтверждённые рекламные акции", 
@@ -554,6 +556,19 @@ namespace Merlin.Forms
 			{
 				Cursor.Current = Cursors.Default;
 			}
+		}
+
+		private void ImportMediaPlan()
+		{
+			// Те же права, что у веб-страницы: создание рекламной акции и кампании.
+			if (!MediaPlanImport.CanImport())
+			{
+				UserMessage.ShowExclamation(Properties.Resources.OperationNotAllowed);
+				return;
+			}
+			using (MediaPlanImportForm form = new MediaPlanImportForm())
+				if (form.ShowDialog(this) == DialogResult.OK)
+					new ActionForm(form.Action).ShowDialog(this);
 		}
 
 		private void ShowFirms(ToolStripItem mi)

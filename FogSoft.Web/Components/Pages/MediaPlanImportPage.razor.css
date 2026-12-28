@@ -1,0 +1,57 @@
+/* Загрузка графика размещения: файл, сопоставление и итог подбора одной колонкой. */
+
+.plan-import {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.plan-import-body {
+    max-width: 1100px;
+}
+
+.plan-import-body table {
+    margin-bottom: var(--s-4);
+}
+
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-4);
+    margin-bottom: var(--s-4);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+}
+
+.file {
+    max-width: 480px;
+    margin-bottom: var(--s-4);
+}
+
+.firm {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+}
+
+.num {
+    text-align: right;
+}
+
+.nearest {
+    margin-bottom: var(--s-4);
+}
+
+.nearest label {
+    display: block;
+}
+
+.refusals {
+    max-height: 320px;
+    overflow: auto;
+}

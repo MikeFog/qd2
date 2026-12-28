@@ -1,0 +1,382 @@
+@page "/media-plan-import"
+@using System.Data
+@using FogSoft.Web.Infrastructure
+@using FogSoft.WinForm.Classes
+@using Merlin.Classes
+@inject MenuAccess Access
+@inject BusyService Busy
+@inject DialogService Dialogs
+@inject NavigationManager Nav
+
+@*
+    «Загрузить график размещения» (docs/tasks/web-mediaplan-import.md): Excel в формате нашего медиаплана — макет рекламной
+    акции. Десктоп — MediaPlanImportForm, общая часть — MediaPlanImport. Найденное в базе подставлено, остальное выбирает
+    пользователь; как только всё выбрано, окна подбираются сами и видно, что не встанет. До «Создать» база не меняется.
+*@
+
+<PageTitle>@Tr.T("Загрузить график размещения")</PageTitle>
+
+@if (SecurityManager.LoggedUser == null)
+{
+    <div class="state">
+        <div class="state-title">@Tr.T("Вы не вошли в систему")</div>
+        <a href="/">@Tr.T("Перейти к входу")</a>
+    </div>
+}
+else if (!_allowed)
+{
+    <div class="state">
+        <div class="state-title">@Tr.T("Доступ закрыт")</div>
+        @Tr.T("Этот экран вам не разрешён. Права на экраны выдаются вместе с пунктами меню — обратитесь к администратору системы.")
+    </div>
+}
+else
+{
+    <div class="plan-import">
+        <ScreenToolbar Title="@(Tr.T("Загрузить график размещения"))">
+            <button type="button" class="btn btn-sm btn-primary" disabled="@(!CanCreate)" @onclick="Create">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>@Tr.T("Создать")
+            </button>
+        </ScreenToolbar>
+
+        <div class="plan-import-body">
+            @if (_error != null)
+            {
+                <div class="alert alert-danger">@_error</div>
+            }
+
+            <label class="field file">
+                @Tr.T("Файл Excel (.xlsx)")
+                <InputFile class="form-control form-control-sm" accept=".xlsx" OnChange="Load" />
+            </label>
+
+            @if (_import != null)
+            {
+                @if (_import.File.Problems.Count > 0)
+                {
+                    <div class="alert alert-warning">
+                        <div>@Tr.T("В файле прочитано не всё:")</div>
+                        <ul class="mb-0">
+                            @foreach (string problem in _import.File.Problems)
+                            {
+                                <li>@problem</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <div class="head">
+                    <div class="field">
+                        @Tr.T("Фирма-заказчик")
+                        <div class="firm">
+                            @if (_import.Firm == null)
+                            {
+                                <span class="text-danger">@Tr.T("не выбрана")</span>
+                            }
+                            else
+                            {
+                                <strong>@MediaPlanImport.OrganizationName(_import.Firm)</strong>
+                            }
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="PickFirm">
+                                @(_import.Firm == null ? Tr.T("Выбрать") : Tr.T("Изменить"))
+                            </button>
+                        </div>
+                        <span class="text-muted">@Tr.Format("В файле: {0}", _import.FirmText)</span>
+                    </div>
+                    <label class="field">
+                        @Tr.T("Тип оплаты")
+                        <select class="form-select form-select-sm" value="@_import.PaymentTypeId" @onchange="PaymentTypeChanged">
+                            <option value="">@Tr.T("— выберите —")</option>
+                            @foreach (DataRow t in _import.PaymentTypes.Rows)
+                            {
+                                <option value="@t["id"]">@t["name"]</option>
+                            }
+                        </select>
+                    </label>
+                </div>
+
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>@Tr.T("Радиостанция в файле")</th>
+                            <th>@Tr.T("Радиостанция")</th>
+                            <th>@Tr.T("Агентство")</th>
+                            <th class="num">@Tr.T("Выпусков")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (MediaPlanImport.Station station in _import.Stations)
+                        {
+                            <tr @key="station">
+                                <td>@station.Text <span class="text-muted">@station.Territory</span></td>
+                                <td>
+                                    <select class="form-select form-select-sm" value="@station.MassmediaId" @onchange="e => StationChanged(station, e)">
+                                        <option value="">@Tr.T("— выберите —")</option>
+                                        @foreach (DataRow row in station.Candidates)
+                                        {
+                                            <option value="@row["massmediaID"]">@MediaPlanImport.Station.Label(row)</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    @if (station.Agencies != null)
+                                    {
+                                        <select class="form-select form-select-sm" value="@station.AgencyId" @onchange="e => AgencyChanged(station, e)">
+                                            <option value="">@Tr.T("— выберите —")</option>
+                                            @foreach (DataRow row in station.Agencies.Rows)
+                                            {
+                                                <option value="@row["agencyID"]">@row["name"]</option>
+                                            }
+                                        </select>
+                                    }
+                                    @if (station.AgencyId == null)
+                                    {
+                                        <span class="text-muted">@Tr.Format("В файле: {0}", station.AgencyText)</span>
+                                    }
+                                </td>
+                                <td class="num">@station.Issues</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>@Tr.T("Ролик в файле")</th>
+                            <th class="num">@Tr.T("Длительность")</th>
+                            <th class="num">@Tr.T("Выпусков")</th>
+                            <th>@Tr.T("Рекламный ролик")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (MediaPlanImport.RollerChoice roller in _import.Rollers)
+                        {
+                            <tr @key="roller">
+                                <td>@roller.Name</td>
+                                <td class="num">@roller.DurationText</td>
+                                <td class="num">@roller.Issues</td>
+                                <td>
+                                    <select class="form-select form-select-sm" value="@roller.RollerId" @onchange="e => roller.RollerId = ParseId(e)">
+                                        <option value="">@Tr.T("Создать пустышку с названием из файла")</option>
+                                        @foreach (DataRow row in roller.Candidates)
+                                        {
+                                            <option value="@row["rollerID"]">@MediaPlanImport.RollerName(row)</option>
+                                        }
+                                    </select>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (_plan == null)
+                {
+                    <p class="text-muted">@_import.Missing()</p>
+                }
+                else
+                {
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>@Tr.T("Радиостанция")</th>
+                                <th class="num">@Tr.T("Выпусков в файле")</th>
+                                <th class="num">@Tr.T("Встанет")</th>
+                                <th class="num">@Tr.T("Стоимость по нашим тарифам")</th>
+                                <th>@Tr.T("Стоимость в файле")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (MediaPlanImport.StationPlan row in _plan.Stations)
+                            {
+                                <tr>
+                                    <td>@row.Name</td>
+                                    <td class="num">@row.Issues</td>
+                                    <td class="num @(row.Placed < row.Issues ? "text-danger" : null)">@row.Placed</td>
+                                    <td class="num">@row.TariffPrice.ToString("c")</td>
+                                    <td class="text-muted">@row.FilePrice</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    @if (_plan.Nearest.Count > 0)
+                    {
+                        <div class="nearest">
+                            <div>@Tr.T("Точного окна нет, ближайшее по времени:")</div>
+                            <ul>
+                                @foreach (string line in _plan.Nearest)
+                                {
+                                    <li>@line</li>
+                                }
+                            </ul>
+                            <label><input type="radio" name="nearest" class="form-check-input" checked="@(_import.TakeNearest == true)" @onchange="() => NearestChanged(true)" /> @Tr.T("Ставить в ближайшее окно")</label>
+                            <label><input type="radio" name="nearest" class="form-check-input" checked="@(_import.TakeNearest == false)" @onchange="() => NearestChanged(false)" /> @Tr.T("Пропустить эти выпуски")</label>
+                        </div>
+                    }
+
+                    @if (_plan.Refusals.Count > 0)
+                    {
+                        <div class="refusals-title">@Tr.Format("Не встанет выпусков: {0}", _plan.Refusals.Count)</div>
+                        <div class="refusals">@RefusalTable(_plan.Refusals)</div>
+                    }
+                }
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private const long MaxSize = 20 * 1024 * 1024;
+
+    /// <summary>Отказов бывают тысячи; дальше причины повторяются.</summary>
+    private const int MaxRefusalRows = 500;
+
+    private bool _allowed;
+    private bool _creating;
+    private string? _error;
+    private MediaPlanImport? _import;
+    private MediaPlanImport.Plan? _plan;
+
+    private bool CanCreate => !_creating && _plan is { Placed: > 0 } && (_plan.Nearest.Count == 0 || _import?.TakeNearest != null);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (SecurityManager.LoggedUser == null || Access.CheckScreen(ScreenRoutes.MediaPlanImport) != JournalAccess.Allowed)
+            return;
+        _allowed = await Busy.RunAsync(MediaPlanImport.CanImport);
+    }
+
+    private async Task Load(InputFileChangeEventArgs e)
+    {
+        _error = null;
+        _import = null;
+        _plan = null;
+        if (e.File.Size > MaxSize)
+        {
+            _error = Tr.Format("Файл больше {0} МБ.", MaxSize / 1024 / 1024);
+            return;
+        }
+        try
+        {
+            using var buffer = new MemoryStream();
+            await using (Stream stream = e.File.OpenReadStream(MaxSize))
+                await stream.CopyToAsync(buffer);
+            buffer.Position = 0;
+            _import = await Busy.RunAsync(() => MediaPlanImport.Load(buffer));
+        }
+        catch (MediaPlanFormatException ex)
+        {
+            _error = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _error = ErrorPresenter.Describe(ex);
+        }
+    }
+
+    private async Task PickFirm()
+    {
+        ObjectSelector? selector = null;
+        RenderFragment body = builder =>
+        {
+            builder.OpenComponent<ObjectSelector>(0);
+            builder.AddComponentParameter(1, nameof(ObjectSelector.SourceEntity), EntityManager.GetEntity((int)Merlin.Entities.Firm));
+            builder.AddComponentParameter(2, nameof(ObjectSelector.SourceRows), _import!.Firms);
+            builder.AddComponentReferenceCapture(3, c => selector = (ObjectSelector)c);
+            builder.CloseComponent();
+        };
+        if (await Dialogs.ShowAsync(Tr.T("Фирма-заказчик"), body, okText: Tr.T("Выбрать")) == DialogOutcome.Ok
+            && selector?.SelectedRow is DataRow row)
+            await Change(import => import.SetFirm(row));
+    }
+
+    private Task PaymentTypeChanged(ChangeEventArgs e) => Change(import => import.PaymentTypeId = ParseId(e));
+
+    private Task StationChanged(MediaPlanImport.Station station, ChangeEventArgs e)
+    {
+        int? id = ParseId(e);
+        return Change(import => station.Set(import.StationRows.Rows.Cast<DataRow>()
+            .FirstOrDefault(r => Convert.ToInt32(r["massmediaID"]) == id)));
+    }
+
+    private Task AgencyChanged(MediaPlanImport.Station station, ChangeEventArgs e) => Change(_ => station.AgencyId = ParseId(e));
+
+    private Task NearestChanged(bool take) => Change(import => import.TakeNearest = take);
+
+    private static int? ParseId(ChangeEventArgs e) => int.TryParse(Convert.ToString(e.Value), out int id) ? id : null;
+
+    /// <summary>Правка выбора и сразу подбор окон, если выбрано всё.</summary>
+    private async Task Change(Action<MediaPlanImport> change)
+    {
+        if (_import is not { } import)
+            return;
+        _error = null;
+        _plan = null;
+        try
+        {
+            _plan = await Busy.RunAsync(() =>
+            {
+                change(import);
+                return import.Missing() == null ? import.BuildPlan() : null;
+            });
+        }
+        catch (Exception ex)
+        {
+            _error = ErrorPresenter.Describe(ex);
+        }
+    }
+
+    private async Task Create()
+    {
+        if (!CanCreate || _import is not { } import || _plan is not { } plan)
+            return;
+        _creating = true;
+        _error = null;
+        try
+        {
+            MediaPlanImport.Result result = await Busy.RunAsync(() => import.Create(plan));
+            if (result.Refusals.Count > 0)
+                await Dialogs.ShowAsync(Tr.Format("Поставлено выпусков: {0}, не поставлено: {1}", result.Placed, result.Refusals.Count),
+                    RefusalTable(result.Refusals), okText: Tr.T("Закрыть"), showCancel: false, wide: true);
+            if (result.Action != null)
+                Nav.NavigateTo(ActionPage.Url(result.Action.ActionId), replace: true);
+        }
+        catch (Exception ex)
+        {
+            // Одна транзакция: не записано ничего, можно поправить и повторить.
+            _error = ErrorPresenter.Describe(ex);
+        }
+        finally
+        {
+            _creating = false;
+        }
+    }
+
+    private static RenderFragment RefusalTable(List<MediaPlanImport.Refusal> refusals) =>
+        @<table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>@Tr.T("Радиостанция")</th>
+                    <th>@Tr.T("Выпуск")</th>
+                    <th>@Tr.T("Причина")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (MediaPlanImport.Refusal refusal in refusals.Take(MaxRefusalRows))
+                {
+                    <tr>
+                        <td>@refusal.Station</td>
+                        <td>@refusal.When</td>
+                        <td>@refusal.Reason</td>
+                    </tr>
+                }
+                @if (refusals.Count > MaxRefusalRows)
+                {
+                    <tr>
+                        <td colspan="3" class="text-muted">@Tr.Format("Показаны первые {0} из {1}.", MaxRefusalRows, refusals.Count)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>;
+}

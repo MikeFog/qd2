@@ -251,6 +251,9 @@ ArtvisDev; Tumen/Belgorod не проверены — базы вне сети).
   `OpenXmlDocumentSheet.Write` гасит это предупреждение (`ignoredErrors
   numberStoredAsText` на весь лист); значения по-прежнему текст.
 
+- **Обратная загрузка.** Файл читает `MediaPlanFile` (`docs/tasks/web-mediaplan-import.md`) по надписям: переименование
+  надписи или перестановка строк блока в построителе ломает загрузку — менять вместе.
+
 ## 8. Производительность (история)
 
 - `MediaPlanRetrieve_v2` + `OPTION (RECOMPILE)`: худший случай 39,6 с → 0,33 с (`IMPROVEMENTS.md`).

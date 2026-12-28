@@ -19,12 +19,14 @@ namespace Merlin.Classes
 		{
 		}
 
-		private MuteRoller(int duration, int firmId, int? advertTypeId) : this()
+		private MuteRoller(int duration, int firmId, int? advertTypeId, string name) : this()
 		{
 			this[ParamNames.Duration] = duration;
             this[Firm.ParamNames.FirmId] = firmId;
             if (advertTypeId.HasValue)
                 this[AdvertType.ParamNames.AdvertTypeId] = advertTypeId.Value;
+            if (name != null)
+                this["rollerName"] = name;
             this["withShow"] = 1;
             isNew = false;
 		}
@@ -34,9 +36,10 @@ namespace Merlin.Classes
 			get { return ParseHelper.GetInt32FromObject(this[ParamNames.RollerId], 0); }
 		}
 
-		public static Roller GetRoller(int duration, int firmId, int? advertTypeId)
+		/// <param name="name">Название (загрузка графика размещения); null — обычная пустышка «Ролик - чч:мм:сс».</param>
+		public static Roller GetRoller(int duration, int firmId, int? advertTypeId, string name = null)
 		{
-			MuteRoller roller = new MuteRoller(duration, firmId, advertTypeId);
+			MuteRoller roller = new MuteRoller(duration, firmId, advertTypeId, name);
 			roller.Refresh();
 			Roller r = new Roller(roller.RollerID);
 			return r;

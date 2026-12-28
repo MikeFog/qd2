@@ -285,6 +285,9 @@ public static class ScreenRoutes
 	public const string CreateActionVeer = "miMasterCreateActions";
 	public const string CreateActionCombo = "miComboModulePlacement";
 
+	/// <summary>«Загрузить график размещения» из «Рекламного отдела»: Excel в макет акции.</summary>
+	public const string MediaPlanImport = "miMediaPlanImport";
+
 	public static readonly IReadOnlyDictionary<string, string> Screens =
 		new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 		{
@@ -331,6 +334,8 @@ public static class ScreenRoutes
 			{ CreateAction, "/action/new?menu=" + CreateAction },
 			{ CreateActionVeer, "/action/new?menu=" + CreateActionVeer },
 			{ CreateActionCombo, "/action/new?menu=" + CreateActionCombo },
+			// Десктоп — MediaPlanImportForm; общая часть — ядро MediaPlanImport (docs/tasks/web-mediaplan-import.md).
+			{ MediaPlanImport, "/media-plan-import" },
 		};
 }
 

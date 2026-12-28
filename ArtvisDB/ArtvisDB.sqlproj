@@ -592,6 +592,7 @@
     <Build Include="dbo\Stored Procedures\AgencyPainting.sql" />
     <Build Include="dbo\Stored Procedures\SayAdminThatIssuesDelete.sql" />
     <Build Include="dbo\Stored Procedures\RollerByFilePath.sql" />
+    <Build Include="dbo\Stored Procedures\MediaPlanImportWindows.sql" />
     <Build Include="dbo\Stored Procedures\RollerIUD.sql" />
     <Build Include="dbo\Stored Procedures\DeleteActionsInPast.sql" />
     <Build Include="dbo\Stored Procedures\FirmAuditJournal.sql" />

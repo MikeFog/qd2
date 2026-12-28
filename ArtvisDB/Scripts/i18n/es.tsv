@@ -2478,3 +2478,41 @@ code	{0} % и больше	{0} % o más
 code	в отчёте нет строки	sin fila en el informe
 code	Показать цифры в клетках	Mostrar cifras en las celdas
 code	ч	h
+code	Загрузить график размещения	Cargar plan de medios
+code	Файл Excel (.xlsx)	Archivo de Excel (.xlsx)
+code	В файле прочитано не всё:	No se pudo leer todo el archivo:
+code	В файле: {0}	En el archivo: {0}
+code	Радиостанция в файле	Emisora en el archivo
+code	Ролик в файле	Spot en el archivo
+code	Длительность	Duración
+code	Создать пустышку с названием из файла	Crear un spot vacío con el nombre del archivo
+code	Выпусков в файле	Emisiones en el archivo
+code	Встанет	Se colocarán
+code	Стоимость по нашим тарифам	Precio según nuestras tarifas
+code	Стоимость в файле	Precio en el archivo
+code	Точного окна нет, ближайшее по времени:	No hay una tanda a esa hora exacta; la más cercana:
+code	Ставить в ближайшее окно	Colocar en la tanda más cercana
+code	Пропустить эти выпуски	Omitir estas emisiones
+code	Не встанет выпусков: {0}	Emisiones que no se colocarán: {0}
+code	Поставлено выпусков: {0}, не поставлено: {1}	Emisiones colocadas: {0}, no colocadas: {1}
+code	Выберите радиостанцию для «{0}».	Seleccione la emisora para «{0}».
+code	Выберите агентство для «{0}».	Seleccione la razón social para «{0}».
+code	Нет рекламного окна на это время.	No hay una tanda publicitaria en ese horario.
+code	Точного окна нет, ближайшее — {0}.	No hay una tanda a esa hora exacta; la más cercana es la de las {0}.
+code	Трафик-менеджер закрыл этот период.	El responsable de tráfico cerró este período.
+code	Дата выхода уже наступила.	La fecha de emisión ya llegó.
+code	В рекламном окне нет места.	No hay espacio en la tanda publicitaria.
+code	Позиция в рекламном окне занята.	La posición en la tanda publicitaria está ocupada.
+code	Файл не открывается как книга Excel. Нужен файл .xlsx.	El archivo no se abre como libro de Excel. Se necesita un archivo .xlsx.
+code	Это не похоже на график размещения: в файле нет строки «Радиостанция:» и таблицы «Время».	Esto no parece un plan de medios: el archivo no tiene la línea «Emisora:» ni la tabla «Hora».
+code	спонсорские программы радиостанции {0} не загружаются, поставьте их вручную.	los programas con auspicio de la emisora {0} no se cargan; colóquelos manualmente.
+code	у радиостанции {0} нет списка роликов или таблицы выпусков.	la emisora {0} no tiene la lista de spots o la tabla de emisiones.
+code	у ролика №{0} в списке указано выпусков {1}, а в таблице их {2}.	el spot N.º {0} figura en la lista con {1} emisiones, pero en la tabla hay {2}.
+code	у радиостанции {0} нет ни одного выпуска.	la emisora {0} no tiene ninguna emisión.
+code	Лист «{0}»: {1}	Hoja «{0}»: {1}
+code	не распознана длительность ролика №{0}, ячейка {1}.	no se reconoció la duración del spot N.º {0}, celda {1}.
+code	не распознана дата «{0}», ячейка {1}: выпуски этого дня пропущены.	no se reconoció la fecha «{0}», celda {1}: se omitieron las emisiones de ese día.
+code	дата {0:dd.MM.yyyy} — не «{1}», ячейка {2}: выпуски этого дня пропущены.	la fecha {0:dd.MM.yyyy} no es «{1}», celda {2}: se omitieron las emisiones de ese día.
+code	не распознано время «{0}», ячейка {1}: выпуски строки пропущены.	no se reconoció la hora «{0}», celda {1}: se omitieron las emisiones de la fila.
+code	не распознан ролик «{0}», ячейка {1}.	no se reconoció el spot «{0}», celda {1}.
+code	Показаны первые {0} из {1}.	Se muestran los primeros {0} de {1}.

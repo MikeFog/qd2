@@ -1235,28 +1235,7 @@ namespace Merlin.Classes
 		/// Одна транзакция на действие. Транзакция ядра живёт в AsyncLocal: начало, записи и конец —
 		/// в одном синхронном вызове (образец — TrafficManagement.Apply).
 		/// </summary>
-		internal static void RunInTransaction(System.Action work)
-		{
-			DataAccessor.BeginTransaction();
-			try
-			{
-				work();
-				DataAccessor.CommitTransaction();
-			}
-			catch
-			{
-				try
-				{
-					DataAccessor.RollbackTransaction();
-				}
-				catch (Exception)
-				{
-					// Сервер мог откатить транзакцию сам (жертва взаимоблокировки) — Rollback тогда бросает,
-					// и его ошибка заслонила бы настоящую причину; транзакция в любом случае закрыта.
-				}
-				throw;
-			}
-		}
+		internal static void RunInTransaction(System.Action work) => DbTransaction.Run(work);
 
 		/// <summary>
 		/// Транзакция, внутри которой акция пересчитывается (пересчёт на шаг, В-33). Пересчёт кладёт новую цену в объект акции, а

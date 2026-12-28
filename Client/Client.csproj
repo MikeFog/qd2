@@ -621,7 +621,10 @@
     <Compile Include="Classes\MassmediaPricelist.cs" />
     <Compile Include="Classes\MassmediaPricelist.WinForms.cs" />
     <Compile Include="Classes\MediaPlan.cs" />
+    <Compile Include="Classes\DbTransaction.cs" />
     <Compile Include="Classes\MediaPlanBuilder.cs" />
+    <Compile Include="Classes\MediaPlanFile.cs" />
+    <Compile Include="Classes\MediaPlanImport.cs" />
     <Compile Include="Classes\MediaPlanJob.cs" />
     <Compile Include="Classes\OpenXmlExportDocument.cs" />
     <Compile Include="Classes\ModuleCampaignDay.cs" />
@@ -960,6 +963,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\FrmMultiActionMediaPlan.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\MediaPlanImportForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\FrmMonths.cs">
