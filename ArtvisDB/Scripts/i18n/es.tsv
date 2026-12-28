@@ -2485,8 +2485,8 @@ code	В файле: {0}	En el archivo: {0}
 code	Радиостанция в файле	Emisora en el archivo
 code	Ролик в файле	Spot en el archivo
 code	Длительность	Duración
-code	Создать пустышку с названием из файла	Crear un spot vacío con el nombre del archivo
-code	Создать пустышку, предмет рекламы: {0}	Crear un spot vacío, rubro publicitario: {0}
+code	Новый ролик-пустышка	Nuevo spot vacío
+code	Новый ролик-пустышка, предмет рекламы: {0}	Nuevo spot vacío, rubro publicitario: {0}
 code	Выпусков в файле	Emisiones en el archivo
 code	Предварительный расчёт	Cálculo preliminar
 code	Загрузится	Se cargarán
