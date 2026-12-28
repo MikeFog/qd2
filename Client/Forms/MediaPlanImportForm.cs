@@ -244,8 +244,8 @@ namespace Merlin.Forms
 			{
 				DataGridViewRow row = _rollers.Rows[_rollers.Rows.Add(roller.Name, roller.DurationText, roller.Issues)];
 				row.Tag = roller;
-				Fill((DataGridViewComboBoxCell)row.Cells[3], "Создать пустышку с названием из файла",
-					roller.Candidates.Select(r => Choice(r[Roller.ParamNames.RollerId], MediaPlanImport.RollerName(r))), roller.RollerId);
+				Fill((DataGridViewComboBoxCell)row.Cells[3], roller.NewLabel,
+					roller.Candidates.Select(r => Choice(r[Roller.ParamNames.RollerId], MediaPlanImport.RollerLabel(r))), roller.RollerId);
 			}
 		}
 

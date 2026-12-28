@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using FogSoft.WinForm;
 using FogSoft.WinForm.Classes;
 using FogSoft.WinForm.DataAccess;
@@ -133,14 +134,34 @@ namespace Merlin.Classes
 		/// <summary>Ролик файла: название и длительность. Один и тот же на разных листах — одна строка.</summary>
 		public sealed class RollerChoice
 		{
-			internal RollerChoice(string name, int duration, int issues)
+			internal RollerChoice(string name, int duration, int issues, IEnumerable<DataRow> advertTypes)
 			{
-				Name = name;
+				Name = PureName = name;
 				Duration = duration;
 				Issues = issues;
+
+				// Медиаплан с предметами рекламы пишет «название - предмет»; у ролика без предмета остаётся «название - ».
+				Match parts = Regex.Match(name, @"^(.+)\s[-–—](?:\s+(.*))?$");
+				if (!parts.Success)
+					return;
+				string tail = Key(parts.Groups[2].Value);
+				List<DataRow> found = advertTypes.Where(a => Key(Convert.ToString(a["name"])) == tail).ToList();
+				if (tail != "" && found.Count != 1)
+					return; // не предмет, а часть названия: «Ролик - 00:00:15»
+				PureName = parts.Groups[1].Value.Trim();
+				if (tail == "")
+					return;
+				AdvertTypeId = Convert.ToInt32(found[0][AdvertType.ParamNames.AdvertTypeId]);
+				AdvertTypeName = Convert.ToString(found[0]["name"]).Trim();
 			}
 
+			/// <summary>Как написано в файле.</summary>
 			public string Name { get; }
+			/// <summary>Название без предмета рекламы.</summary>
+			internal string PureName { get; }
+			/// <summary>Предмет рекламы из файла; null — его там нет или он не из нашего справочника.</summary>
+			internal int? AdvertTypeId { get; }
+			private string AdvertTypeName { get; }
 			public int Duration { get; }
 			public int Issues { get; }
 			public string DurationText => DateTimeUtils.Time2String(Duration);
@@ -148,8 +169,52 @@ namespace Merlin.Classes
 			/// <summary>Ролики фирмы той же длительности: rollerID, name.</summary>
 			public List<DataRow> Candidates { get; internal set; } = new List<DataRow>();
 
-			/// <summary>Ролик фирмы; null — создать пустышку с названием из файла.</summary>
+			/// <summary>Ролик фирмы; null — создать пустышку с названием и предметом рекламы из файла.</summary>
 			public int? RollerId { get; set; }
+
+			/// <summary>Подпись первой строки списка выбора — «создать пустышку».</summary>
+			public string NewLabel => AdvertTypeId == null
+				? Tr.T("Создать пустышку с названием из файла")
+				: Tr.Format("Создать пустышку, предмет рекламы: {0}", AdvertTypeName);
+
+			/// <summary>
+			/// Ролик фирмы, который имеет в виду файл: сначала настоящий, потом с названием из файла целиком, с тем же предметом
+			/// рекламы (у пустышки — и с тем же отсутствием предмета), самый новый. У настоящего ролика предмет может быть другим:
+			/// он остаётся как в базе — ролик общий для акций.
+			/// </summary>
+			internal int? Match()
+			{
+				DataRow found = Candidates.Where(IsSame).OrderBy(r => IsMute(r) ? 1 : 0)
+					.ThenBy(r => IsPrintedSame(r) || Key(RollerName(r)) == Key(Name) ? 0 : 1)
+					.ThenBy(r => AdvertTypeOf(r) == AdvertTypeId || AdvertTypeId == null && !IsMute(r) ? 0 : 1)
+					.ThenByDescending(r => Convert.ToInt32(r[Roller.ParamNames.RollerId])).FirstOrDefault();
+				return found == null ? (int?)null : Convert.ToInt32(found[Roller.ParamNames.RollerId]);
+			}
+
+			/// <summary>
+			/// Медиаплан напечатал бы этот ролик так же: «название - предмет». Предмет здесь берётся у ролика, а не из справочника:
+			/// там он бывает неоднозначным (одно название в двух разделах, « - » внутри, предмет 1-го уровня).
+			/// </summary>
+			private bool IsPrintedSame(DataRow roller) => AdvertTypeOf(roller) != null && Key(RollerLabel(roller)) == Key(Name);
+
+			private bool IsSame(DataRow roller)
+			{
+				if (IsPrintedSame(roller))
+					return true;
+				string name = Key(RollerName(roller));
+				if (name != Key(Name) && name != Key(PureName))
+					return false;
+				if (!IsMute(roller) || AdvertTypeOf(roller) == AdvertTypeId)
+					return true;
+				// Пустышка с другим предметом — другой ролик. Предмета в файле нет: подходит пустышка со своим названием, а у
+				// обычной («Ролик - 00:00:15», их у фирмы много) предмет чужой.
+				return AdvertTypeId == null && name != Key("Ролик - " + DateTimeUtils.Time2StringHHMMSS(Duration)); // i18n-ok: название из GetMuteRoller
+			}
+
+			private static bool IsMute(DataRow roller) => Convert.ToBoolean(roller[Roller.ParamNames.IsMute]);
+
+			private static int? AdvertTypeOf(DataRow roller) =>
+				roller[AdvertType.ParamNames.AdvertTypeId] == DBNull.Value ? (int?)null : Convert.ToInt32(roller[AdvertType.ParamNames.AdvertTypeId]);
 		}
 
 		// ---------- Чтение и сопоставление ----------
@@ -165,6 +230,8 @@ namespace Merlin.Classes
 			MediaPlanFile file = MediaPlanFile.Read(stream);
 			DataSet choices = (DataSet)DataAccessor.DoAction(DataAccessor.PrepareParameters(
 				EntityManager.GetEntity((int)Entities.CampaignOnMassmedia), InterfaceObjects.PropertyPage, Constants.Actions.Load));
+			// Фирму или предмет рекламы могли добавить после прошлой загрузки файла, а веб помнит справочники весь сеанс.
+			EntityManager.GetEntity((int)Entities.Firm).ClearCache();
 			MediaPlanImport import = new MediaPlanImport(file, Merlin.Classes.Firm.GetFirmCandidates(),
 				choices.Tables["massmedia"], choices.Tables["payment_type"]);
 
@@ -173,8 +240,12 @@ namespace Merlin.Classes
 			foreach (Station station in import.Stations)
 				station.Match();
 
+			// Предметы рекламы 2-го уровня: роликам назначают их.
+			Entity advertType = EntityManager.GetEntity((int)Entities.AdvertTypeChild);
+			advertType.ClearCache();
+			List<DataRow> advertTypes = advertType.GetContent().Rows.Cast<DataRow>().ToList();
 			foreach (var roller in file.Blocks.SelectMany(b => b.Placements).GroupBy(p => RollerKey(p.Roller)))
-				import.Rollers.Add(new RollerChoice(roller.First().Roller.Name, roller.First().Roller.Duration, roller.Count()));
+				import.Rollers.Add(new RollerChoice(roller.First().Roller.Name, roller.First().Roller.Duration, roller.Count(), advertTypes));
 
 			List<string> firms = file.Blocks.Select(b => b.Firm).Where(f => f != null).Distinct().ToList();
 			import.FirmText = string.Join("; ", firms);
@@ -183,7 +254,7 @@ namespace Merlin.Classes
 			return import;
 		}
 
-		/// <summary>Выбирает фирму и заново подбирает ролики: ролик той же длительности с тем же названием — он, иначе пустышка.</summary>
+		/// <summary>Выбирает фирму и заново подбирает ролики: ролик той же длительности с тем же названием, иначе пустышка.</summary>
 		public void SetFirm(DataRow firm)
 		{
 			Firm = firm;
@@ -193,20 +264,18 @@ namespace Merlin.Classes
 			foreach (RollerChoice choice in Rollers)
 			{
 				choice.Candidates = rollers.Where(r => Convert.ToInt32(r[Roller.ParamNames.Duration]) == choice.Duration).ToList();
-				// Медиаплан с предметами рекламы пишет «название - предмет».
-				List<DataRow> same = choice.Candidates.Where(r => Key(RollerName(r)) == Key(choice.Name)).ToList();
-				if (same.Count == 0)
-					same = choice.Candidates.Where(r => HasAdvertType(r)
-						&& Key(RollerName(r) + r[Roller.ParamNames.AdvertTypeName]) == Key(choice.Name)).ToList();
-				choice.RollerId = same.Count == 0 ? (int?)null : same.Max(r => Convert.ToInt32(r[Roller.ParamNames.RollerId]));
+				choice.RollerId = choice.Match();
 			}
 		}
 
-		private static bool HasAdvertType(DataRow roller) =>
-			roller.Table.Columns.Contains(Roller.ParamNames.AdvertTypeName)
-			&& Convert.ToString(roller[Roller.ParamNames.AdvertTypeName]) != "";
+		private static string RollerName(DataRow roller) => Convert.ToString(roller["name"]);
 
-		public static string RollerName(DataRow roller) => Convert.ToString(roller["name"]);
+		/// <summary>«Название - предмет рекламы», как в медиаплане, — подпись ролика в списке выбора.</summary>
+		public static string RollerLabel(DataRow roller)
+		{
+			string advertType = Convert.ToString(roller[Roller.ParamNames.AdvertTypeName]).Trim();
+			return advertType == "" ? RollerName(roller) : RollerName(roller) + " - " + advertType;
+		}
 
 		/// <summary>«ООО Ромашка» — название с формой собственности, как его печатает медиаплан.</summary>
 		public static string OrganizationName(DataRow row)
@@ -551,9 +620,9 @@ namespace Merlin.Classes
 		{
 			if (choice.RollerId.HasValue)
 				return new Roller(choice.RollerId.Value);
-			string name = choice.Name.Length > RollerNameLength ? choice.Name.Substring(0, RollerNameLength) : choice.Name;
+			string name = choice.PureName.Length > RollerNameLength ? choice.PureName.Substring(0, RollerNameLength) : choice.PureName;
 			int firmId = Convert.ToInt32(Firm[Merlin.Classes.Firm.ParamNames.FirmId]);
-			return MuteRoller.GetRoller(choice.Duration, firmId, null, name == "" ? null : name);
+			return MuteRoller.GetRoller(choice.Duration, firmId, choice.AdvertTypeId, name == "" ? null : name);
 		}
 	}
 }

@@ -244,6 +244,7 @@ USING (VALUES
 	(N'Ролик в файле', N'Spot en el archivo'),
 	(N'Длительность', N'Duración'),
 	(N'Создать пустышку с названием из файла', N'Crear un spot vacío con el nombre del archivo'),
+	(N'Создать пустышку, предмет рекламы: {0}', N'Crear un spot vacío, rubro publicitario: {0}'),
 	(N'Выпусков в файле', N'Emisiones en el archivo'),
 	(N'Предварительный расчёт', N'Cálculo preliminar'),
 	(N'Загрузится', N'Se cargarán'),
@@ -274,6 +275,7 @@ USING (VALUES
 	(N'не распознана дата «{0}», ячейка {1}: выпуски этого дня пропущены.', N'no se reconoció la fecha «{0}», celda {1}: se omitieron las emisiones de ese día.'),
 	(N'дата {0:dd.MM.yyyy} — не «{1}», ячейка {2}: выпуски этого дня пропущены.', N'la fecha {0:dd.MM.yyyy} no es «{1}», celda {2}: se omitieron las emisiones de ese día.'),
 	(N'не распознано время «{0}», ячейка {1}: выпуски строки пропущены.', N'no se reconoció la hora «{0}», celda {1}: se omitieron las emisiones de la fila.'),
+	(N'нет времени, ячейка {0}: выпуски строки пропущены.', N'falta la hora, celda {0}: se omitieron las emisiones de la fila.'),
 	(N'не распознан ролик «{0}», ячейка {1}.', N'no se reconoció el spot «{0}», celda {1}.')
 ) AS src ([source], [text])
 	ON dst.lang = 'es' AND dst.context = '' AND dst.sourceHash = CONVERT(binary(32), HASHBYTES('SHA2_256', src.[source]))

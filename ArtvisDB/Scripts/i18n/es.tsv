@@ -2486,6 +2486,7 @@ code	Радиостанция в файле	Emisora en el archivo
 code	Ролик в файле	Spot en el archivo
 code	Длительность	Duración
 code	Создать пустышку с названием из файла	Crear un spot vacío con el nombre del archivo
+code	Создать пустышку, предмет рекламы: {0}	Crear un spot vacío, rubro publicitario: {0}
 code	Выпусков в файле	Emisiones en el archivo
 code	Предварительный расчёт	Cálculo preliminar
 code	Загрузится	Se cargarán
@@ -2515,5 +2516,6 @@ code	не распознана длительность ролика №{0}, я�
 code	не распознана дата «{0}», ячейка {1}: выпуски этого дня пропущены.	no se reconoció la fecha «{0}», celda {1}: se omitieron las emisiones de ese día.
 code	дата {0:dd.MM.yyyy} — не «{1}», ячейка {2}: выпуски этого дня пропущены.	la fecha {0:dd.MM.yyyy} no es «{1}», celda {2}: se omitieron las emisiones de ese día.
 code	не распознано время «{0}», ячейка {1}: выпуски строки пропущены.	no se reconoció la hora «{0}», celda {1}: se omitieron las emisiones de la fila.
+code	нет времени, ячейка {0}: выпуски строки пропущены.	falta la hora, celda {0}: se omitieron las emisiones de la fila.
 code	не распознан ролик «{0}», ячейка {1}.	no se reconoció el spot «{0}», celda {1}.
 code	Показаны первые {0} из {1}.	Se muestran los primeros {0} de {1}.

@@ -160,10 +160,10 @@ else
                                 <td class="num">@roller.Issues</td>
                                 <td>
                                     <select class="form-select form-select-sm" value="@roller.RollerId" @onchange="e => roller.RollerId = ParseId(e)">
-                                        <option value="">@Tr.T("Создать пустышку с названием из файла")</option>
+                                        <option value="">@roller.NewLabel</option>
                                         @foreach (DataRow row in roller.Candidates)
                                         {
-                                            <option value="@row["rollerID"]">@MediaPlanImport.RollerName(row)</option>
+                                            <option value="@row["rollerID"]">@MediaPlanImport.RollerLabel(row)</option>
                                         }
                                     </select>
                                 </td>

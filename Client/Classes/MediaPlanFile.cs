@@ -318,11 +318,25 @@ namespace Merlin.Classes
 						dates[cell.Key] = date;
 				}
 
+			if (dates.Count == 0)
+				return;
+			List<int> rowTotals = rows[timeRow].Where(c => IsLabel(c.Value.Text, "Цена") || IsLabel(c.Value.Text, "Прод-ть"))
+				.Select(c => c.Key).ToList();
+			int lastTime = rows.Where(r => r.Key > timeRow && r.Key <= last && r.Value.TryGetValue(timeColumn, out CellValue cell)
+				&& TryParseTime(cell, out _, out _)).Select(r => r.Key).DefaultIfEmpty(0).Last();
 			foreach (var row in rows.Where(r => r.Key > timeRow && r.Key <= last))
 			{
-				// Строка сумм по дням — без времени: таблица кончилась.
 				if (!row.Value.TryGetValue(timeColumn, out CellValue timeCell))
-					break;
+				{
+					// Без времени — строка сумм по дням: таблица кончилась. Но если время есть ниже или заполнена цена
+					// либо продолжительность (у сумм их нет), это строка выпусков, где время забыли.
+					bool hasIssues = row.Value.Keys.Any(dates.ContainsKey);
+					if (row.Key > lastTime && !(hasIssues && rowTotals.Any(row.Value.ContainsKey)))
+						break;
+					if (hasIssues)
+						Problem(sheet, Tr.Format("нет времени, ячейка {0}: выпуски строки пропущены.", Address(row.Key, timeColumn)));
+					continue;
+				}
 				bool timeRead = TryParseTime(timeCell, out int from, out int to);
 				if (!timeRead)
 					Problem(sheet, Tr.Format("не распознано время «{0}», ячейка {1}: выпуски строки пропущены.",
