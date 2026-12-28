@@ -1,5 +1,5 @@
 ﻿/*
-    ДЕПЛОЙ: переводы веб-версии на язык «es» (2516 строк). docs/tasks/web-i18n.md, этап 5.
+    ДЕПЛОЙ: переводы веб-версии на язык «es» (2517 строк). docs/tasks/web-i18n.md, этап 5.
     СГЕНЕРИРОВАН из ArtvisDB/Scripts/i18n/es.tsv скриптом build-seed.py — руками не править.
 
     ПРЕДУСЛОВИЕ     накачен web-i18n-translation-deploy.sql (таблица iTranslation).
@@ -2509,22 +2509,23 @@ INSERT INTO #t ([source], [text]) VALUES
 (N'Длительность', N'Duración'),
 (N'Создать пустышку с названием из файла', N'Crear un spot vacío con el nombre del archivo'),
 (N'Выпусков в файле', N'Emisiones en el archivo'),
-(N'Встанет', N'Se colocarán'),
+(N'Предварительный расчёт', N'Cálculo preliminar'),
+(N'Загрузится', N'Se cargarán'),
 (N'Стоимость по нашим тарифам', N'Precio según nuestras tarifas'),
 (N'Стоимость в файле', N'Precio en el archivo'),
 (N'Точного окна нет, ближайшее по времени:', N'No hay una tanda a esa hora exacta; la más cercana:'),
 (N'Ставить в ближайшее окно', N'Colocar en la tanda más cercana'),
 (N'Пропустить эти выпуски', N'Omitir estas emisiones'),
-(N'Не встанет выпусков: {0}', N'Emisiones que no se colocarán: {0}'),
+(N'Что не загрузится: {0} из {1}', N'No se cargarán: {0} de {1}'),
 (N'Поставлено выпусков: {0}, не поставлено: {1}', N'Emisiones colocadas: {0}, no colocadas: {1}'),
 (N'Выберите радиостанцию для «{0}».', N'Seleccione la emisora para «{0}».'),
 (N'Выберите агентство для «{0}».', N'Seleccione la razón social para «{0}».'),
 (N'Нет рекламного окна на это время.', N'No hay una tanda publicitaria en ese horario.'),
 (N'Точного окна нет, ближайшее — {0}.', N'No hay una tanda a esa hora exacta; la más cercana es la de las {0}.'),
-(N'Трафик-менеджер закрыл этот период.', N'El responsable de tráfico cerró este período.'),
-(N'Дата выхода уже наступила.', N'La fecha de emisión ya llegó.');
+(N'Трафик-менеджер закрыл этот период.', N'El responsable de tráfico cerró este período.');
 GO
 INSERT INTO #t ([source], [text]) VALUES
+(N'Дата выхода уже наступила.', N'La fecha de emisión ya llegó.'),
 (N'В рекламном окне нет места.', N'No hay espacio en la tanda publicitaria.'),
 (N'Позиция в рекламном окне занята.', N'La posición en la tanda publicitaria está ocupada.'),
 (N'Файл не открывается как книга Excel. Нужен файл .xlsx.', N'El archivo no se abre como libro de Excel. Se necesita un archivo .xlsx.'),

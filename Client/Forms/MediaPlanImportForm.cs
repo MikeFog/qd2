@@ -14,11 +14,12 @@ namespace Merlin.Forms
 {
 	// «Загрузить график размещения» (docs/tasks/web-mediaplan-import.md): Excel в формате нашего медиаплана — макет
 	// рекламной акции. Веб — /media-plan-import, общая часть — MediaPlanImport. Найденное в базе подставлено, остальное
-	// выбирает пользователь; как только всё выбрано, окна подбираются сами и видно, что не встанет. До «Создать» база
+	// выбирает пользователь; как только всё выбрано, окна подбираются сами и видно, что не загрузится. До «Создать» база
 	// не меняется.
 	public class MediaPlanImportForm : Form
 	{
 		private const string NotSelected = "— выберите —";
+		private const string RefusalsTitle = "Что не загрузится";
 
 		/// <summary>Больше — таблицам не останется места; отказы по каждому выпуску есть в нижней таблице.</summary>
 		private const int MaxNearestLines = 5;
@@ -32,12 +33,13 @@ namespace Merlin.Forms
 		private readonly ComboBox _cmbPaymentType = new ComboBox();
 		private readonly DataGridView _stations = NewGrid(true);
 		private readonly DataGridView _rollers = NewGrid(true);
+		private readonly Label _lblMissing = NewLabel("");
 		private readonly DataGridView _plans = NewGrid(false);
 		private readonly Label _lblNearest = NewLabel("");
 		private readonly RadioButton _rbNearest = NewRadio("Ставить в ближайшее окно");
 		private readonly RadioButton _rbSkip = NewRadio("Пропустить эти выпуски");
 		private readonly FlowLayoutPanel _pnlNearest = NewFlow(FlowDirection.TopDown);
-		private readonly Label _lblRefusals = NewLabel("");
+		private readonly Label _lblRefusals = NewLabel(RefusalsTitle);
 		private readonly DataGridView _refusals = NewGrid(false);
 		private readonly Button _btnCreate = NewButton("Создать");
 
@@ -270,9 +272,11 @@ namespace Merlin.Forms
 				: "";
 			_rbNearest.Checked = _import?.TakeNearest == true;
 			_rbSkip.Checked = _import?.TakeNearest == false;
-			_lblRefusals.Text = _import == null ? ""
-				: _plan == null ? _import.Missing()
-				: _plan.Refusals.Count == 0 ? "" : "Не встанет выпусков: " + _plan.Refusals.Count;
+			bool waiting = _import != null && _plan == null;
+			_lblMissing.Visible = waiting;
+			_lblMissing.Text = waiting ? _import.Missing() : "";
+			_lblRefusals.Text = _plan == null ? RefusalsTitle
+				: string.Format(RefusalsTitle + ": {0} из {1}", _plan.Refusals.Count, _plan.Issues);
 			_btnCreate.Enabled = _plan != null && _plan.Placed > 0 && (!nearest || _import.TakeNearest != null);
 		}
 
@@ -399,6 +403,12 @@ namespace Merlin.Forms
 			_layout.Controls.Add(control, 0, _layout.RowCount++);
 		}
 
+		private void AddTitle(Label title)
+		{
+			title.Font = new Font(Font, FontStyle.Bold);
+			AddRow(title, new RowStyle());
+		}
+
 		private void InitializeComponent()
 		{
 			SuspendLayout();
@@ -435,9 +445,9 @@ namespace Merlin.Forms
 			AddColumn(_rollers, "Рекламный ролик", 40, choice: true);
 			AddColumn(_plans, "Радиостанция", 24);
 			AddColumn(_plans, "Выпусков в файле", 12, number: true);
-			AddColumn(_plans, "Встанет", 9, number: true);
+			AddColumn(_plans, "Загрузится", 11, number: true);
 			AddColumn(_plans, "Стоимость по нашим тарифам", 17, number: true);
-			AddColumn(_plans, "Стоимость в файле", 38);
+			AddColumn(_plans, "Стоимость в файле", 36);
 			AddRefusalColumns(_refusals);
 			foreach (DataGridView grid in new[] { _stations, _rollers })
 			{
@@ -466,25 +476,29 @@ namespace Merlin.Forms
 			_layout.Padding = new Padding(9);
 			_layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 			_layout.RowCount = 0;
+			Font = new Font("Segoe UI Variable Display", 9F, FontStyle.Regular, GraphicsUnit.Point, 204);
 			AddRow(file, new RowStyle());
 			AddRow(_txtProblems, new RowStyle());
 			AddRow(head, new RowStyle());
+			AddTitle(NewLabel("Радиостанции"));
 			AddRow(_stations, new RowStyle(SizeType.Percent, 27F));
+			AddTitle(NewLabel("Ролики"));
 			AddRow(_rollers, new RowStyle(SizeType.Percent, 20F));
+			AddTitle(NewLabel("Предварительный расчёт"));
+			AddRow(_lblMissing, new RowStyle());
 			AddRow(_plans, new RowStyle(SizeType.Percent, 25F));
 			AddRow(_pnlNearest, new RowStyle());
-			AddRow(_lblRefusals, new RowStyle());
+			AddTitle(_lblRefusals);
 			AddRow(_refusals, new RowStyle(SizeType.Percent, 28F));
 			AddRow(buttons, new RowStyle());
 
 			AutoScaleDimensions = new SizeF(10F, 24F);
 			AutoScaleMode = AutoScaleMode.Font;
 			CancelButton = btnCancel;
-			ClientSize = new Size(1100, 800);
+			ClientSize = new Size(1500, 950);
 			Controls.Add(_layout);
-			Font = new Font("Segoe UI Variable Display", 9F, FontStyle.Regular, GraphicsUnit.Point, 204);
 			MinimizeBox = false;
-			MinimumSize = new Size(800, 600);
+			MinimumSize = new Size(1000, 800);
 			Name = "MediaPlanImportForm";
 			ShowIcon = false;
 			ShowInTaskbar = false;

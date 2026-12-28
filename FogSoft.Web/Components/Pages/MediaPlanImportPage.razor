@@ -11,7 +11,7 @@
 @*
     «Загрузить график размещения» (docs/tasks/web-mediaplan-import.md): Excel в формате нашего медиаплана — макет рекламной
     акции. Десктоп — MediaPlanImportForm, общая часть — MediaPlanImport. Найденное в базе подставлено, остальное выбирает
-    пользователь; как только всё выбрано, окна подбираются сами и видно, что не встанет. До «Создать» база не меняется.
+    пользователь; как только всё выбрано, окна подбираются сами и видно, что не загрузится. До «Создать» база не меняется.
 *@
 
 <PageTitle>@Tr.T("Загрузить график размещения")</PageTitle>
@@ -95,6 +95,7 @@ else
                     </label>
                 </div>
 
+                <h2>@Tr.T("Радиостанции")</h2>
                 <table class="table table-sm">
                     <thead>
                         <tr>
@@ -140,6 +141,7 @@ else
                     </tbody>
                 </table>
 
+                <h2>@Tr.T("Ролики")</h2>
                 <table class="table table-sm">
                     <thead>
                         <tr>
@@ -170,6 +172,7 @@ else
                     </tbody>
                 </table>
 
+                <h2>@Tr.T("Предварительный расчёт")</h2>
                 @if (_plan == null)
                 {
                     <p class="text-muted">@_import.Missing()</p>
@@ -181,7 +184,7 @@ else
                             <tr>
                                 <th>@Tr.T("Радиостанция")</th>
                                 <th class="num">@Tr.T("Выпусков в файле")</th>
-                                <th class="num">@Tr.T("Встанет")</th>
+                                <th class="num">@Tr.T("Загрузится")</th>
                                 <th class="num">@Tr.T("Стоимость по нашим тарифам")</th>
                                 <th>@Tr.T("Стоимость в файле")</th>
                             </tr>
@@ -215,9 +218,9 @@ else
                         </div>
                     }
 
+                    <h2>@Tr.Format("Что не загрузится: {0} из {1}", _plan.Refusals.Count, _plan.Issues)</h2>
                     @if (_plan.Refusals.Count > 0)
                     {
-                        <div class="refusals-title">@Tr.Format("Не встанет выпусков: {0}", _plan.Refusals.Count)</div>
                         <div class="refusals">@RefusalTable(_plan.Refusals)</div>
                     }
                 }

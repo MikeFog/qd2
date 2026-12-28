@@ -2487,13 +2487,14 @@ code	Ролик в файле	Spot en el archivo
 code	Длительность	Duración
 code	Создать пустышку с названием из файла	Crear un spot vacío con el nombre del archivo
 code	Выпусков в файле	Emisiones en el archivo
-code	Встанет	Se colocarán
+code	Предварительный расчёт	Cálculo preliminar
+code	Загрузится	Se cargarán
 code	Стоимость по нашим тарифам	Precio según nuestras tarifas
 code	Стоимость в файле	Precio en el archivo
 code	Точного окна нет, ближайшее по времени:	No hay una tanda a esa hora exacta; la más cercana:
 code	Ставить в ближайшее окно	Colocar en la tanda más cercana
 code	Пропустить эти выпуски	Omitir estas emisiones
-code	Не встанет выпусков: {0}	Emisiones que no se colocarán: {0}
+code	Что не загрузится: {0} из {1}	No se cargarán: {0} de {1}
 code	Поставлено выпусков: {0}, не поставлено: {1}	Emisiones colocadas: {0}, no colocadas: {1}
 code	Выберите радиостанцию для «{0}».	Seleccione la emisora para «{0}».
 code	Выберите агентство для «{0}».	Seleccione la razón social para «{0}».

@@ -15,6 +15,12 @@
     margin-bottom: var(--s-4);
 }
 
+.plan-import-body h2 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 var(--s-2);
+}
+
 .head {
     display: flex;
     flex-wrap: wrap;

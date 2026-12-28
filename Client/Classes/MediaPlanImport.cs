@@ -16,7 +16,7 @@ namespace Merlin.Classes
 	///
 	/// Порядок: <see cref="Load"/> читает файл и подставляет то, что нашлось однозначно; остальное выбирает пользователь
 	/// (<see cref="SetFirm"/>, <see cref="Station.Set"/>, агентство, ролики, тип оплаты); <see cref="BuildPlan"/> подбирает
-	/// окна и показывает, что не встанет; <see cref="Create"/> записывает всё одной транзакцией. До Create база не меняется.
+	/// окна и показывает, что не загрузится; <see cref="Create"/> записывает всё одной транзакцией. До Create база не меняется.
 	/// </summary>
 	public sealed class MediaPlanImport
 	{
@@ -249,7 +249,7 @@ namespace Merlin.Classes
 
 		// ---------- Подбор окон ----------
 
-		/// <summary>Выпуск файла, который не встанет, и почему.</summary>
+		/// <summary>Выпуск файла, который не загрузится, и почему.</summary>
 		public sealed class Refusal
 		{
 			internal Refusal(string station, string when, string reason)
