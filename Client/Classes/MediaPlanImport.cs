@@ -401,7 +401,7 @@ namespace Merlin.Classes
 			public int Free => _duration - _confirmed - _unconfirmed - _planned;
 			public int Minute => Date.Hour * 60 + Date.Minute;
 
-			/// <summary>Активация откажет, если с роликом превышена продолжительность окна по подтверждённым.</summary>
+			/// <summary>С роликом не превышена продолжительность окна по подтверждённым (активация проверяет это у тех, кому нельзя переполнять окна).</summary>
 			public bool Fits(int seconds) => _confirmed + _planned + seconds <= _duration;
 			public bool IsPositionFree(RollerPositions position) => position == RollerPositions.Undefined || !_positions.Contains(position);
 
@@ -526,18 +526,15 @@ namespace Merlin.Classes
 					: Tr.T("Дата выхода уже наступила.");
 				return null;
 			}
-			List<Window> fitting = open.Where(w => w.Fits(issue.Roller.Duration)).ToList();
-			if (fitting.Count == 0)
-			{
-				reason = Tr.T("В рекламном окне нет места.");
-				return null;
-			}
-			List<Window> free = fitting.Where(w => w.IsPositionFree(issue.Position)).ToList();
+			List<Window> free = open.Where(w => w.IsPositionFree(issue.Position)).ToList();
 			if (free.Count == 0)
 			{
 				reason = Tr.T("Позиция в рекламном окне занята.");
 				return null;
 			}
+			// Полное окно — не отказ, как при ручной работе с макетом, но берётся, только если с местом нет.
+			if (free.Any(w => w.Fits(issue.Roller.Duration)))
+				free = free.Where(w => w.Fits(issue.Roller.Duration)).ToList();
 			int count = free.Min(w => w.Count);
 			int space = free.Where(w => w.Count == count).Max(w => w.Free);
 			List<Window> best = free.Where(w => w.Count == count && w.Free == space).ToList();

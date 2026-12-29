@@ -262,7 +262,6 @@ USING (VALUES
 	(N'Точного окна нет, ближайшее — {0}.', N'No hay una tanda a esa hora exacta; la más cercana es la de las {0}.'),
 	(N'Трафик-менеджер закрыл этот период.', N'El responsable de tráfico cerró este período.'),
 	(N'Дата выхода уже наступила.', N'La fecha de emisión ya llegó.'),
-	(N'В рекламном окне нет места.', N'No hay espacio en la tanda publicitaria.'),
 	(N'Позиция в рекламном окне занята.', N'La posición en la tanda publicitaria está ocupada.'),
 	(N'Файл не открывается как книга Excel. Нужен файл .xlsx.', N'El archivo no se abre como libro de Excel. Se necesita un archivo .xlsx.'),
 	(N'Это не похоже на график размещения: в файле нет строки «Радиостанция:» и таблицы «Время».', N'Esto no parece un plan de medios: el archivo no tiene la línea «Emisora:» ni la tabla «Hora».'),
